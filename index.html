@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V17 | Grow Together, Build Tomorrow</title>
+<title>GrindNext V18 | Grow Together, Build Tomorrow</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -375,7 +375,10 @@ async function loadAdminTopups(){
  <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
  Member: ${safeText(r.user_id)}<br>Method: ${safeText(r.payment_method)} · Ref: ${safeText(r.reference_number)}<br>
  Submitted: ${new Date(r.created_at).toLocaleString()}<br>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
  <button class="btn primary" onclick="approveTopup('${r.id}')">Approve after verification</button>
+ <button class="btn" style="border-color:#ff9b9b;color:#ffb0b0" onclick="rejectTopup('${r.id}')">Reject Request</button>
+</div>
  </div>`).join("");
 }
 async function approveTopup(id){
@@ -383,6 +386,15 @@ async function approveTopup(id){
  const {data,error}=await supabaseClient.rpc("admin_approve_topup",{p_request_id:id});
  if(error){alert("Approval failed: "+error.message);return;}
  alert("Top-up approved. New balance: "+Number(data?.[0]?.new_balance??0).toLocaleString("en-PH")+" Credits.");
+ await loadWallet();
+}
+
+async function rejectTopup(id){
+ const confirmed=confirm("Reject this top-up request? No credits will be added. Continue only if you have checked the request and confirmed it should be rejected.");
+ if(!confirmed)return;
+ const {error}=await supabaseClient.rpc("admin_reject_topup",{p_request_id:id});
+ if(error){alert("Rejection failed: "+error.message);return;}
+ alert("Top-up request rejected. No credits were added.");
  await loadWallet();
 }
 
