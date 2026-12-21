@@ -433,7 +433,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <section class="section" id="wallet">
 <div class="sectionhead"><div class="kicker">MEMBER WALLET</div><h2>My Wallet.</h2><p>Wallet balance and transaction history.</p></div>
 <div class="dashboard">
- <div class="panel"><div class="muted">Available balance</div><div class="balance" id="walletBalance">0 Credits</div><div class="muted" id="walletStatus">Log in to view your wallet.</div></div>
+ <div class="panel"><div class="muted">Available balance</div><div class="balance" id="walletBalance">0 Credits</div></div>
  <div class="panel wallet-actions-panel">
   <div class="profile-wallet-balance"><span class="muted">Available Wallet Balance</span><strong id="profileWithdrawBalance">₱0.00</strong></div>
 
@@ -952,7 +952,7 @@ async function loadWallet(){
  const statusEl=document.getElementById("walletStatus");
  const {data:wallet,error:walletError}=await supabaseClient.from("wallets")
   .select("balance_credits").eq("user_id",currentUser.id).maybeSingle();
- if(walletError){statusEl.textContent="Wallet unavailable: "+walletError.message;return;}
+ if(walletError){if(statusEl)statusEl.textContent="Wallet unavailable: "+walletError.message;return;}
  const availableBalance=Number(wallet?.balance_credits??0);
  currentWalletBalance=availableBalance;
  const dashWallet=document.getElementById("dashWalletBalance");if(dashWallet)dashWallet.textContent="₱"+availableBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -962,7 +962,7 @@ async function loadWallet(){
  const eligible=availableBalance>=150;
  const withdrawAmountInput=document.getElementById("withdrawAmount");if(withdrawAmountInput)withdrawAmountInput.max=String(availableBalance);
 
- statusEl.textContent="Account: "+currentUser.email;
+
  const {data:requests,error:reqError}=await supabaseClient.from("topup_requests")
   .select("id,amount_php,credits_requested,payment_method,reference_number,status,created_at")
   .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
