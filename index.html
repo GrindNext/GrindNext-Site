@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V13 | Wallet Prototype</title>
+<title>GrindNext | Grow Together, Build Tomorrow</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -23,7 +23,7 @@ header{position:sticky;top:0;z-index:5;background:#080d20ed;border-bottom:1px so
 .premium .robot-tile{background:linear-gradient(145deg,#65421d,#9b6929 50%,#492c70)}
 .package h4{text-align:center;font-size:18px;margin:8px 0}.tier{text-align:center;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1.4px}.price{text-align:center;font-size:29px;font-weight:950;margin:8px 0}.package ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:1.8;min-height:70px}.package .btn{width:100%}
 .note{border:1px solid #ffd36b55;background:#ffd36b0c;color:#ead9b2;border-radius:14px;padding:15px;font-size:12px;line-height:1.7;margin-top:22px}
-.walletbox{border:1px solid #27d9ff55;border-radius:18px;padding:20px;background:linear-gradient(140deg,#142b4b,#17163c);margin:0 0 18px}.walletrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.walletbalance{font-size:34px;font-weight:950;color:#8feaff}.walletform{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:15px}.walletform select{min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white}.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b35}.panel h3{margin-top:0}.balance{font-size:36px;font-weight:950}.activity{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.activity:last-child{border:0}
+.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b35}.panel h3{margin-top:0}.balance{font-size:36px;font-weight:950}.activity{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.activity:last-child{border:0}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{padding:20px;border:1px solid var(--line);border-radius:17px;background:#111b35}.feature h3{margin:10px 0 5px}.feature p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
 footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);font-size:12px}
 .modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;place-items:center;padding:18px}.modal.show{display:grid}.modalbox{width:min(410px,100%);background:#111b35;border:1px solid #27d9ff66;border-radius:18px;padding:22px}.modalbox input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px}.close{float:right;background:none;border:0;color:white;font-size:24px}
@@ -31,12 +31,12 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 @media(max-width:540px){.wrap{width:calc(100% - 26px)}.nav{height:62px}.brand{font-size:19px}.nav .btn{padding:9px 11px;font-size:12px}.hero h1{font-size:46px}.hero-robot{font-size:100px}.packages,.features,.dashboard{grid-template-columns:1fr}.robot-tile{max-width:190px}.section{padding-bottom:35px}}
 /* Static presentation: no robot movement, hover movement, or animation. */
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto}
-</style>
+label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#walletLedger,#adminTopups{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.wallet-row{padding:10px 0;border-bottom:1px solid var(--line)}.wallet-row:last-child{border-bottom:0}.status-pending{color:#ffd36b}.status-approved{color:#9ce8c5}.status-rejected{color:#ff9b9b}</style>
 </head>
 <body>
 <header><div class="wrap nav">
 <a class="brand" href="#home"><span class="brandmark">GN</span><span>GrindNext</span></a>
-<nav class="navlinks"><a href="#home">Home</a><a href="#packages">Bots</a><a href="#dashboard">Dashboard</a><a href="#about">About</a></nav>
+<nav class="navlinks"><a href="#home">Home</a><a href="#packages">Bots</a><a href="#dashboard">Dashboard</a><a href="#wallet">Wallet</a><a href="#about">About</a></nav>
 <div><button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button></div>
 </div></header>
 <main class="wrap" id="home">
@@ -49,23 +49,40 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 <section class="section" id="packages">
 <div class="sectionhead"><div class="kicker">EXPLORE THE COLLECTION</div><h2>Choose Your Bot.</h2><p>Each bot has its own square color background and static mascot display.</p></div>
 <div id="packageGroups"></div>
-<div class="note"><strong>Important demo notice:</strong> GrindNext is presented here as a front-end concept only. Wallet credits are non-cash test values. No deposits, withdrawals, payments, or real earnings are processed. Any proposed daily-output figures or returns are hypothetical and are not guaranteed.</div>
+<div class="note"><strong>Platform notice:</strong> Bot activation requests are recorded for review only. This site does not calculate or promise investment returns. Wallet credits are added only after an administrator independently verifies a payment.</div>
 </section>
 <section class="section" id="dashboard">
-<div class="sectionhead"><div class="kicker">MEMBER AREA PREVIEW</div><h2>My Dashboard.</h2><p>Preview your selected bots and demo account information.</p></div>
-<div class="walletbox">
- <div class="walletrow"><div><div class="kicker">MY WALLET • TEST MODE</div><div class="walletbalance">0 Demo Credits</div><div class="muted">Non-cash test balance only</div></div><span class="pill">REAL PAYMENTS DISABLED</span></div>
- <div class="walletform"><select id="demoTopupAmount" aria-label="Choose demo credit amount"><option value="300">300 demo credits</option><option value="500">500 demo credits</option><option value="1000">1,000 demo credits</option><option value="3000">3,000 demo credits</option></select><button class="btn primary" type="button" onclick="previewDemoTopup()">Preview Request</button></div>
- <div class="note">Prototype only: this does not accept GCash, Maya, bank transfers, screenshots, or actual deposits. No real wallet balance is created and demo credits have no cash value.</div>
-</div>
+<div class="sectionhead"><div class="kicker">MEMBER AREA</div><h2>My Dashboard.</h2><p>View your account, wallet balance, and requests.</p></div>
 <div class="dashboard">
-<div class="panel"><div class="muted">Account</div><div class="balance" id="dashboardAccount">Guest</div><div class="muted" id="dashboardEmail">Log in to view your account.</div><div class="note">Bot activations are recorded as pending requests. No payment, deposit, or earnings are processed.</div></div>
+<div class="panel"><div class="muted">Account</div><div class="balance" id="dashboardAccount">Guest</div><div class="muted" id="dashboardEmail">Log in to view your account.</div><div class="note">Your wallet balance is based on approved top-up transactions only.</div></div>
 <div class="panel"><h3>Account Snapshot</h3><div class="activity"><span class="muted">Account status</span><strong id="accountStatus">Signed out</strong></div><div class="activity"><span class="muted">Bot activation requests</span><strong id="activeBotCount">0</strong></div><div class="activity"><span class="muted">Request status</span><strong>Pending review</strong></div></div>
 </div>
 <div class="features" style="margin-top:15px">
 <article class="feature"><div>👤</div><h3>My Account</h3><p id="accountSummary">Log in to see your account details.</p></article>
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
 <article class="feature"><div>🤖</div><h3>My Bots</h3><p id="activeBotList">No activation requests yet.</p></article>
+</div>
+</section>
+<section class="section" id="wallet">
+<div class="sectionhead"><div class="kicker">MEMBER WALLET</div><h2>My Wallet.</h2><p>Submit a top-up request and wait for manual payment verification.</p></div>
+<div class="dashboard">
+ <div class="panel"><div class="muted">Available balance</div><div class="balance" id="walletBalance">0 Credits</div><div class="muted" id="walletStatus">Log in to view your wallet.</div></div>
+ <div class="panel"><h3>Request a Top Up</h3>
+  <label for="topupAmount">Amount (₱)</label><input id="topupAmount" type="number" min="1" step="1" placeholder="e.g. 300">
+  <label for="topupMethod">Payment method</label><select id="topupMethod" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px"><option value="GCash">GCash</option><option value="Maya">Maya</option></select>
+  <label for="topupReference">Payment reference number</label><input id="topupReference" type="text" maxlength="100" placeholder="Enter reference number">
+  <button class="btn primary" style="width:100%" onclick="submitTopup()">Submit Top-up Request</button>
+  <p class="muted" id="topupFeedback" role="status" style="font-size:13px"></p>
+  <div class="note">Submit only after you have sent the payment. Credits are not added until the administrator checks the transaction in the receiving GCash/Maya account.</div>
+ </div>
+</div>
+<div class="dashboard" style="margin-top:15px">
+ <div class="panel"><h3>My Top-up Requests</h3><div id="myTopups" class="muted">Log in to view requests.</div></div>
+ <div class="panel"><h3>Transaction History</h3><div id="walletLedger" class="muted">Log in to view transactions.</div></div>
+</div>
+<div class="panel" id="adminWalletPanel" style="display:none;margin-top:15px">
+ <h3>Admin — Top-up Review</h3><p class="muted">Verify each payment directly in your receiving account before approving.</p>
+ <div id="adminTopups">Loading requests...</div>
 </div>
 </section>
 <section class="section" id="about"><div class="sectionhead"><div class="kicker">OUR DIRECTION</div><h2>Grow Together, Build Tomorrow.</h2><p>GrindNext is a developing platform concept focused on technology, progress, and accessible digital experiences.</p></div>
@@ -176,7 +193,7 @@ async function refreshAccount(){
    ? `<button class="btn" onclick="signOut()">Log Out</button> <a class="btn primary" href="#dashboard">My Account</a>`
    : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
  }
- if(signedIn) await loadActivations();
+ if(signedIn){await loadActivations();await loadWallet();}else{document.getElementById("walletBalance").textContent="0 Credits";document.getElementById("walletStatus").textContent="Log in to view your wallet.";}
 }
 async function signOut(){
  await supabaseClient.auth.signOut();currentUser=null;selected=[];
@@ -184,21 +201,17 @@ async function signOut(){
  document.getElementById("activeBotList").textContent="No activation requests yet.";
  await refreshAccount();
 }
-function previewDemoTopup(){
- const amount=Number(document.getElementById("demoTopupAmount").value||0);
- alert("Demo only: a request for "+amount.toLocaleString("en-PH")+" non-cash demo credits was previewed. No payment was requested, no money was collected, and no balance was changed.");
-}
 async function activate(name,price){
  const {data:{user}}=await supabaseClient.auth.getUser();
  if(!user){openModal("login");setAuthFeedback("Log in or create an account before requesting bot activation.");return;}
- const confirmed=confirm("Request activation for "+name+" ("+money(price)+")? This records a pending request only. No payment or investment will be collected.");
+ const confirmed=confirm("Request activation for "+name+" ("+money(price)+")? This records a pending activation request only. No payment is processed here.");
  if(!confirmed)return;
  try{
   const {error}=await supabaseClient.from("bot_activations").insert({
    user_id:user.id,bot_name:name,package_price:price,status:"pending"
   });
   if(error)throw error;
-  alert("Activation request saved. Status: Pending review. No payment was made.");
+  alert("Activation request saved. Status: Pending review.");
   await loadActivations();
  }catch(error){
   alert("Could not save activation request: "+(error.message||"Unknown error")+". Make sure the bot_activations SQL setup has been completed in Supabase.");
@@ -219,6 +232,86 @@ async function loadActivations(){
   ?data.map(x=>x.bot_name+" ("+money(x.package_price)+") — "+x.status).join("; ")
   :"No activation requests yet.";
 }
+
+function walletMessage(message,isError=false){
+ const el=document.getElementById("topupFeedback");
+ if(el){el.textContent=message;el.style.color=isError?"#ff9b9b":"#9ce8c5";}
+}
+function safeText(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function loadWallet(){
+ if(!currentUser)return;
+ const balanceEl=document.getElementById("walletBalance");
+ const statusEl=document.getElementById("walletStatus");
+ const {data:wallet,error:walletError}=await supabaseClient.from("wallets")
+  .select("balance_credits").eq("user_id",currentUser.id).maybeSingle();
+ if(walletError){statusEl.textContent="Wallet unavailable: "+walletError.message;return;}
+ balanceEl.textContent=(wallet?.balance_credits??0).toLocaleString("en-PH")+" Credits";
+ statusEl.textContent="Account: "+currentUser.email;
+ const {data:requests,error:reqError}=await supabaseClient.from("topup_requests")
+  .select("id,amount_php,credits_requested,payment_method,reference_number,status,created_at")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+ document.getElementById("myTopups").innerHTML=reqError
+  ? "Could not load requests: "+safeText(reqError.message)
+  : (requests.length?requests.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_php))}</strong> — ${safeText(r.payment_method)}<br>Ref: ${safeText(r.reference_number)}<br><span class="status-${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}</div>`).join(""):"No top-up requests yet.");
+ const {data:ledger,error:ledgerError}=await supabaseClient.from("wallet_ledger")
+  .select("transaction_type,credits_change,balance_after,description,created_at")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+ document.getElementById("walletLedger").innerHTML=ledgerError
+  ? "Could not load transactions: "+safeText(ledgerError.message)
+  : (ledger.length?ledger.map(t=>`<div class="wallet-row"><strong>${t.credits_change>0?"+":""}${Number(t.credits_change).toLocaleString("en-PH")} Credits</strong><br>${safeText(t.description)}<br>Balance: ${Number(t.balance_after).toLocaleString("en-PH")} · ${new Date(t.created_at).toLocaleString()}</div>`).join(""):"No transactions yet.");
+ const {data:isAdmin}=await supabaseClient.rpc("is_wallet_admin");
+ const adminPanel=document.getElementById("adminWalletPanel");
+ if(isAdmin){
+  adminPanel.style.display="block";
+  await loadAdminTopups();
+ }else{adminPanel.style.display="none";}
+}
+async function submitTopup(){
+ if(!currentUser){openModal("login");setAuthFeedback("Log in before requesting a top-up.");return;}
+ const amount=Number(document.getElementById("topupAmount").value);
+ const method=document.getElementById("topupMethod").value;
+ const reference=document.getElementById("topupReference").value.trim();
+ if(!Number.isSafeInteger(amount)||amount<=0){walletMessage("Enter a whole-number amount greater than zero.",true);return;}
+ if(!reference){walletMessage("Enter the payment reference number.",true);return;}
+ const button=document.querySelector('#wallet button[onclick="submitTopup()"]');
+ button.disabled=true;button.textContent="Submitting...";
+ try{
+  const {error}=await supabaseClient.from("topup_requests").insert({
+   user_id:currentUser.id,amount_php:amount,credits_requested:amount,
+   payment_method:method,reference_number:reference,status:"pending"
+  });
+  if(error)throw error;
+  walletMessage("Request submitted. It is pending manual payment verification.");
+  document.getElementById("topupAmount").value="";
+  document.getElementById("topupReference").value="";
+  await loadWallet();
+ }catch(e){walletMessage("Could not submit request: "+e.message,true);}
+ finally{button.disabled=false;button.textContent="Submit Top-up Request";}
+}
+async function loadAdminTopups(){
+ const target=document.getElementById("adminTopups");
+ const {data,error}=await supabaseClient.from("topup_requests")
+  .select("id,user_id,amount_php,credits_requested,payment_method,reference_number,status,created_at")
+  .eq("status","pending").order("created_at",{ascending:true}).limit(100);
+ if(error){target.textContent="Unable to load: "+error.message;return;}
+ if(!data.length){target.textContent="No pending top-up requests.";return;}
+ target.innerHTML=data.map(r=>`<div class="wallet-row">
+ <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
+ Member: ${safeText(r.user_id)}<br>Method: ${safeText(r.payment_method)} · Ref: ${safeText(r.reference_number)}<br>
+ Submitted: ${new Date(r.created_at).toLocaleString()}<br>
+ <button class="btn primary" onclick="approveTopup('${r.id}')">Approve after verification</button>
+ </div>`).join("");
+}
+async function approveTopup(id){
+ if(!confirm("Have you independently verified this payment in your GCash/Maya account? Only approve if the amount and reference match."))return;
+ const {data,error}=await supabaseClient.rpc("admin_approve_topup",{p_request_id:id});
+ if(error){alert("Approval failed: "+error.message);return;}
+ alert("Top-up approved. New balance: "+Number(data?.[0]?.new_balance??0).toLocaleString("en-PH")+" Credits.");
+ await loadWallet();
+}
+
 supabaseClient.auth.onAuthStateChange((_event,session)=>{
  currentUser=session?.user||null;
  setTimeout(()=>refreshAccount(),0);
