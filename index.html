@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V24 | Member Rewards</title>
+<title>GrindNext V32 | Profile Logout</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -29,7 +29,8 @@ header{position:sticky;top:0;z-index:5;background:#080d20ed;border-bottom:1px so
 .package h4{text-align:center;font-size:18px;margin:8px 0}.tier{text-align:center;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1.4px}.price{text-align:center;font-size:29px;font-weight:950;margin:8px 0}.package ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:1.8;min-height:70px}.package .btn{width:100%}
 .note{border:1px solid #ffd36b55;background:#ffd36b0c;color:#ead9b2;border-radius:14px;padding:15px;font-size:12px;line-height:1.7;margin-top:22px}
 .dashboard{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b35}.panel h3{margin-top:0}.balance{font-size:36px;font-weight:950}.activity{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.activity:last-child{border:0}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{padding:20px;border:1px solid var(--line);border-radius:17px;background:#111b35}.feature h3{margin:10px 0 5px}.feature p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.profile-actions{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.profile-actions .btn{width:100%;border-color:#ff668855;color:#ff9aaa}.profile-actions .btn:hover{background:#ff66881a}.feature{padding:20px;border:1px solid var(--line);border-radius:17px;background:#111b35}.feature h3{margin:10px 0 5px}.feature p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
 footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);font-size:12px}
 .modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;place-items:center;padding:18px}.modal.show{display:grid}.modalbox{width:min(410px,100%);background:#111b35;border:1px solid #27d9ff66;border-radius:18px;padding:22px}.modalbox input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px}.close{float:right;background:none;border:0;color:white;font-size:24px}
 @media(max-width:800px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding-top:40px}.packages{grid-template-columns:repeat(2,minmax(0,1fr))}.features{grid-template-columns:1fr 1fr}}
@@ -172,6 +173,15 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  .robot-tile{aspect-ratio:16/9; height:auto; max-width:none; margin-bottom:13px;}
 }
 
+
+/* V31 branded bot activation confirmation */
+#activationConfirmModal{z-index:110;background:rgba(2,6,20,.86);backdrop-filter:blur(10px)}
+#activationConfirmModal .activation-card{width:min(460px,100%);padding:0;overflow:hidden;border:1px solid #35ddff88;border-radius:25px;background:radial-gradient(ellipse at 50% 0%,#203b68 0,transparent 52%),linear-gradient(150deg,#111d3b,#090f24 72%,#21133a);box-shadow:0 0 36px #16dfff30,0 24px 80px #000c}
+.activation-head{padding:23px 22px 18px;text-align:center;background:linear-gradient(110deg,#087b9a,#5140a0 62%,#9c2d89)}
+.activation-mark{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#20dfff,#9860ff 65%,#ef49ae);color:#071226;font-weight:1000;font-size:22px;box-shadow:0 0 24px #25dfff66}
+.activation-head h2{margin:0;color:#fff;font-size:24px}.activation-head p{margin:7px 0 0;color:#e2f8ff;font-size:13px;line-height:1.5}
+.activation-body{padding:21px 22px 23px}.activation-package{padding:15px;border-radius:16px;border:1px solid #35dfff55;background:linear-gradient(120deg,#16dfff12,#a44cff18);text-align:center;margin-bottom:15px}.activation-package small{display:block;color:#aab6d0;font-size:11px;letter-spacing:1.3px;font-weight:900}.activation-package strong{display:block;margin-top:5px;font-size:27px;color:#76efff}.activation-note{padding:13px;border-radius:13px;border:1px solid #ffd36b55;background:#ffd36b0c;color:#ead9b2;font-size:12px;line-height:1.65}.activation-feedback{min-height:20px;margin-top:12px;font-size:12px;color:#9ce8c5;text-align:center}.activation-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.activation-actions button{min-height:47px}.activation-close{position:absolute;right:14px;top:12px;background:#ffffff18;border:1px solid #ffffff30;border-radius:10px;color:white;font-size:22px;width:36px;height:36px;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -206,7 +216,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  <p class="note">New eligible accounts may receive a one-time ₱30 registration bonus. Rewards are subject to server-side eligibility checks and are credited to Wallet Credits only once.</p>
 </div>
 <div class="features" style="margin-top:15px">
-<article class="feature"><div>👤</div><h3>My Account</h3><p id="accountSummary">Log in to see your account details.</p></article>
+<article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="signOut()">↪ Log Out</button></div></article>
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
 <article class="feature"><div>🤖</div><h3>My Bots</h3><p id="activeBotList">No activation requests yet.</p></article>
 </div>
@@ -251,6 +261,22 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 </section>
 <footer>© 2026 GrindNext. All rights reserved. <span style="float:right">Grow Together, Build Tomorrow.</span></footer>
 </main>
+<div class="modal" id="activationConfirmModal" aria-hidden="true">
+ <div class="modalbox activation-card" role="dialog" aria-modal="true" aria-labelledby="activationConfirmTitle" style="position:relative">
+  <button class="activation-close" type="button" aria-label="Close" onclick="closeActivationConfirm()">×</button>
+  <div class="activation-head">
+   <div class="activation-mark">GN</div>
+   <h2 id="activationConfirmTitle">BOT ACTIVATION REQUEST</h2>
+   <p>Review your selected bot before sending an activation request.</p>
+  </div>
+  <div class="activation-body">
+   <div class="activation-package"><small>SELECTED BOT</small><strong id="activationBotName">Sprout S1</strong><div id="activationBotPrice" style="color:#e9faff;font-weight:800;margin-top:3px">₱300</div></div>
+   <div class="activation-note">This creates a <strong>pending activation request only</strong>. No payment is processed here, and your wallet will not be charged by this request. Activation remains subject to review.</div>
+   <div class="activation-feedback" id="activationFeedback" aria-live="polite"></div>
+   <div class="activation-actions"><button class="btn" type="button" onclick="closeActivationConfirm()">Cancel</button><button class="btn primary" type="button" id="activationConfirmButton" onclick="confirmBotActivation()">Confirm Request</button></div>
+  </div>
+ </div>
+</div>
 <div class="modal" id="topupConfirmModal" aria-hidden="true">
  <div class="modalbox confirm-card" role="dialog" aria-modal="true" aria-labelledby="topupConfirmTitle">
   <div class="confirm-head">
@@ -458,10 +484,12 @@ async function refreshAccount(){
  document.getElementById("dashboardAccount").textContent=signedIn?"Member":"Guest";
  document.getElementById("dashboardEmail").textContent=signedIn?currentUser.email:"Log in to view your account.";
  document.getElementById("accountSummary").textContent=signedIn?currentUser.email:"Log in to see your account details.";
+ const profileLogoutArea=document.getElementById("profileLogoutArea");
+ if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
  const authButtons=document.querySelector("header .nav > div");
  if(authButtons){
   authButtons.innerHTML=signedIn
-   ? `<button class="btn" onclick="signOut()">Log Out</button> <a class="btn primary" href="#dashboard">My Account</a>`
+   ? `<a class="btn primary" href="#dashboard">My Account</a>`
    : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
  }
  if(signedIn){await loadActivations();await loadWallet();await loadRewardHistory();}else{document.getElementById("walletBalance").textContent="0 Credits";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
@@ -472,20 +500,38 @@ async function signOut(){
  document.getElementById("activeBotList").textContent="No activation requests yet.";
  await refreshAccount();
 }
+let pendingBotActivation=null;
 async function activate(name,price){
  const {data:{user}}=await supabaseClient.auth.getUser();
  if(!user){openModal("login");setAuthFeedback("Log in or create an account before requesting bot activation.");return;}
- const confirmed=confirm("Request activation for "+name+" ("+money(price)+")? This records a pending activation request only. No payment is processed here.");
- if(!confirmed)return;
+ pendingBotActivation={name,price,userId:user.id};
+ document.getElementById("activationBotName").textContent=name;
+ document.getElementById("activationBotPrice").textContent=money(price);
+ document.getElementById("activationFeedback").textContent="";
+ const button=document.getElementById("activationConfirmButton");button.disabled=false;button.textContent="Confirm Request";
+ document.getElementById("activationConfirmModal").classList.add("show");
+ document.getElementById("activationConfirmModal").setAttribute("aria-hidden","false");
+}
+function closeActivationConfirm(){
+ document.getElementById("activationConfirmModal").classList.remove("show");
+ document.getElementById("activationConfirmModal").setAttribute("aria-hidden","true");
+ pendingBotActivation=null;
+}
+async function confirmBotActivation(){
+ if(!pendingBotActivation)return;
+ const button=document.getElementById("activationConfirmButton");
+ const feedback=document.getElementById("activationFeedback");
+ button.disabled=true;button.textContent="Submitting...";feedback.textContent="Saving your request...";
  try{
-  const {error}=await supabaseClient.from("bot_activations").insert({
-   user_id:user.id,bot_name:name,package_price:price,status:"pending"
-  });
+  const {error}=await supabaseClient.from("bot_activations").insert({user_id:pendingBotActivation.userId,bot_name:pendingBotActivation.name,package_price:pendingBotActivation.price,status:"pending"});
   if(error)throw error;
-  alert("Activation request saved. Status: Pending review.");
+  feedback.textContent="Request saved successfully. Status: Pending review.";
+  feedback.style.color="#9ce8c5";button.textContent="Request Submitted ✓";
   await loadActivations();
+  setTimeout(closeActivationConfirm,1400);
  }catch(error){
-  alert("Could not save activation request: "+(error.message||"Unknown error")+". Make sure the bot_activations SQL setup has been completed in Supabase.");
+  feedback.textContent="Could not save request: "+(error.message||"Unknown error");
+  feedback.style.color="#ff9b9b";button.disabled=false;button.textContent="Try Again";
  }
 }
 async function loadActivations(){
