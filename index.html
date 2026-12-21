@@ -28,7 +28,7 @@ header{position:sticky;top:0;z-index:5;background:#080d20ed;border-bottom:1px so
 .premium .robot-tile{background:radial-gradient(circle at 50% 35%,#ff3d9a44,transparent 55%),linear-gradient(145deg,#42103d,#10112f 65%,#3a160e);border-color:#ff4ca6aa;box-shadow:inset 0 0 35px #ff3d9a22,0 0 22px #ff3d9a22}
 .package h4{text-align:center;font-size:18px;margin:8px 0}.tier{text-align:center;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1.4px}.price{text-align:center;font-size:29px;font-weight:950;margin:8px 0}.package ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:1.8;min-height:70px}.package .btn{width:100%}
 .note{border:1px solid #ffd36b55;background:#ffd36b0c;color:#ead9b2;border-radius:14px;padding:15px;font-size:12px;line-height:1.7;margin-top:22px}
-.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b35}.panel h3{margin-top:0}.balance{font-size:36px;font-weight:950}.activity{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.activity:last-child{border:0}
+.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:15px} .dashboard-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:16px 0}.metric-card{position:relative;overflow:hidden;min-width:0;border:1px solid rgba(90,132,220,.30);border-radius:20px;padding:18px 17px;background:linear-gradient(145deg,rgba(23,39,76,.98),rgba(12,20,42,.98));box-shadow:0 12px 28px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.045)}.metric-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#62d9ff,#8b72ff)}.metric-card:after{content:"";position:absolute;width:105px;height:105px;right:-42px;top:-48px;border-radius:50%;background:rgba(75,139,255,.10);pointer-events:none}.metric-label{font-size:12px;letter-spacing:.055em;text-transform:uppercase;color:#aebcda;font-weight:750}.metric-value{font-size:clamp(22px,5vw,31px);line-height:1.2;font-weight:950;color:#f4f7ff;margin-top:11px;overflow-wrap:anywhere}.metric-hint{font-size:11px;color:#8fa2c8;margin-top:7px;line-height:1.45}.metric-card.primary-metric{grid-column:1/-1;background:linear-gradient(125deg,#172e59,#25245a 65%,#19264a);border-color:rgba(107,157,255,.48)}.metric-card.primary-metric .metric-value{font-size:clamp(30px,7vw,40px);color:#a9edff}.metric-card.reward-metric:before{background:linear-gradient(180deg,#ffd36b,#ff9f43)}.metric-card.withdraw-metric:before{background:linear-gradient(180deg,#ff9eaa,#ff6b81)}.dashboard-welcome{border:1px solid rgba(91,151,255,.28);border-radius:20px;padding:18px;background:linear-gradient(120deg,rgba(25,48,91,.88),rgba(19,25,53,.92));margin-bottom:14px}.dashboard-welcome strong{display:block;font-size:18px;color:#f5f8ff}.dashboard-welcome p{margin:6px 0 0;color:#aab9d8;font-size:13px}@media(max-width:540px){.dashboard-metrics{gap:10px}.metric-card{padding:15px 13px;border-radius:17px}.metric-label{font-size:10px}.metric-hint{font-size:10px}}.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b35}.panel h3{margin-top:0}.balance{font-size:36px;font-weight:950}.activity{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.activity:last-child{border:0}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .profile-actions{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.profile-actions .btn{width:100%;border-color:#ff668855;color:#ff9aaa}.profile-actions .btn:hover{background:#ff66881a}.feature{padding:20px;border:1px solid var(--line);border-radius:17px;background:#111b35}.feature h3{margin:10px 0 5px}.feature p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
 footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);font-size:12px}
@@ -395,9 +395,14 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 </section>
 <section class="section" id="dashboard">
 <div class="sectionhead"><div class="kicker">MEMBER AREA</div><h2>My Dashboard.</h2><p>View your account, wallet balance, and requests.</p></div>
-<div class="dashboard">
-<div class="panel"><div class="muted">Account</div><div class="balance" id="dashboardAccount">Guest</div><div class="muted" id="dashboardEmail">Log in to view your account.</div><div class="note">Your wallet balance is based on approved top-up transactions only.</div></div>
-<div class="panel"><h3>Account Snapshot</h3><div class="activity"><span class="muted">Account status</span><strong id="accountStatus">Signed out</strong></div><div class="activity"><span class="muted">Bot activation requests</span><strong id="activeBotCount">0</strong></div><div class="activity"><span class="muted">Request status</span><strong>Pending review</strong></div></div>
+<div class="dashboard-welcome"><strong id="dashboardGreeting">Welcome to GrindNext</strong><p>Your member overview at a glance.</p></div>
+<div class="dashboard-metrics" aria-live="polite">
+ <article class="metric-card primary-metric"><div class="metric-label">Total Earnings</div><div class="metric-value" id="dashTotalEarnings">₱0.00</div><div class="metric-hint">Verified bot earnings + rewards credited. Top-ups are not counted as earnings.</div></article>
+ <article class="metric-card"><div class="metric-label">Wallet Balance</div><div class="metric-value" id="dashWalletBalance">₱0.00</div><div class="metric-hint">Your current available wallet credits.</div></article>
+ <article class="metric-card"><div class="metric-label">Lifetime Bot Earnings</div><div class="metric-value" id="dashBotEarnings">₱0.00</div><div class="metric-hint">Cumulative verified bot payouts; withdrawals do not reduce this total.</div></article>
+ <article class="metric-card reward-metric"><div class="metric-label">Daily Login Rewards</div><div class="metric-value" id="dashDailyRewards">₱0.00</div><div class="metric-hint">Lifetime rewards credited from daily logins.</div></article>
+ <article class="metric-card withdraw-metric"><div class="metric-label">Total Withdrawn</div><div class="metric-value" id="dashTotalWithdrawn">₱0.00</div><div class="metric-hint">Cumulative withdrawals marked Paid.</div></article>
+ <article class="metric-card"><div class="metric-label">Bot Requests</div><div class="metric-value" id="activeBotCount">0</div><div class="metric-hint">Activation requests submitted.</div></article>
 </div>
 <div class="panel rewards-panel" style="margin-top:15px">
  <div class="reward-heading"><div><div class="kicker">MEMBER REWARDS</div><h3>Daily Login Rewards</h3><p class="muted">Claim ₱5 once per Philippine calendar day.</p></div><div class="reward-amount">₱5 <small>/ day</small></div></div>
@@ -837,9 +842,9 @@ async function refreshAccount(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  currentUser=user||null;
  const signedIn=!!currentUser;
- document.getElementById("accountStatus").textContent=signedIn?"Logged in":"Signed out";
- document.getElementById("dashboardAccount").textContent=signedIn?"Member":"Guest";
- document.getElementById("dashboardEmail").textContent=signedIn?currentUser.email:"Log in to view your account.";
+ const greeting=document.getElementById("dashboardGreeting");
+ if(greeting)greeting.textContent=signedIn?"Welcome back, Member 👋":"Welcome to GrindNext 👋";
+ if(!signedIn){["dashTotalEarnings","dashWalletBalance","dashBotEarnings","dashDailyRewards","dashTotalWithdrawn"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="₱0.00";});}
  document.getElementById("accountSummary").textContent=signedIn?currentUser.email:"Log in to see your account details.";
  const profileLogoutArea=document.getElementById("profileLogoutArea");
  if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
@@ -950,6 +955,7 @@ async function loadWallet(){
  if(walletError){statusEl.textContent="Wallet unavailable: "+walletError.message;return;}
  const availableBalance=Number(wallet?.balance_credits??0);
  currentWalletBalance=availableBalance;
+ const dashWallet=document.getElementById("dashWalletBalance");if(dashWallet)dashWallet.textContent="₱"+availableBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
  balanceEl.textContent=availableBalance.toLocaleString("en-PH")+" Credits";
  const profileBalance=document.getElementById("profileWithdrawBalance");
  if(profileBalance)profileBalance.textContent="₱"+availableBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -965,10 +971,21 @@ async function loadWallet(){
   : (requests.length?requests.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_php))}</strong> — ${safeText(r.payment_method)}<br>Payment reference: ${safeText(r.reference_number||"Not provided")}<br><span class="status-${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}</div>`).join(""):"No top-up requests yet.");
  const {data:ledger,error:ledgerError}=await supabaseClient.from("wallet_ledger")
   .select("transaction_type,credits_change,balance_after,description,created_at")
-  .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
  document.getElementById("walletLedger").innerHTML=ledgerError
   ? "Could not load transactions: "+safeText(ledgerError.message)
   : (ledger.length?ledger.map(t=>`<div class="wallet-row"><strong>${t.credits_change>0?"+":""}${Number(t.credits_change).toLocaleString("en-PH")} Credits</strong><br>${safeText(t.description)}<br>Balance: ${Number(t.balance_after).toLocaleString("en-PH")} · ${new Date(t.created_at).toLocaleString()}</div>`).join(""):"No transactions yet.");
+ // Dashboard totals use recorded ledger entries only; hypothetical bot projections are never counted.
+ const allLedger=ledgerError?[]:(ledger||[]);
+ const botLifetime=allLedger.reduce((sum,t)=>{const kind=String(t.transaction_type||"").toLowerCase();const desc=String(t.description||"").toLowerCase();return (Number(t.credits_change)>0 && /bot|payout|earning/.test(kind+" "+desc))?sum+Number(t.credits_change):sum;},0);
+ const {data:rewardRows,rewardError}=await supabaseClient.from("wallet_reward_claims").select("credits,reward_type").eq("user_id",currentUser.id);
+ const lifetimeRewards=rewardError?0:(rewardRows||[]).reduce((sum,r)=>sum+Number(r.credits||0),0);
+ const {data:withdrawRows, error:withdrawMetricError}=await supabaseClient.from("withdrawal_requests").select("amount_credits,status").eq("user_id",currentUser.id);
+ const lifetimeWithdrawn=withdrawMetricError?0:(withdrawRows||[]).filter(w=>String(w.status||"").toLowerCase()==="paid").reduce((sum,w)=>sum+Number(w.amount_credits||0),0);
+ const fmt=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const setMetric=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=fmt(val);};
+ setMetric("dashBotEarnings",botLifetime);setMetric("dashDailyRewards",lifetimeRewards);setMetric("dashTotalWithdrawn",lifetimeWithdrawn);
+ setMetric("dashTotalEarnings",botLifetime+lifetimeRewards);
  const {data:isAdmin}=await supabaseClient.rpc("is_wallet_admin");
  const adminPanel=document.getElementById("adminWalletPanel");
  await loadMyWithdrawals();
