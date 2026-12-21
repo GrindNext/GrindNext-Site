@@ -37,7 +37,7 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 <header><div class="wrap nav">
 <a class="brand" href="#home"><span class="brandmark">GN</span><span>GrindNext</span></a>
 <nav class="navlinks"><a href="#home">Home</a><a href="#packages">Bots</a><a href="#dashboard">Dashboard</a><a href="#about">About</a></nav>
-<div><button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button></div>
+<div id="navAuth"><button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button></div>
 </div></header>
 <main class="wrap" id="home">
 <section class="hero">
@@ -68,8 +68,104 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 </section>
 <footer>© 2026 GrindNext. All rights reserved. <span style="float:right">Grow Together, Build Tomorrow.</span></footer>
 </main>
-<div class="modal" id="modal"><div class="modalbox"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle">Welcome</h2><p class="muted">This is a visual demo. Account services are not connected.</p><label>Email address</label><input type="email" placeholder="you@example.com"><label>Password</label><input type="password" placeholder="Demo password"><button class="btn primary" style="width:100%" onclick="alert('Demo only — account services are not connected.');closeModal()">Continue (Demo)</button></div></div>
+<div class="modal" id="modal"><div class="modalbox">
+<button class="close" type="button" onclick="closeModal()">×</button>
+<h2 id="modalTitle">Create Your Account</h2>
+<p class="muted" id="authHelp">Register with your email address and password.</p>
+<label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+<div id="authMessage" class="muted" role="status" style="min-height:24px;margin:4px 0 12px"></div>
+<button class="btn primary" id="authSubmit" type="button" style="width:100%" onclick="submitAuth()">Create Account</button>
+<button class="btn" id="authSwitch" type="button" style="width:100%;margin-top:10px" onclick="switchAuthMode()">Already have an account? Log in</button>
+<button class="btn" id="authLogout" type="button" style="width:100%;margin-top:10px;display:none" onclick="signOutUser()">Log Out</button>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* Browser-safe Supabase configuration. Never put a secret/service-role key here. */
+const SUPABASE_URL = "https://qerzgbbmbqfnucknvwuq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lDYKo0ZpPzg3vZ7Tymwolg_Af2REDEY";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let authMode = "register";
+let currentUser = null;
+
+function authMessage(message, isError=false) {
+  const el = document.getElementById("authMessage");
+  if (el) { el.textContent = message; el.style.color = isError ? "#ff9b9b" : "#aab6d0"; }
+}
+function openModal(type) {
+  authMode = type === "login" ? "login" : "register";
+  updateAuthModal();
+  document.getElementById("modal").classList.add("show");
+  authMessage("");
+}
+function closeModal(){ document.getElementById("modal").classList.remove("show"); }
+function switchAuthMode(){
+  authMode = authMode === "register" ? "login" : "register";
+  updateAuthModal(); authMessage("");
+}
+function updateAuthModal(){
+  const loggedIn = !!currentUser;
+  document.getElementById("modalTitle").textContent = loggedIn ? "Your GrindNext Account" : (authMode === "login" ? "Log In" : "Create Your Account");
+  document.getElementById("authHelp").textContent = loggedIn ? ("Signed in as " + (currentUser.email || "member")) : (authMode === "login" ? "Log in with your registered email and password." : "Register with your email address and password.");
+  ["authEmail","authPassword"].forEach(id => document.getElementById(id).style.display = loggedIn ? "none" : "block");
+  document.querySelectorAll('label[for="authEmail"], label[for="authPassword"]').forEach(el => el.style.display = loggedIn ? "none" : "block");
+  document.getElementById("authSubmit").style.display = loggedIn ? "none" : "block";
+  document.getElementById("authSubmit").textContent = authMode === "login" ? "Log In" : "Create Account";
+  document.getElementById("authSwitch").style.display = loggedIn ? "none" : "block";
+  document.getElementById("authSwitch").textContent = authMode === "login" ? "Need an account? Register" : "Already have an account? Log in";
+  document.getElementById("authLogout").style.display = loggedIn ? "block" : "none";
+}
+async function submitAuth(){
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || !password) return authMessage("Please enter both your email and password.", true);
+  if (password.length < 8) return authMessage("Use a password with at least 8 characters.", true);
+  const button = document.getElementById("authSubmit");
+  button.disabled = true; button.textContent = "Please wait…"; authMessage("");
+  try {
+    let result;
+    if (authMode === "register") {
+      result = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href } });
+      if (result.error) throw result.error;
+      if (result.data.session) authMessage("Account created and signed in successfully.");
+      else authMessage("Registration submitted. Check your email for the confirmation link before logging in.");
+    } else {
+      result = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (result.error) throw result.error;
+      authMessage("You are now logged in.");
+    }
+    if (result.data.session) {
+      currentUser = result.data.user; refreshAuthUI(); setTimeout(closeModal, 900);
+    }
+  } catch (err) {
+    authMessage(err.message || "Authentication failed. Please try again.", true);
+  } finally {
+    button.disabled = false; button.textContent = authMode === "login" ? "Log In" : "Create Account";
+  }
+}
+async function signOutUser(){
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) return authMessage(error.message, true);
+  currentUser = null; refreshAuthUI(); authMessage("You have been logged out.");
+}
+function refreshAuthUI(){
+  const nav = document.getElementById("navAuth");
+  if (currentUser) {
+    nav.innerHTML = '<button class="btn" type="button" onclick="openModal(\'login\')">Account</button>';
+    document.getElementById("authEmail").value = currentUser.email || "";
+  } else {
+    nav.innerHTML = '<button class="btn" type="button" onclick="openModal(\'login\')">Log In</button> <button class="btn primary" type="button" onclick="openModal(\'register\')">Get Started</button>';
+  }
+  updateAuthModal();
+}
+supabaseClient.auth.getSession().then(({data}) => {
+  currentUser = data.session ? data.session.user : null; refreshAuthUI();
+});
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  currentUser = session ? session.user : null; refreshAuthUI();
+});
+document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+
 const groups=[
 {name:"STARTER BOTS",desc:"A simple starting collection.",tier:"starter",bots:[["Sprout S1",300,"🌱"],["Sprout S2",500,"🤖"]]},
 {name:"ADVANCED BOTS",desc:"A wider selection of bot concepts.",tier:"advanced",bots:[["Radar A1",800,"🛰️"],["Radar A2",1500,"🟡"],["Radar A3",3000,"🔴"],["Radar A4",5000,"🟣"]]},
@@ -95,8 +191,5 @@ groups.forEach(g=>{
 });
 let selected=[];
 function activate(name){selected.push(name);document.getElementById("activeBotCount").textContent=selected.length;document.getElementById("activeBotList").textContent=selected.join(", ");alert(name+" added to your demo list. This is not a real activation.");}
-function openModal(type){document.getElementById("modalTitle").textContent=type==="login"?"Log In":"Create Your Account";document.getElementById("modal").classList.add("show")}
-function closeModal(){document.getElementById("modal").classList.remove("show")}
-document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 </script>
 </body></html>
