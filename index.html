@@ -427,7 +427,8 @@ async function claimDailyReward(){
  button.textContent="Claimed Today";
  await loadRewardHistory();await loadWallet();
 }
-\nasync function loadWallet(){
+
+async function loadWallet(){
  if(!currentUser)return;
  const balanceEl=document.getElementById("walletBalance");
  const statusEl=document.getElementById("walletStatus");
