@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V23 | Bot Output Details</title>
+<title>GrindNext V24 | Member Rewards</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -118,7 +118,15 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .package ul{padding-top:8px;padding-bottom:8px}
 .output-row:last-child{border-bottom:0}
 
-</style>
+
+.rewards-panel{border:1px solid #a855f7;background:linear-gradient(120deg,#0d1b38,#1a1037 65%,#091326);box-shadow:0 0 22px #a855f733}
+.reward-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.reward-heading h3{font-size:23px;margin:5px 0}
+.reward-amount{font-size:34px;font-weight:950;color:#e3b5ff;text-shadow:0 0 18px #a855f7}
+.reward-amount small{font-size:13px;color:#c9b7e8}
+.reward-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+.reward-history{border-top:1px solid #ffffff20;padding-top:12px;margin-top:12px}
+\n</style>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -143,6 +151,12 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <div class="dashboard">
 <div class="panel"><div class="muted">Account</div><div class="balance" id="dashboardAccount">Guest</div><div class="muted" id="dashboardEmail">Log in to view your account.</div><div class="note">Your wallet balance is based on approved top-up transactions only.</div></div>
 <div class="panel"><h3>Account Snapshot</h3><div class="activity"><span class="muted">Account status</span><strong id="accountStatus">Signed out</strong></div><div class="activity"><span class="muted">Bot activation requests</span><strong id="activeBotCount">0</strong></div><div class="activity"><span class="muted">Request status</span><strong>Pending review</strong></div></div>
+</div>
+<div class="panel rewards-panel" style="margin-top:15px">
+ <div class="reward-heading"><div><div class="kicker">MEMBER REWARDS</div><h3>Daily Login Rewards</h3><p class="muted">Claim ₱5 once per Philippine calendar day.</p></div><div class="reward-amount">₱5 <small>/ day</small></div></div>
+ <div class="reward-actions"><button class="btn primary" id="claimDailyReward" onclick="claimDailyReward()">Claim ₱5 Daily Reward</button><span id="dailyRewardStatus" class="muted" role="status">Log in to check today's reward.</span></div>
+ <div class="reward-history"><strong>Reward History</strong><div id="rewardHistory" class="muted">Log in to view your reward claims.</div></div>
+ <p class="note">New eligible accounts may receive a one-time ₱30 registration bonus. Rewards are subject to server-side eligibility checks and are credited to Wallet Credits only once.</p>
 </div>
 <div class="features" style="margin-top:15px">
 <article class="feature"><div>👤</div><h3>My Account</h3><p id="accountSummary">Log in to see your account details.</p></article>
@@ -309,6 +323,8 @@ async function submitAuth(){
    if(result.data.session){
     currentUser=result.data.user;
     setAuthFeedback("Account created and signed in.");
+    const bonusResult=await supabaseClient.rpc("claim_registration_bonus");
+    if(bonusResult.error){setAuthFeedback("Account created. Registration bonus could not be credited yet: "+bonusResult.error.message,true);}
     closeModal();await refreshAccount();
    }else{
     setAuthFeedback("Registration submitted. Check your email to confirm your account, then log in.");
@@ -317,6 +333,8 @@ async function submitAuth(){
    result=await supabaseClient.auth.signInWithPassword({email,password});
    if(result.error) throw result.error;
    currentUser=result.data.user;
+   const bonusResult=await supabaseClient.rpc("claim_registration_bonus");
+   if(bonusResult.error){setAuthFeedback("Logged in. Registration bonus check unavailable: "+bonusResult.error.message,true);}
    closeModal();await refreshAccount();
   }
  }catch(error){setAuthFeedback(error.message||"Authentication failed.",true);}
@@ -336,7 +354,7 @@ async function refreshAccount(){
    ? `<button class="btn" onclick="signOut()">Log Out</button> <a class="btn primary" href="#dashboard">My Account</a>`
    : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
  }
- if(signedIn){await loadActivations();await loadWallet();}else{document.getElementById("walletBalance").textContent="0 Credits";document.getElementById("walletStatus").textContent="Log in to view your wallet.";}
+ if(signedIn){await loadActivations();await loadWallet();await loadRewardHistory();}else{document.getElementById("walletBalance").textContent="0 Credits";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
 }
 async function signOut(){
  await supabaseClient.auth.signOut();currentUser=null;selected=[];
@@ -383,7 +401,33 @@ function walletMessage(message,isError=false){
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-async function loadWallet(){
+async function loadRewardHistory(){
+ const status=document.getElementById("dailyRewardStatus");
+ const history=document.getElementById("rewardHistory");
+ const button=document.getElementById("claimDailyReward");
+ if(!currentUser){status.textContent="Log in to claim your daily reward.";button.disabled=true;return;}
+ button.disabled=false;
+ const {data,error}=await supabaseClient.from("wallet_reward_claims")
+  .select("reward_type,credits,created_at").eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false}).limit(10);
+ if(error){status.textContent="Reward service needs database setup.";history.textContent=error.message;return;}
+ const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});
+ const claimed=(data||[]).some(x=>x.reward_type==="daily_login" && new Date(x.created_at).toLocaleDateString("en-CA",{timeZone:"Asia/Manila"})===today);
+ status.textContent=claimed?"Today's ₱5 reward has already been claimed.":"Your ₱5 daily reward is ready to claim.";
+ button.disabled=claimed;
+ history.innerHTML=(data||[]).length?(data||[]).map(x=>`<div class="wallet-row"><strong>+₱${Number(x.credits).toLocaleString("en-PH")} Wallet Credits</strong><br>${safeText(x.reward_type==="registration"?"Registration Bonus":"Daily Login Reward")} · ${new Date(x.created_at).toLocaleString()}</div>`).join(""):"No reward claims yet.";
+}
+async function claimDailyReward(){
+ if(!currentUser){openModal("login");return;}
+ const button=document.getElementById("claimDailyReward");
+ button.disabled=true;button.textContent="Processing...";
+ const {data,error}=await supabaseClient.rpc("claim_daily_login_reward");
+ if(error){document.getElementById("dailyRewardStatus").textContent="Claim failed: "+error.message;button.textContent="Claim ₱5 Daily Reward";button.disabled=false;return;}
+ document.getElementById("dailyRewardStatus").textContent=data?.message||"Daily reward processed.";
+ button.textContent="Claimed Today";
+ await loadRewardHistory();await loadWallet();
+}
+\nasync function loadWallet(){
  if(!currentUser)return;
  const balanceEl=document.getElementById("walletBalance");
  const statusEl=document.getElementById("walletStatus");
