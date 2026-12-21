@@ -408,7 +408,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  const memberDetails=document.createElement('article');memberDetails.className='panel';memberDetails.id='memberDetailsPanel';memberDetails.style.marginTop='15px';
  memberDetails.innerHTML=`<h3>Member Details</h3><p class="muted">Please complete your personal details. Your birthday is visible only to you and authorized admins.</p><form id="memberDetailsForm"><label for="memberFirstName">First Name</label><input id="memberFirstName" name="first_name" type="text" maxlength="80" autocomplete="given-name" required><label for="memberLastName">Last Name</label><input id="memberLastName" name="last_name" type="text" maxlength="80" autocomplete="family-name" required><label for="memberBirthday">Birthday</label><input id="memberBirthday" name="birthday" type="date" required><button class="btn primary" type="submit" style="width:100%;margin-top:14px">Save Member Details</button><p id="memberDetailsFeedback" class="muted" role="status"></p></form>`;
  screens.profile.appendChild(memberDetails);
- document.getElementById('memberDetailsForm').addEventListener('submit',saveMemberDetails);
+ // Form submit handler is attached in the main application script after its function is defined.
  // Keep the dashboard focused on account overview/rewards, with its former profile cards removed.
  function activate(key,updateHash=true){if(!screens[key])key='home';Object.entries(screens).forEach(([k,el])=>el.classList.toggle('is-active',k===key));nav.querySelectorAll('.mobile-nav-item').forEach(a=>{const dest=(a.getAttribute('aria-label')||'').toLowerCase();const map={'home':'home','robots':'robots','dashboard':'dashboard','earnings':'earnings','active bots':'active','profile':'profile'};if(map[dest]===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(updateHash)history.replaceState(null,'','#'+key);window.scrollTo({top:0,behavior:'smooth'});}
  const keys=['home','robots','dashboard','earnings','active','profile'];
@@ -668,6 +668,8 @@ async function saveMemberDetails(event){
  button.disabled=false;button.textContent='Save Member Details';
  feedback.textContent=error?'Could not save details: '+error.message:'Member details saved successfully.';
 }
+
+document.getElementById('memberDetailsForm')?.addEventListener('submit',saveMemberDetails);
 
 async function refreshAccount(){
  const {data:{user}}=await supabaseClient.auth.getUser();
