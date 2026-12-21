@@ -316,6 +316,15 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .withdraw-status.pending{color:#ffd36b}.withdraw-status.processing{color:#8de8ff}.withdraw-status.paid{color:#9ce8c5}.withdraw-status.rejected{color:#ff9b9b}
 .admin-withdraw-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.admin-withdraw-actions .btn{font-size:12px;padding:8px 11px}
 
+
+/* V46: polished referral center inside Earnings; UI shell pending database integration */
+.referral-center{position:relative;overflow:hidden;margin:18px 0 4px;padding:20px;border:1px solid rgba(39,217,255,.32);border-radius:20px;background:radial-gradient(circle at 100% 0%,rgba(132,74,255,.20),transparent 38%),linear-gradient(145deg,#101d39,#0b1328 62%,#101a35);box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.referral-center:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#27d9ff,#9b63ff)}
+.referral-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}.referral-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#79e8ff}.referral-heading{margin:3px 0 5px;font-size:clamp(21px,5vw,27px);color:#fff}.referral-subtitle{margin:0;color:#aebed8;font-size:12px;line-height:1.5}
+.referral-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}.referral-stat{min-width:0;padding:13px 10px;border:1px solid rgba(150,180,230,.16);border-radius:14px;background:rgba(255,255,255,.045)}.referral-stat strong{display:block;font-size:clamp(20px,5vw,27px);line-height:1.1;color:#fff;font-weight:800}.referral-stat span{display:block;margin-top:7px;color:#b9c8df;font-size:10px;line-height:1.3}
+.referral-share-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(120px,.85fr);gap:12px;align-items:stretch}.referral-code-card,.referral-qr-card{border:1px solid rgba(120,180,255,.2);border-radius:16px;background:rgba(4,12,29,.52);padding:14px}.referral-label{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#91a8ca;text-transform:uppercase}.referral-code-value{margin:10px 0 12px;font-size:clamp(18px,4.8vw,25px);font-weight:900;letter-spacing:1.5px;color:#fff;overflow-wrap:anywhere}.referral-actions{display:flex;flex-wrap:wrap;gap:8px}.referral-actions .btn{flex:1;min-width:100px;font-size:12px;padding:10px 11px}.referral-qr-placeholder{display:grid;place-items:center;min-height:112px;margin-top:8px;border-radius:12px;background:linear-gradient(145deg,#f6fbff,#dceaff);color:#14213b}.referral-qr-placeholder .qr-icon{font-size:55px;line-height:1}.referral-qr-note{margin:8px 0 0;text-align:center;font-size:10px;color:#aebed8;line-height:1.4}.referral-footnote{margin:13px 0 0;padding-top:11px;border-top:1px solid rgba(150,180,230,.14);font-size:10px;line-height:1.5;color:#9eafca}
+@media(max-width:420px){.referral-center{padding:15px}.referral-stats{gap:6px}.referral-stat{padding:11px 7px}.referral-stat span{font-size:9px}.referral-share-grid{grid-template-columns:1fr}.referral-qr-card{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:10px}.referral-qr-placeholder{min-height:100px;margin:0}.referral-qr-note{text-align:left}}
+
 </style>
 </head>
 <body>
@@ -410,6 +419,28 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
    <p class="muted" id="withdrawFeedback" role="status" style="font-size:13px"></p>
   </div>
  </div>
+</div>
+<div class="referral-center" id="referralCenter">
+ <div class="referral-topline"><span class="referral-kicker">GRINDNEXT COMMUNITY</span><span class="badge" style="border:1px solid #27d9ff66;color:#8deaff;border-radius:20px;padding:4px 9px;font-size:10px">DIRECT INVITES</span></div>
+ <h3 class="referral-heading">My Referral Center</h3>
+ <p class="referral-subtitle">Invite friends to join GrindNext and keep track of your direct referrals.</p>
+ <div class="referral-stats" aria-label="Referral statistics">
+  <div class="referral-stat"><strong id="totalInvitedMembers">—</strong><span>Total Invited Members</span></div>
+  <div class="referral-stat"><strong id="registeredReferralMembers">—</strong><span>Registered Members</span></div>
+  <div class="referral-stat"><strong id="botPurchaserMembers">—</strong><span>Bot Purchasers</span></div>
+ </div>
+ <div class="referral-share-grid">
+  <div class="referral-code-card">
+   <div class="referral-label">Use My Code</div>
+   <div class="referral-code-value" id="myReferralCode">Available after setup</div>
+   <div class="referral-actions"><button type="button" class="btn primary" id="copyReferralCode" disabled>Copy My Code</button><button type="button" class="btn" id="shareReferralLink" disabled>Share Link</button></div>
+  </div>
+  <div class="referral-qr-card">
+   <div><div class="referral-label">My QR Code</div><p class="referral-subtitle" style="margin-top:7px">Scan to open your personal invitation link.</p><p class="referral-qr-note">Your QR code will appear when your referral code is activated.</p></div>
+   <div class="referral-qr-placeholder" aria-label="QR code setup pending"><span class="qr-icon">▦</span></div>
+  </div>
+ </div>
+ <p class="referral-footnote">Referral counts and personal invitation tools will connect to your member account after the referral database setup. No referral commission or payout is enabled in this section.</p>
 </div>
 <div class="dashboard" style="margin-top:15px">
  <div class="panel"><h3>My Top-up Requests</h3><div id="myTopups" class="muted">Log in to view requests.</div></div>
