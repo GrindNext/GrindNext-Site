@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V16 | Grow Together, Build Tomorrow</title>
+<title>GrindNext V17 | Grow Together, Build Tomorrow</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -31,7 +31,23 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 @media(max-width:540px){.wrap{width:calc(100% - 26px)}.nav{height:62px}.brand{font-size:19px}.nav .btn{padding:9px 11px;font-size:12px}.hero h1{font-size:46px}.hero-robot{font-size:100px}.packages,.features,.dashboard{grid-template-columns:1fr}.robot-tile{max-width:190px}.section{padding-bottom:35px}}
 /* Static presentation: no robot movement, hover movement, or animation. */
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto}
-label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#walletLedger,#adminTopups{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.wallet-row{padding:10px 0;border-bottom:1px solid var(--line)}.wallet-row:last-child{border-bottom:0}.status-pending{color:#ffd36b}.status-approved{color:#9ce8c5}.status-rejected{color:#ff9b9b}</style>
+label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#walletLedger,#adminTopups{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.wallet-row{padding:10px 0;border-bottom:1px solid var(--line)}.wallet-row:last-child{border-bottom:0}.status-pending{color:#ffd36b}.status-approved{color:#9ce8c5}.status-rejected{color:#ff9b9b}
+/* V17 polished top-up confirmation */
+#topupConfirmModal{z-index:20;background:rgba(3,7,20,.82);backdrop-filter:blur(8px)}
+#topupConfirmModal .confirm-card{width:min(440px,100%);padding:0;overflow:hidden;border:1px solid #4bdcf477;border-radius:24px;background:linear-gradient(155deg,#17284c,#10172f 68%,#211943);box-shadow:0 24px 80px #0009}
+.confirm-head{padding:24px 22px 18px;background:linear-gradient(110deg,#0c7893,#5140a0);text-align:left}
+.confirm-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#ffffff22;font-size:25px;margin-bottom:13px}
+.confirm-head h2{margin:0;font-size:23px;color:white}.confirm-head p{margin:6px 0 0;color:#e4f8ff;font-size:13px;line-height:1.5}
+.confirm-body{padding:20px 22px 22px}
+.confirm-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #ffffff18;font-size:14px}
+.confirm-row span{color:#aab6d0}.confirm-row strong{text-align:right;overflow-wrap:anywhere}
+.confirm-total{margin:15px 0;padding:15px;border-radius:15px;background:#27d9ff12;border:1px solid #27d9ff40}
+.confirm-total small{display:block;color:#aab6d0;font-size:12px}.confirm-total strong{display:block;color:#73eaff;font-size:29px;margin-top:3px}
+.confirm-warning{font-size:12px;line-height:1.65;color:#ead9b2;background:#ffd36b10;border:1px solid #ffd36b45;border-radius:13px;padding:12px;margin:15px 0}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.confirm-actions button{min-height:46px}
+@media(max-width:420px){#topupConfirmModal{padding:13px}.confirm-head{padding:20px}.confirm-body{padding:17px}.confirm-row{font-size:13px}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -103,6 +119,27 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#
 </section>
 <footer>© 2026 GrindNext. All rights reserved. <span style="float:right">Grow Together, Build Tomorrow.</span></footer>
 </main>
+<div class="modal" id="topupConfirmModal" aria-hidden="true">
+ <div class="modalbox confirm-card" role="dialog" aria-modal="true" aria-labelledby="topupConfirmTitle">
+  <div class="confirm-head">
+   <div class="confirm-icon">✓</div>
+   <h2 id="topupConfirmTitle">Review Top-up Request</h2>
+   <p>Please check the details carefully before submitting.</p>
+  </div>
+  <div class="confirm-body">
+   <div class="confirm-row"><span>Top-up amount</span><strong id="confirmAmount">₱300</strong></div>
+   <div class="confirm-row"><span>Credits requested</span><strong id="confirmCredits">300 Credits</strong></div>
+   <div class="confirm-row"><span>Payment method</span><strong id="confirmMethod">GCash</strong></div>
+   <div class="confirm-row"><span>Reference number</span><strong id="confirmReference">—</strong></div>
+   <div class="confirm-total"><small>Wallet credits after approval</small><strong id="confirmTotal">300 Credits</strong></div>
+   <div class="confirm-warning">Only submit if you have already sent the payment. A request is not proof of payment. Credits are added only after the administrator independently verifies the payment.</div>
+   <div class="confirm-actions">
+    <button class="btn" type="button" onclick="resolveTopupConfirmation(false)">Cancel</button>
+    <button class="btn primary" type="button" id="confirmTopupButton" onclick="resolveTopupConfirmation(true)">Confirm Request</button>
+   </div>
+  </div>
+ </div>
+</div>
 <div class="modal" id="modal"><div class="modalbox">
 <button class="close" onclick="closeModal()">×</button>
 <h2 id="modalTitle">Log In</h2>
@@ -281,6 +318,27 @@ async function loadWallet(){
   await loadAdminTopups();
  }else{adminPanel.style.display="none";}
 }
+let topupConfirmationResolver = null;
+function showTopupConfirmation(amount, method, reference){
+ document.getElementById("confirmAmount").textContent=money(amount);
+ document.getElementById("confirmCredits").textContent=amount.toLocaleString("en-PH")+" Credits";
+ document.getElementById("confirmMethod").textContent=method;
+ document.getElementById("confirmReference").textContent=reference;
+ document.getElementById("confirmTotal").textContent=amount.toLocaleString("en-PH")+" Credits";
+ const modal=document.getElementById("topupConfirmModal");
+ modal.classList.add("show");
+ modal.setAttribute("aria-hidden","false");
+ return new Promise(resolve=>{topupConfirmationResolver=resolve;});
+}
+function resolveTopupConfirmation(confirmed){
+ const modal=document.getElementById("topupConfirmModal");
+ modal.classList.remove("show");
+ modal.setAttribute("aria-hidden","true");
+ if(topupConfirmationResolver){topupConfirmationResolver(confirmed);topupConfirmationResolver=null;}
+}
+document.getElementById("topupConfirmModal").addEventListener("click",e=>{
+ if(e.target.id==="topupConfirmModal")resolveTopupConfirmation(false);
+});
 async function submitTopup(){
  if(!currentUser){openModal("login");setAuthFeedback("Log in before requesting a top-up.");return;}
  const amount=Number(document.getElementById("topupAmount").value);
@@ -289,15 +347,8 @@ async function submitTopup(){
  const reference=document.getElementById("topupReference").value.trim();
  if(!allowedAmounts.includes(amount)){walletMessage("Choose one of the available top-up amounts.",true);return;}
  if(!reference){walletMessage("Enter the payment reference number.",true);return;}
- const summary =
-  "TOP-UP REQUEST CONFIRMATION\\n\\n"+
-  "Amount: "+money(amount)+"\\n"+
-  "Credits requested: "+amount.toLocaleString("en-PH")+"\\n"+
-  "Payment method: "+method+"\\n"+
-  "Reference number: "+reference+"\\n\\n"+
-  "Only continue if you have already sent this payment. A request is not proof of payment. Your credits will remain unchanged until the administrator verifies the payment and approves the request.\\n\\n"+
-  "Submit this request?";
- if(!confirm(summary))return;
+ const confirmed = await showTopupConfirmation(amount, method, reference);
+ if(!confirmed)return;
  const button=document.querySelector('#wallet button[onclick="submitTopup()"]');
  button.disabled=true;button.textContent="Submitting...";
  try{
