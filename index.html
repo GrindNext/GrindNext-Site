@@ -344,6 +344,34 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .transaction-history-scroll .transaction-history-section+.transaction-history-section{margin-top:10px;padding-top:16px;border-top:1px solid rgba(130,170,220,.18)}
 .transaction-history-panel .transaction-history-section h4{margin:0 0 9px;font-size:13px;color:#8deaff;letter-spacing:.4px;text-transform:uppercase}
 
+
+
+/* V49: remove yellow/gold text accents for a cleaner, consistent cool-tone interface */
+:root{--gold:#8deaff}
+.note,.confirm-warning{color:#dceaff}
+.premium .package .tier{color:#dceaff}
+.status-pending{color:#dceaff}
+.reject-brandname span,.reject-message strong{color:#eaf5ff}
+.registration-promo span,.bonus-kicker{color:#8deaff}
+.transaction-history-panel .transaction-history-section h4{color:#8deaff}
+
+
+/* V50: consolidated member notices, expandable at the bottom of Profile */
+.gn-notices-accordion{width:100%}
+.gn-notices-toggle{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;cursor:pointer;user-select:none}
+.gn-notices-toggle::-webkit-details-marker{display:none}
+.gn-notices-title{display:flex;align-items:center;gap:12px;min-width:0}
+.gn-notices-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:linear-gradient(135deg,rgba(39,217,255,.18),rgba(139,83,255,.2));border:1px solid rgba(39,217,255,.35);color:#8deaff;font-size:23px}
+.gn-notices-title strong{display:block;color:#fff;font-size:17px}
+.gn-notices-title small{display:block;margin-top:4px;color:#9fb1cc;font-size:11px}
+.gn-notices-chevron{font-size:25px;color:#83eaff;transition:transform .2s ease}
+.gn-notices-accordion[open] .gn-notices-chevron{transform:rotate(180deg)}
+.gn-notices-content{max-height:min(58vh,460px);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid rgba(130,170,220,.18);margin-top:8px;padding:10px 5px 4px 0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.gn-notice-item{padding:12px 0;border-bottom:1px solid rgba(130,170,220,.14)}
+.gn-notice-item:last-child{border-bottom:0}
+.gn-notice-item h4{margin:0 0 7px;color:#8deaff;font-size:14px}
+.gn-notice-item p{margin:0;color:#dceaff;font-size:13px;line-height:1.65}
+
 </style>
 </head>
 <body>
@@ -363,7 +391,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <section class="section" id="packages">
 <div class="sectionhead"><div class="kicker">EXPLORE THE COLLECTION</div><h2>Choose Your Bot.</h2><p>Cyberpunk robot collection • Neon-lit bot cards • Explore the tiers.</p></div>
 <div id="packageGroups"></div>
-<div class="note"><strong>Platform notice:</strong> The displayed daily and total outputs are hypothetical examples based on 30% per day for 200 days. They are not guaranteed, verified, or promised returns. Bot activation requests are recorded for review only. Wallet credits are added only after an administrator independently verifies a payment.</div>
+
 </section>
 <section class="section" id="dashboard">
 <div class="sectionhead"><div class="kicker">MEMBER AREA</div><h2>My Dashboard.</h2><p>View your account, wallet balance, and requests.</p></div>
@@ -381,6 +409,20 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="signOut()">↪ Log Out</button></div></article>
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
 <article class="feature" id="activeBots"><div>🤖</div><h3>My Bots</h3><p id="activeBotList">No activation requests yet.</p></article>
+</div>
+<div class="panel gn-notices-panel" id="grindnextNotices" style="margin-top:15px">
+ <details class="gn-notices-accordion">
+  <summary class="gn-notices-toggle">
+   <span class="gn-notices-title"><span class="gn-notices-icon">ⓘ</span><span><strong>Notices</strong><small>Important information and updates about GrindNext</small></span></span>
+   <span class="gn-notices-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <div class="gn-notices-content">
+   <article class="gn-notice-item"><h4>Platform and Bot Output Notice</h4><p>The displayed daily and total outputs are hypothetical examples based on 30% per day for 200 days. They are not guaranteed, verified, or promised returns. Bot activation requests are recorded for review only. Wallet credits are added only after an administrator independently verifies a payment.</p></article>
+   <article class="gn-notice-item"><h4>Financial Product and Risk Notice</h4><p>Any future financial product must clearly explain its business model, risks, fees, and legal structure and meet applicable regulatory requirements. Returns are not guaranteed. This preview does not provide investment services.</p></article>
+   <article class="gn-notice-item"><h4>Wallet and Payment Notice</h4><p>Wallet balances are based on approved transactions only. A top-up request is not proof of payment. The administrator must independently verify the actual payment before wallet credits are added.</p></article>
+   <article class="gn-notice-item"><h4>Bot Activation Notice</h4><p>Submitting a bot activation request does not mean that a bot has been activated or that earnings are due. Requests are subject to review and confirmation.</p></article>
+  </div>
+ </details>
 </div>
 </section>
 <section class="section" id="wallet">
@@ -490,7 +532,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 </div>
 </section>
 <section class="section" id="about"><div class="sectionhead"><div class="kicker">OUR DIRECTION</div><h2>Grow Together, Build Tomorrow.</h2><p>GrindNext is a developing platform concept focused on technology, progress, and accessible digital experiences.</p></div>
-<div class="note">Any future financial product must clearly explain its business model, risks, fees, and legal structure and meet applicable regulatory requirements. Returns are not guaranteed. This preview does not provide investment services.</div>
+
 </section>
 <nav class="mobile-bottom-nav" aria-label="Member navigation">
  <a href="#home" class="mobile-nav-item" aria-label="Home" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></span><span>Home</span></a>
