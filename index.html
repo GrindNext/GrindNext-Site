@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V32 | Profile Logout</title>
+<title>GrindNext V33 | Mobile Bottom Navigation</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -182,6 +182,20 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .activation-head h2{margin:0;color:#fff;font-size:24px}.activation-head p{margin:7px 0 0;color:#e2f8ff;font-size:13px;line-height:1.5}
 .activation-body{padding:21px 22px 23px}.activation-package{padding:15px;border-radius:16px;border:1px solid #35dfff55;background:linear-gradient(120deg,#16dfff12,#a44cff18);text-align:center;margin-bottom:15px}.activation-package small{display:block;color:#aab6d0;font-size:11px;letter-spacing:1.3px;font-weight:900}.activation-package strong{display:block;margin-top:5px;font-size:27px;color:#76efff}.activation-note{padding:13px;border-radius:13px;border:1px solid #ffd36b55;background:#ffd36b0c;color:#ead9b2;font-size:12px;line-height:1.65}.activation-feedback{min-height:20px;margin-top:12px;font-size:12px;color:#9ce8c5;text-align:center}.activation-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.activation-actions button{min-height:47px}.activation-close{position:absolute;right:14px;top:12px;background:#ffffff18;border:1px solid #ffffff30;border-radius:10px;color:white;font-size:22px;width:36px;height:36px;cursor:pointer}
 
+
+/* V33 mobile app-style bottom navigation */
+.mobile-bottom-nav{display:none}
+@media(max-width:800px){
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ .mobile-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #d9deef;box-shadow:0 -8px 28px #02061722;color:#18213f}
+ .mobile-nav-item{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;border-radius:13px;color:#263253;font-size:9px;font-weight:800;line-height:1.1;white-space:nowrap;text-decoration:none}
+ .mobile-nav-item .nav-emoji{font-size:21px;line-height:1.15;font-weight:900}
+ .mobile-nav-item:active,.mobile-nav-item:focus-visible{background:#514cf0;color:white;outline:none}
+ html{scroll-padding-bottom:90px}
+ #home,#packages,#dashboard,#wallet,#activeBots,#profileCard{scroll-margin-bottom:95px}
+}
+@media(max-width:360px){.mobile-nav-item{font-size:8px}.mobile-nav-item .nav-emoji{font-size:19px}}
+
 </style>
 </head>
 <body>
@@ -218,7 +232,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <div class="features" style="margin-top:15px">
 <article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="signOut()">↪ Log Out</button></div></article>
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
-<article class="feature"><div>🤖</div><h3>My Bots</h3><p id="activeBotList">No activation requests yet.</p></article>
+<article class="feature" id="activeBots"><div>🤖</div><h3>My Bots</h3><p id="activeBotList">No activation requests yet.</p></article>
 </div>
 </section>
 <section class="section" id="wallet">
@@ -259,6 +273,14 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <section class="section" id="about"><div class="sectionhead"><div class="kicker">OUR DIRECTION</div><h2>Grow Together, Build Tomorrow.</h2><p>GrindNext is a developing platform concept focused on technology, progress, and accessible digital experiences.</p></div>
 <div class="note">Any future financial product must clearly explain its business model, risks, fees, and legal structure and meet applicable regulatory requirements. Returns are not guaranteed. This preview does not provide investment services.</div>
 </section>
+<nav class="mobile-bottom-nav" aria-label="Member navigation">
+ <a href="#home" class="mobile-nav-item" aria-label="Home"><span class="nav-emoji">⌂</span><span>Home</span></a>
+ <a href="#packages" class="mobile-nav-item" aria-label="Robots"><span class="nav-emoji">🤖</span><span>Robots</span></a>
+ <a href="#dashboard" class="mobile-nav-item" aria-label="Dashboard"><span class="nav-emoji">▦</span><span>Dashboard</span></a>
+ <a href="#wallet" class="mobile-nav-item" aria-label="Earnings"><span class="nav-emoji">₱</span><span>Earnings</span></a>
+ <a href="#activeBots" class="mobile-nav-item" aria-label="Active bots"><span class="nav-emoji">◈</span><span>Active Bots</span></a>
+ <a href="#profileCard" class="mobile-nav-item" aria-label="Profile"><span class="nav-emoji">♙</span><span>Profile</span></a>
+</nav>
 <footer>© 2026 GrindNext. All rights reserved. <span style="float:right">Grow Together, Build Tomorrow.</span></footer>
 </main>
 <div class="modal" id="activationConfirmModal" aria-hidden="true">
