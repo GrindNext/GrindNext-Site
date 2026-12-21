@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V45.2 | Larger Member Name Fields</title>
+<title>GrindNext V37 | Custom Top-up Amount Cards</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -37,27 +37,7 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 @media(max-width:540px){.wrap{width:calc(100% - 26px)}.nav{height:62px}.brand{font-size:19px}.nav .btn{padding:9px 11px;font-size:12px}.hero h1{font-size:46px}.hero-robot{font-size:100px}.packages,.features,.dashboard{grid-template-columns:1fr}.robot-tile{max-width:190px}.section{padding-bottom:35px}}
 /* Static presentation: no robot movement, hover movement, or animation. */
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto}
-label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
-/* V45.2: Larger, clearer member name fields on the Profile screen */
-#memberDetailsForm input[type="text"]{
-  display:block;
-  width:100%;
-  min-height:54px;
-  padding:14px 16px;
-  margin:8px 0 16px;
-  border:1px solid #5276ad;
-  border-radius:12px;
-  background:#07132b;
-  color:#f4f7ff;
-  font:500 17px/1.35 Inter,system-ui,Arial,sans-serif;
-  letter-spacing:.2px;
-  outline:none;
-}
-#memberDetailsForm input[type="text"]:focus{
-  border-color:#27d9ff;
-  box-shadow:0 0 0 3px #27d9ff24;
-}
-#myTopups,#walletLedger,#adminTopups{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.wallet-row{padding:10px 0;border-bottom:1px solid var(--line)}.wallet-row:last-child{border-bottom:0}.status-pending{color:#ffd36b}.status-approved{color:#9ce8c5}.status-rejected{color:#ff9b9b}
+label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#walletLedger,#adminTopups{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.wallet-row{padding:10px 0;border-bottom:1px solid var(--line)}.wallet-row:last-child{border-bottom:0}.status-pending{color:#ffd36b}.status-approved{color:#9ce8c5}.status-rejected{color:#ff9b9b}
 /* V17 polished top-up confirmation */
 #topupConfirmModal{z-index:20;background:rgba(3,7,20,.82);backdrop-filter:blur(8px)}
 #topupConfirmModal .confirm-card{width:min(440px,100%);padding:0;overflow:hidden;border:1px solid #4bdcf477;border-radius:24px;background:linear-gradient(155deg,#17284c,#10172f 68%,#211943);box-shadow:0 24px 80px #0009}
@@ -273,6 +253,37 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 #withdrawNoticeModal p{color:#c6d2e8;line-height:1.55;font-size:14px}
 @media(max-width:420px){.wallet-action-buttons{gap:8px}.wallet-action-btn{padding:11px 8px;gap:7px}.wallet-action-btn .wallet-action-icon{width:32px;height:32px;flex-basis:32px;font-size:21px}.wallet-action-btn strong{font-size:14px}.wallet-action-btn small{font-size:9px}}
 .profile-wallet-balance{margin:0 0 16px;padding:16px 18px;border:1px solid rgba(39,217,255,.55);border-radius:16px;background:linear-gradient(120deg,rgba(0,190,255,.16),rgba(91,55,220,.20));display:flex;flex-direction:column;gap:5px}.profile-wallet-balance strong{font-size:clamp(28px,7vw,38px);font-weight:800;color:#fff;letter-spacing:.3px}
+
+/* V45.2: make the birthday date picker full-width and easier to tap on mobile */
+#memberDetailsForm #memberBirthday{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:54px;
+  box-sizing:border-box;
+  padding:14px 16px;
+  margin:7px 0 14px;
+  border:1px solid #35527d;
+  border-radius:12px;
+  background:#070d20;
+  color:#fff;
+  color-scheme:dark;
+  font:inherit;
+  font-size:16px;
+  line-height:1.4;
+  -webkit-appearance:none;
+  appearance:none;
+}
+#memberDetailsForm #memberBirthday:focus{
+  outline:2px solid #27d9ff;
+  outline-offset:2px;
+}
+#memberDetailsForm #memberBirthday::-webkit-calendar-picker-indicator{
+  cursor:pointer;
+  opacity:.9;
+  padding:4px;
+}
 
 /* V44 manual withdrawal workflow */
 #withdrawPanel input{width:100%;padding:12px;border:1px solid #3b5a86;border-radius:11px;background:#07132b;color:#fff;margin:7px 0 12px;min-width:0}
