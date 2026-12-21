@@ -292,7 +292,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  <div class="panel"><div class="muted">Available balance</div><div class="balance" id="walletBalance">0 Credits</div><div class="muted" id="walletStatus">Log in to view your wallet.</div></div>
  <div class="panel wallet-actions-panel">
   <h3>Wallet Actions</h3>
-  <p class="muted">Choose what you would like to do with your wallet.</p>
+
   <div class="wallet-action-buttons">
    <button type="button" class="wallet-action-btn topup-action" onclick="toggleWalletAction('topup')"><span class="wallet-action-icon">＋</span><span><strong>Top Up</strong><small>Add credits to your wallet</small></span><span class="wallet-action-arrow">›</span></button>
    <button type="button" class="wallet-action-btn withdraw-action" onclick="toggleWalletAction('withdraw')"><span class="wallet-action-icon">↗</span><span><strong>Withdraw</strong><small>View withdrawal information</small></span><span class="wallet-action-arrow">›</span></button>
@@ -329,10 +329,13 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
    <div class="note">Submit only after you have sent the payment. Credits are added only after the administrator independently verifies the payment.</div>
   </div>
   <div id="withdrawPanel" class="wallet-action-panel" hidden>
-   <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw Credits</h3><p class="muted">Withdrawal information</p></div></div>
-   <div class="withdraw-info-card"><strong>Minimum withdrawal: ₱150</strong><p>Withdrawal requests are not yet connected to a verified payout process. No withdrawal will be submitted or processed from this screen.</p></div>
+   <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw</h3><p class="muted">Enter your payout details</p></div></div>
+   <div class="withdraw-info-card"><strong>Minimum withdrawal: ₱150</strong><p>Withdrawal requests are not yet connected to a verified payout process. The details below are for interface preview only; they are not submitted, saved, or processed.</p></div>
    <label for="withdrawAmount">Withdrawal Amount</label><input id="withdrawAmount" type="number" min="150" placeholder="Enter amount (minimum ₱150)" disabled>
-   <label>Payment destination</label><div class="payment-method-cards disabled-methods"><div class="payment-method-card"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong></div><div class="payment-method-card"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong></div></div>
+   <label>Payment destination</label>
+   <div class="payment-method-cards disabled-methods"><div class="payment-method-card"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong></div><div class="payment-method-card"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong></div></div>
+   <label for="withdrawAccountName">Account Name</label><input id="withdrawAccountName" type="text" autocomplete="off" placeholder="Enter GCash or Maya account name" disabled>
+   <label for="withdrawAccountNumber">Account Number</label><input id="withdrawAccountNumber" type="tel" inputmode="numeric" autocomplete="off" placeholder="Enter GCash or Maya number" disabled>
    <button type="button" class="btn wallet-submit-btn" disabled>Withdrawal feature not available yet</button>
   </div>
  </div>
