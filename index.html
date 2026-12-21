@@ -251,10 +251,10 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 </div>
 </section>
 <section class="section" id="wallet">
-<div class="sectionhead"><div class="kicker">MEMBER WALLET</div><h2>My Wallet.</h2><p>Submit a top-up request and wait for manual payment verification.</p></div>
+<div class="sectionhead"><div class="kicker">MEMBER WALLET</div><h2>My Wallet.</h2><p>Wallet balance and transaction history.</p></div>
 <div class="dashboard">
  <div class="panel"><div class="muted">Available balance</div><div class="balance" id="walletBalance">0 Credits</div><div class="muted" id="walletStatus">Log in to view your wallet.</div></div>
- <div class="panel"><h3>Request a Top Up</h3>
+ <div class="panel"><h3>Top Up</h3>
   <label for="topupAmount">Choose Top-up Amount</label>
   <select id="topupAmount" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px">
    <option value="300">₱300 — 300 Credits</option>
@@ -271,7 +271,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
   </select>
   <label for="topupMethod">Payment method</label><select id="topupMethod" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px"><option value="GCash">GCash</option><option value="Maya">Maya</option></select>
   <label for="topupReference">Payment reference number</label><input id="topupReference" type="text" maxlength="100" placeholder="Enter reference number">
-  <button class="btn primary" style="width:100%" onclick="submitTopup()">Submit Top-up Request</button>
+  <button class="btn primary" style="width:100%" onclick="submitTopup()">Submit Top Up</button>
   <p class="muted" id="topupFeedback" role="status" style="font-size:13px"></p>
   <div class="note">Submit only after you have sent the payment. Credits are not added until the administrator checks the transaction in the receiving GCash/Maya account.</div>
  </div>
@@ -316,6 +316,9 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  function move(node,key){if(node)screens[key].appendChild(node)}
  move(hero,'home'); if(about)move(about,'home');
  move(packages,'robots'); move(dashboard,'dashboard'); move(wallet,'earnings');
+ // Move the top-up form into Profile while keeping wallet balance and transaction history in Earnings.
+ const topupPanel=wallet&&wallet.querySelector('.dashboard .panel:nth-child(2)');
+ if(topupPanel){const title=topupPanel.querySelector('h3');if(title)title.textContent='Top Up';topupPanel.id='profileTopupPanel';screens.profile.appendChild(topupPanel);}
  if(features){if(activeBots)move(activeBots,'active');if(profile)move(profile,'profile');}
  // Keep the dashboard focused on account overview/rewards, with its former profile cards removed.
  function activate(key,updateHash=true){if(!screens[key])key='home';Object.entries(screens).forEach(([k,el])=>el.classList.toggle('is-active',k===key));nav.querySelectorAll('.mobile-nav-item').forEach(a=>{const dest=(a.getAttribute('aria-label')||'').toLowerCase();const map={'home':'home','robots':'robots','dashboard':'dashboard','earnings':'earnings','active bots':'active','profile':'profile'};if(map[dest]===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(updateHash)history.replaceState(null,'','#'+key);window.scrollTo({top:0,behavior:'smooth'});}
@@ -724,7 +727,7 @@ async function submitTopup(){
   document.getElementById("topupReference").value="";
   await loadWallet();
  }catch(e){walletMessage("Could not submit request: "+e.message,true);}
- finally{button.disabled=false;button.textContent="Submit Top-up Request";}
+ finally{button.disabled=false;button.textContent="Submit Top Up";}
 }
 async function loadAdminTopups(){
  const target=document.getElementById("adminTopups");
