@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V11 | Grow Together, Build Tomorrow</title>
+<title>GrindNext V13 | Wallet Prototype</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -23,7 +23,7 @@ header{position:sticky;top:0;z-index:5;background:#080d20ed;border-bottom:1px so
 .premium .robot-tile{background:linear-gradient(145deg,#65421d,#9b6929 50%,#492c70)}
 .package h4{text-align:center;font-size:18px;margin:8px 0}.tier{text-align:center;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1.4px}.price{text-align:center;font-size:29px;font-weight:950;margin:8px 0}.package ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:1.8;min-height:70px}.package .btn{width:100%}
 .note{border:1px solid #ffd36b55;background:#ffd36b0c;color:#ead9b2;border-radius:14px;padding:15px;font-size:12px;line-height:1.7;margin-top:22px}
-.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b35}.panel h3{margin-top:0}.balance{font-size:36px;font-weight:950}.activity{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.activity:last-child{border:0}
+.walletbox{border:1px solid #27d9ff55;border-radius:18px;padding:20px;background:linear-gradient(140deg,#142b4b,#17163c);margin:0 0 18px}.walletrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.walletbalance{font-size:34px;font-weight:950;color:#8feaff}.walletform{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:15px}.walletform select{min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white}.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b35}.panel h3{margin-top:0}.balance{font-size:36px;font-weight:950}.activity{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.activity:last-child{border:0}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{padding:20px;border:1px solid var(--line);border-radius:17px;background:#111b35}.feature h3{margin:10px 0 5px}.feature p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
 footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);font-size:12px}
 .modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;place-items:center;padding:18px}.modal.show{display:grid}.modalbox{width:min(410px,100%);background:#111b35;border:1px solid #27d9ff66;border-radius:18px;padding:22px}.modalbox input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px}.close{float:right;background:none;border:0;color:white;font-size:24px}
@@ -49,10 +49,15 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 <section class="section" id="packages">
 <div class="sectionhead"><div class="kicker">EXPLORE THE COLLECTION</div><h2>Choose Your Bot.</h2><p>Each bot has its own square color background and static mascot display.</p></div>
 <div id="packageGroups"></div>
-<div class="note"><strong>Important demo notice:</strong> GrindNext is presented here as a front-end concept only. Package prices are display examples, not an invitation to invest. No deposits, withdrawals, payments, or real earnings are processed. Any proposed daily-output figures or returns are hypothetical and are not guaranteed.</div>
+<div class="note"><strong>Important demo notice:</strong> GrindNext is presented here as a front-end concept only. Wallet credits are non-cash test values. No deposits, withdrawals, payments, or real earnings are processed. Any proposed daily-output figures or returns are hypothetical and are not guaranteed.</div>
 </section>
 <section class="section" id="dashboard">
 <div class="sectionhead"><div class="kicker">MEMBER AREA PREVIEW</div><h2>My Dashboard.</h2><p>Preview your selected bots and demo account information.</p></div>
+<div class="walletbox">
+ <div class="walletrow"><div><div class="kicker">MY WALLET • TEST MODE</div><div class="walletbalance">0 Demo Credits</div><div class="muted">Non-cash test balance only</div></div><span class="pill">REAL PAYMENTS DISABLED</span></div>
+ <div class="walletform"><select id="demoTopupAmount" aria-label="Choose demo credit amount"><option value="300">300 demo credits</option><option value="500">500 demo credits</option><option value="1000">1,000 demo credits</option><option value="3000">3,000 demo credits</option></select><button class="btn primary" type="button" onclick="previewDemoTopup()">Preview Request</button></div>
+ <div class="note">Prototype only: this does not accept GCash, Maya, bank transfers, screenshots, or actual deposits. No real wallet balance is created and demo credits have no cash value.</div>
+</div>
 <div class="dashboard">
 <div class="panel"><div class="muted">Account</div><div class="balance" id="dashboardAccount">Guest</div><div class="muted" id="dashboardEmail">Log in to view your account.</div><div class="note">Bot activations are recorded as pending requests. No payment, deposit, or earnings are processed.</div></div>
 <div class="panel"><h3>Account Snapshot</h3><div class="activity"><span class="muted">Account status</span><strong id="accountStatus">Signed out</strong></div><div class="activity"><span class="muted">Bot activation requests</span><strong id="activeBotCount">0</strong></div><div class="activity"><span class="muted">Request status</span><strong>Pending review</strong></div></div>
@@ -178,6 +183,10 @@ async function signOut(){
  document.getElementById("activeBotCount").textContent="0";
  document.getElementById("activeBotList").textContent="No activation requests yet.";
  await refreshAccount();
+}
+function previewDemoTopup(){
+ const amount=Number(document.getElementById("demoTopupAmount").value||0);
+ alert("Demo only: a request for "+amount.toLocaleString("en-PH")+" non-cash demo credits was previewed. No payment was requested, no money was collected, and no balance was changed.");
 }
 async function activate(name,price){
  const {data:{user}}=await supabaseClient.auth.getUser();
