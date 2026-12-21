@@ -25,7 +25,7 @@ header{position:sticky;top:0;z-index:10;background:rgba(7,11,25,.88);backdrop-fi
 <header>
  <div class="wrap nav">
   <a class="brand" href="#home"><span class="brandmark">GN</span><span>GrindNext</span></a>
-  <nav class="navlinks"><a href="#home">Home</a><a href="#features">Features</a><a href="#packages">Packages</a><a href="#dashboard">My Earnings</a><a href="#about">About</a></nav>
+  <nav class="navlinks"><a href="#home">Home</a><a href="#features">Features</a><a href="#packages">Packages</a><a href="#dashboard">Dashboard</a><a href="#account">Account</a></nav>
   <div class="navactions"><button class="btn secondary" onclick="openModal('login')">Log In</button><button class="btn primary" onclick="openModal('register')">Get Started</button></div>
  </div>
 </header>
@@ -65,10 +65,26 @@ header{position:sticky;top:0;z-index:10;background:rgba(7,11,25,.88);backdrop-fi
   </div>
  </section>
  <section class="section" id="dashboard">
-  <div class="sectionhead"><div><div class="kicker">Your overview</div><h2>My Earnings.</h2><p>A sample dashboard preview — no real money or earnings are represented.</p></div><span class="pill">SAMPLE DATA</span></div>
+  <div class="sectionhead"><div><div class="kicker">Member area preview</div><h2>My Dashboard.</h2><p>One place to preview your profile, demo balance, bot activity, and account history.</p></div><span class="pill">DEMO ACCOUNT</span></div>
   <div class="dashboard">
-   <div class="panel"><div class="muted">Total demo earnings</div><div class="balance">₱0.00</div><div class="muted">No demo earnings recorded yet.</div><div class="notice">Demo only: balances and activity are illustrative and have no cash value. No deposits, withdrawals, or investment transactions are enabled.</div></div>
-   <div class="panel"><h3 style="margin:0 0 8px">Recent Activity</h3><div class="activity"><span class="muted">Account created</span><strong>—</strong></div><div class="activity"><span class="muted">Bot activation</span><strong>—</strong></div><div class="activity"><span class="muted">Earnings update</span><strong>—</strong></div></div>
+   <div class="panel"><div class="muted">Demo account balance</div><div class="balance">₱0.00</div><div class="muted">Sample balance only · no cash value</div><div class="notice">This is a front-end demonstration. No deposits, withdrawals, real investments, or earnings are processed. Displayed values are not promises of returns.</div></div>
+   <div class="panel"><h3 style="margin:0 0 8px">Account Snapshot</h3><div class="activity"><span class="muted">Account status</span><strong>Demo</strong></div><div class="activity"><span class="muted">Active bots</span><strong id="activeBotCount">0</strong></div><div class="activity"><span class="muted">Demo earnings</span><strong>₱0.00</strong></div></div>
+  </div>
+  <div class="features" style="margin-top:15px">
+   <article class="feature"><div class="featureicon">₱</div><h3>My Balance</h3><p>Preview your sample account balance. No actual funds are held in this demo.</p></article>
+   <article class="feature"><div class="featureicon">↗</div><h3>My Earnings</h3><p>Review the demo earnings area. No interest, profit, or return is calculated or guaranteed.</p></article>
+   <article class="feature"><div class="featureicon">🤖</div><h3>Active Bots</h3><p>See the bot packages you have selected in this browser session.</p></article>
+  </div>
+  <div class="dashboard" style="margin-top:15px">
+   <div class="panel"><h3 style="margin:0 0 8px">My Active Bots</h3><div id="activeBotList"><div class="activity"><span class="muted">No demo bots selected yet.</span><strong>—</strong></div></div></div>
+   <div class="panel"><h3 style="margin:0 0 8px">Transaction History</h3><div class="activity"><span class="muted">No demo transactions</span><strong>—</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin-bottom:0">History is illustrative only. This demo does not accept payments or record real transactions.</p></div>
+  </div>
+ </section>
+ <section class="section" id="account">
+  <div class="sectionhead"><div><div class="kicker">Member settings</div><h2>My Account.</h2><p>Profile and account controls preview.</p></div><span class="pill">NOT CONNECTED</span></div>
+  <div class="dashboard">
+   <div class="panel"><h3 style="margin-top:0">Member Profile</h3><div class="activity"><span class="muted">Name</span><strong>Demo Member</strong></div><div class="activity"><span class="muted">Email</span><strong>Not connected</strong></div><div class="activity"><span class="muted">Membership</span><strong>Preview</strong></div></div>
+   <div class="panel"><h3 style="margin-top:0">Account Settings</h3><div class="activity"><span class="muted">Profile management</span><strong>Preview</strong></div><div class="activity"><span class="muted">Security settings</span><strong>Not active</strong></div><button class="btn" style="width:100%;margin-top:12px" onclick="openModal('login')">Log In / Register Demo</button><button class="btn" style="width:100%;margin-top:9px" onclick="demoLogout()">Log Out (Demo)</button></div>
   </div>
  </section>
  <section class="section about" id="about">
@@ -81,7 +97,19 @@ header{position:sticky;top:0;z-index:10;background:rgba(7,11,25,.88);backdrop-fi
 <script>
 function openModal(type){document.getElementById('modalTitle').textContent=type==='login'?'Log In':'Create Your Account';document.getElementById('modalText').textContent='This is a front-end preview. Authentication is not connected yet.';document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
-function activate(name){alert(name+' selected. This is a demo preview only. No payment or investment will be taken.')}
+function activate(name){
+ const list=document.getElementById('activeBotList');
+ const empty=list.querySelector('.muted');
+ if(empty && empty.textContent.includes('No demo bots')) list.innerHTML='';
+ const row=document.createElement('div'); row.className='activity';
+ const label=document.createElement('span'); label.textContent=name+' · Demo selection';
+ const status=document.createElement('strong'); status.textContent='Preview';
+ row.append(label,status); list.appendChild(row);
+ const count=document.getElementById('activeBotCount');
+ count.textContent=String(Number(count.textContent||0)+1);
+ alert(name+' added to your demo list. This is not a real activation. No payment or investment will be taken.');
+}
+function demoLogout(){alert('Demo logout selected. No real account session is connected yet.')}
 document.getElementById('modal').addEventListener('click',function(e){if(e.target.id==='modal')closeModal()});
 </script>
 </body>
