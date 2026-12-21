@@ -37,7 +37,7 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 <header><div class="wrap nav">
 <a class="brand" href="#home"><span class="brandmark">GN</span><span>GrindNext</span></a>
 <nav class="navlinks"><a href="#home">Home</a><a href="#packages">Bots</a><a href="#dashboard">Dashboard</a><a href="#about">About</a></nav>
-<div id="navAuth"><button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button></div>
+<div><button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button></div>
 </div></header>
 <main class="wrap" id="home">
 <section class="hero">
@@ -54,13 +54,13 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 <section class="section" id="dashboard">
 <div class="sectionhead"><div class="kicker">MEMBER AREA PREVIEW</div><h2>My Dashboard.</h2><p>Preview your selected bots and demo account information.</p></div>
 <div class="dashboard">
-<div class="panel"><div class="muted">Demo account balance</div><div class="balance">₱0.00</div><div class="muted">Sample balance only · no cash value</div><div class="note">This preview does not hold funds or calculate real earnings.</div></div>
-<div class="panel"><h3>Account Snapshot</h3><div class="activity"><span class="muted">Account status</span><strong>Demo</strong></div><div class="activity"><span class="muted">Selected bots</span><strong id="activeBotCount">0</strong></div><div class="activity"><span class="muted">Demo earnings</span><strong>₱0.00</strong></div></div>
+<div class="panel"><div class="muted">Account</div><div class="balance" id="dashboardAccount">Guest</div><div class="muted" id="dashboardEmail">Log in to view your account.</div><div class="note">Bot activations are recorded as pending requests. No payment, deposit, or earnings are processed.</div></div>
+<div class="panel"><h3>Account Snapshot</h3><div class="activity"><span class="muted">Account status</span><strong id="accountStatus">Signed out</strong></div><div class="activity"><span class="muted">Bot activation requests</span><strong id="activeBotCount">0</strong></div><div class="activity"><span class="muted">Request status</span><strong>Pending review</strong></div></div>
 </div>
 <div class="features" style="margin-top:15px">
-<article class="feature"><div>💰</div><h3>My Balance</h3><p>Preview your sample account balance. No actual funds are held.</p></article>
-<article class="feature"><div>📈</div><h3>My Earnings</h3><p>Demo earnings area only. No profit or return is calculated or guaranteed.</p></article>
-<article class="feature"><div>🤖</div><h3>My Active Bots</h3><p id="activeBotList">No demo bots selected yet.</p></article>
+<article class="feature"><div>👤</div><h3>My Account</h3><p id="accountSummary">Log in to see your account details.</p></article>
+<article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
+<article class="feature"><div>🤖</div><h3>My Bots</h3><p id="activeBotList">No activation requests yet.</p></article>
 </div>
 </section>
 <section class="section" id="about"><div class="sectionhead"><div class="kicker">OUR DIRECTION</div><h2>Grow Together, Build Tomorrow.</h2><p>GrindNext is a developing platform concept focused on technology, progress, and accessible digital experiences.</p></div>
@@ -69,103 +69,23 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 <footer>© 2026 GrindNext. All rights reserved. <span style="float:right">Grow Together, Build Tomorrow.</span></footer>
 </main>
 <div class="modal" id="modal"><div class="modalbox">
-<button class="close" type="button" onclick="closeModal()">×</button>
-<h2 id="modalTitle">Create Your Account</h2>
-<p class="muted" id="authHelp">Register with your email address and password.</p>
-<label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
-<label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters">
-<div id="authMessage" class="muted" role="status" style="min-height:24px;margin:4px 0 12px"></div>
-<button class="btn primary" id="authSubmit" type="button" style="width:100%" onclick="submitAuth()">Create Account</button>
-<button class="btn" id="authSwitch" type="button" style="width:100%;margin-top:10px" onclick="switchAuthMode()">Already have an account? Log in</button>
-<button class="btn" id="authLogout" type="button" style="width:100%;margin-top:10px;display:none" onclick="signOutUser()">Log Out</button>
+<button class="close" onclick="closeModal()">×</button>
+<h2 id="modalTitle">Log In</h2>
+<p class="muted" id="modalMessage">Use your GrindNext account.</p>
+<label>Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+<button class="btn primary" id="authSubmit" style="width:100%" onclick="submitAuth()">Log In</button>
+<button class="btn" id="authSwitch" style="width:100%;margin-top:10px" onclick="switchAuthMode()">Create an account</button>
+<p class="muted" id="authFeedback" role="status" style="font-size:13px"></p>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* Browser-safe Supabase configuration. Never put a secret/service-role key here. */
+// GrindNext Supabase connection. Uses the public publishable key only.
 const SUPABASE_URL = "https://qerzgbbmbqfnucknvwuq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lDYKo0ZpPzg3vZ7Tymwolg_Af2REDEY";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let authMode = "register";
 let currentUser = null;
-
-function authMessage(message, isError=false) {
-  const el = document.getElementById("authMessage");
-  if (el) { el.textContent = message; el.style.color = isError ? "#ff9b9b" : "#aab6d0"; }
-}
-function openModal(type) {
-  authMode = type === "login" ? "login" : "register";
-  updateAuthModal();
-  document.getElementById("modal").classList.add("show");
-  authMessage("");
-}
-function closeModal(){ document.getElementById("modal").classList.remove("show"); }
-function switchAuthMode(){
-  authMode = authMode === "register" ? "login" : "register";
-  updateAuthModal(); authMessage("");
-}
-function updateAuthModal(){
-  const loggedIn = !!currentUser;
-  document.getElementById("modalTitle").textContent = loggedIn ? "Your GrindNext Account" : (authMode === "login" ? "Log In" : "Create Your Account");
-  document.getElementById("authHelp").textContent = loggedIn ? ("Signed in as " + (currentUser.email || "member")) : (authMode === "login" ? "Log in with your registered email and password." : "Register with your email address and password.");
-  ["authEmail","authPassword"].forEach(id => document.getElementById(id).style.display = loggedIn ? "none" : "block");
-  document.querySelectorAll('label[for="authEmail"], label[for="authPassword"]').forEach(el => el.style.display = loggedIn ? "none" : "block");
-  document.getElementById("authSubmit").style.display = loggedIn ? "none" : "block";
-  document.getElementById("authSubmit").textContent = authMode === "login" ? "Log In" : "Create Account";
-  document.getElementById("authSwitch").style.display = loggedIn ? "none" : "block";
-  document.getElementById("authSwitch").textContent = authMode === "login" ? "Need an account? Register" : "Already have an account? Log in";
-  document.getElementById("authLogout").style.display = loggedIn ? "block" : "none";
-}
-async function submitAuth(){
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  if (!email || !password) return authMessage("Please enter both your email and password.", true);
-  if (password.length < 8) return authMessage("Use a password with at least 8 characters.", true);
-  const button = document.getElementById("authSubmit");
-  button.disabled = true; button.textContent = "Please wait…"; authMessage("");
-  try {
-    let result;
-    if (authMode === "register") {
-      result = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href } });
-      if (result.error) throw result.error;
-      if (result.data.session) authMessage("Account created and signed in successfully.");
-      else authMessage("Registration submitted. Check your email for the confirmation link before logging in.");
-    } else {
-      result = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (result.error) throw result.error;
-      authMessage("You are now logged in.");
-    }
-    if (result.data.session) {
-      currentUser = result.data.user; refreshAuthUI(); setTimeout(closeModal, 900);
-    }
-  } catch (err) {
-    authMessage(err.message || "Authentication failed. Please try again.", true);
-  } finally {
-    button.disabled = false; button.textContent = authMode === "login" ? "Log In" : "Create Account";
-  }
-}
-async function signOutUser(){
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) return authMessage(error.message, true);
-  currentUser = null; refreshAuthUI(); authMessage("You have been logged out.");
-}
-function refreshAuthUI(){
-  const nav = document.getElementById("navAuth");
-  if (currentUser) {
-    nav.innerHTML = '<button class="btn" type="button" onclick="openModal(\'login\')">Account</button>';
-    document.getElementById("authEmail").value = currentUser.email || "";
-  } else {
-    nav.innerHTML = '<button class="btn" type="button" onclick="openModal(\'login\')">Log In</button> <button class="btn primary" type="button" onclick="openModal(\'register\')">Get Started</button>';
-  }
-  updateAuthModal();
-}
-supabaseClient.auth.getSession().then(({data}) => {
-  currentUser = data.session ? data.session.user : null; refreshAuthUI();
-});
-supabaseClient.auth.onAuthStateChange((_event, session) => {
-  currentUser = session ? session.user : null; refreshAuthUI();
-});
-document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
-
+let authMode = "login";
 const groups=[
 {name:"STARTER BOTS",desc:"A simple starting collection.",tier:"starter",bots:[["Sprout S1",300,"🌱"],["Sprout S2",500,"🤖"]]},
 {name:"ADVANCED BOTS",desc:"A wider selection of bot concepts.",tier:"advanced",bots:[["Radar A1",800,"🛰️"],["Radar A2",1500,"🟡"],["Radar A3",3000,"🔴"],["Radar A4",5000,"🟣"]]},
@@ -183,13 +103,118 @@ groups.forEach(g=>{
   const tier=document.createElement("div");tier.className="tier";tier.textContent=g.name;
   const title=document.createElement("h4");title.textContent=name;
   const amount=document.createElement("div");amount.className="price";amount.textContent=money(price);
-  const list=document.createElement("ul");["Package details preview","Demo selection interaction","No payment or funds accepted"].forEach(t=>{const li=document.createElement("li");li.textContent=t;list.appendChild(li)});
-  const btn=document.createElement("button");btn.className="btn";btn.textContent="View Demo";btn.addEventListener("click",()=>activate(name));
+  const list=document.createElement("ul");["Bot package information","Activation request requires login","No payment is collected here"].forEach(t=>{const li=document.createElement("li");li.textContent=t;list.appendChild(li)});
+  const btn=document.createElement("button");btn.className="btn";btn.textContent="Activate This Bot";btn.classList.add("primary");btn.addEventListener("click",()=>activate(name,price));
   card.append(tile,tier,title,amount,list,btn);grid.appendChild(card);
  });
  section.appendChild(grid);root.appendChild(section);
 });
 let selected=[];
-function activate(name){selected.push(name);document.getElementById("activeBotCount").textContent=selected.length;document.getElementById("activeBotList").textContent=selected.join(", ");alert(name+" added to your demo list. This is not a real activation.");}
+function setAuthFeedback(message, isError=false){
+ const el=document.getElementById("authFeedback");
+ if(el){el.textContent=message;el.style.color=isError?"#ff9b9b":"#9ce8c5";}
+}
+function openModal(type){
+ authMode=type==="register"?"register":"login";
+ updateAuthModal();
+ document.getElementById("modal").classList.add("show");
+}
+function updateAuthModal(){
+ const registering=authMode==="register";
+ document.getElementById("modalTitle").textContent=registering?"Create Your Account":"Log In";
+ document.getElementById("modalMessage").textContent=registering?"Register with your email address and password.":"Use your GrindNext account.";
+ document.getElementById("authSubmit").textContent=registering?"Create Account":"Log In";
+ document.getElementById("authSwitch").textContent=registering?"Already have an account? Log in":"Create an account";
+ document.getElementById("authPassword").autocomplete=registering?"new-password":"current-password";
+ setAuthFeedback("");
+}
+function switchAuthMode(){authMode=authMode==="register"?"login":"register";updateAuthModal();}
+function closeModal(){document.getElementById("modal").classList.remove("show");}
+async function submitAuth(){
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ if(!email || !password){setAuthFeedback("Enter your email and password.",true);return;}
+ if(password.length<8){setAuthFeedback("Use a password with at least 8 characters.",true);return;}
+ const submit=document.getElementById("authSubmit");submit.disabled=true;submit.textContent="Please wait...";
+ try{
+  let result;
+  if(authMode==="register"){
+   result=await supabaseClient.auth.signUp({email,password});
+   if(result.error) throw result.error;
+   if(result.data.session){
+    currentUser=result.data.user;
+    setAuthFeedback("Account created and signed in.");
+    closeModal();await refreshAccount();
+   }else{
+    setAuthFeedback("Registration submitted. Check your email to confirm your account, then log in.");
+   }
+  }else{
+   result=await supabaseClient.auth.signInWithPassword({email,password});
+   if(result.error) throw result.error;
+   currentUser=result.data.user;
+   closeModal();await refreshAccount();
+  }
+ }catch(error){setAuthFeedback(error.message||"Authentication failed.",true);}
+ finally{submit.disabled=false;submit.textContent=authMode==="register"?"Create Account":"Log In";}
+}
+async function refreshAccount(){
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ currentUser=user||null;
+ const signedIn=!!currentUser;
+ document.getElementById("accountStatus").textContent=signedIn?"Logged in":"Signed out";
+ document.getElementById("dashboardAccount").textContent=signedIn?"Member":"Guest";
+ document.getElementById("dashboardEmail").textContent=signedIn?currentUser.email:"Log in to view your account.";
+ document.getElementById("accountSummary").textContent=signedIn?currentUser.email:"Log in to see your account details.";
+ const authButtons=document.querySelector("header .nav > div");
+ if(authButtons){
+  authButtons.innerHTML=signedIn
+   ? `<button class="btn" onclick="signOut()">Log Out</button> <a class="btn primary" href="#dashboard">My Account</a>`
+   : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
+ }
+ if(signedIn) await loadActivations();
+}
+async function signOut(){
+ await supabaseClient.auth.signOut();currentUser=null;selected=[];
+ document.getElementById("activeBotCount").textContent="0";
+ document.getElementById("activeBotList").textContent="No activation requests yet.";
+ await refreshAccount();
+}
+async function activate(name,price){
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ if(!user){openModal("login");setAuthFeedback("Log in or create an account before requesting bot activation.");return;}
+ const confirmed=confirm("Request activation for "+name+" ("+money(price)+")? This records a pending request only. No payment or investment will be collected.");
+ if(!confirmed)return;
+ try{
+  const {error}=await supabaseClient.from("bot_activations").insert({
+   user_id:user.id,bot_name:name,package_price:price,status:"pending"
+  });
+  if(error)throw error;
+  alert("Activation request saved. Status: Pending review. No payment was made.");
+  await loadActivations();
+ }catch(error){
+  alert("Could not save activation request: "+(error.message||"Unknown error")+". Make sure the bot_activations SQL setup has been completed in Supabase.");
+ }
+}
+async function loadActivations(){
+ if(!currentUser)return;
+ const {data,error}=await supabaseClient.from("bot_activations")
+  .select("bot_name,package_price,status,created_at")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){
+  document.getElementById("activeBotList").textContent="Activation records are not available yet. Complete the database setup.";
+  document.getElementById("activeBotCount").textContent="—";
+  return;
+ }
+ document.getElementById("activeBotCount").textContent=data.length;
+ document.getElementById("activeBotList").textContent=data.length
+  ?data.map(x=>x.bot_name+" ("+money(x.package_price)+") — "+x.status).join("; ")
+  :"No activation requests yet.";
+}
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+ currentUser=session?.user||null;
+ setTimeout(()=>refreshAccount(),0);
+});
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+refreshAccount();
 </script>
 </body></html>
