@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V22 | Cyberpunk Interface</title>
+<title>GrindNext V23 | Bot Output Details</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -111,6 +111,13 @@ header{background:#050817ee;border-bottom:1px solid #24dfff66;box-shadow:0 5px 2
 input,select,textarea{border-color:#35527d!important;background:#070d20!important;color:#fff!important}
 @media(max-width:650px){.packages{grid-template-columns:1fr}.package-group{padding:12px}.robot-tile{height:180px}.hero{border-radius:18px}}
 
+
+.output-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;list-style:none;margin-left:-18px;padding:7px 0;border-bottom:1px solid #ffffff18;font-size:13px}
+.output-row span{color:#b9c9e5}
+.output-row strong{color:#fff;text-align:right;white-space:nowrap;text-shadow:0 0 10px #00dfff55}
+.package ul{padding-top:8px;padding-bottom:8px}
+.output-row:last-child{border-bottom:0}
+
 </style>
 </head>
 <body>
@@ -129,7 +136,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <section class="section" id="packages">
 <div class="sectionhead"><div class="kicker">EXPLORE THE COLLECTION</div><h2>Choose Your Bot.</h2><p>Cyberpunk robot collection • Neon-lit bot cards • Explore the tiers.</p></div>
 <div id="packageGroups"></div>
-<div class="note"><strong>Platform notice:</strong> Bot activation requests are recorded for review only. This site does not calculate or promise investment returns. Wallet credits are added only after an administrator independently verifies a payment.</div>
+<div class="note"><strong>Platform notice:</strong> The displayed daily and total outputs are hypothetical examples based on 30% per day for 200 days. They are not guaranteed, verified, or promised returns. Bot activation requests are recorded for review only. Wallet credits are added only after an administrator independently verifies a payment.</div>
 </section>
 <section class="section" id="dashboard">
 <div class="sectionhead"><div class="kicker">MEMBER AREA</div><h2>My Dashboard.</h2><p>View your account, wallet balance, and requests.</p></div>
@@ -257,7 +264,11 @@ groups.forEach(g=>{
   const tier=document.createElement("div");tier.className="tier";tier.textContent=g.name;
   const title=document.createElement("h4");title.textContent=name;
   const amount=document.createElement("div");amount.className="price";amount.textContent=money(price);
-  const list=document.createElement("ul");["Bot package information","Activation request requires login","No payment is collected here"].forEach(t=>{const li=document.createElement("li");li.textContent=t;list.appendChild(li)});
+  const daily=Math.round(price*0.30);
+  const workDays=200;
+  const total=daily*workDays;
+  const list=document.createElement("ul");
+  [["Illustrative daily output",money(daily)],["Works / duration",workDays+" days"],["Illustrative total output",money(total)]].forEach(([label,value])=>{const li=document.createElement("li");li.className="output-row";li.innerHTML=`<span>${label}</span><strong>${value}</strong>`;list.appendChild(li)});
   const btn=document.createElement("button");btn.className="btn";btn.textContent="Activate This Bot";btn.classList.add("primary");btn.addEventListener("click",()=>activate(name,price));
   card.append(tile,tier,title,amount,list,btn);grid.appendChild(card);
  });
