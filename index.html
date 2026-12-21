@@ -130,7 +130,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .registration-promo{margin-top:18px;padding:15px;border:1px solid #e7b94e88;border-radius:16px;background:linear-gradient(110deg,#22183c,#10233d);display:flex;flex-direction:column;gap:7px;max-width:480px;box-shadow:0 0 22px #e5b44322}
 .registration-promo span{font-size:11px;letter-spacing:1.5px;font-weight:900;color:#ffd36b}.registration-promo strong{font-size:19px;color:#fff}.registration-promo small{color:#b9c8e2}
 .bonus-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#020611df;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
-.bonus-overlay.show{display:flex}.bonus-dialog{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #e9bd5b;border-radius:22px;background:radial-gradient(circle at 50% 0%,#60431d66,transparent 45%),linear-gradient(145deg,#101d39,#160e2c);box-shadow:0 0 40px #d8a53b44}
+.bonus-overlay.show{display:flex}.bonus-close{pointer-events:auto;touch-action:manipulation}.bonus-dialog{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #e9bd5b;border-radius:22px;background:radial-gradient(circle at 50% 0%,#60431d66,transparent 45%),linear-gradient(145deg,#101d39,#160e2c);box-shadow:0 0 40px #d8a53b44}
 .bonus-gift{font-size:54px;filter:drop-shadow(0 0 12px #ffd36b)}.bonus-kicker{font-size:11px;letter-spacing:2px;color:#ffd36b;font-weight:900;margin-top:8px}
 .bonus-dialog h2{font-size:26px;margin:10px 0}.bonus-dialog p{color:#c3cde3;line-height:1.6}.bonus-value{font-size:48px;font-weight:950;color:#ffd36b;text-shadow:0 0 20px #d69b36;margin:15px 0}
 .bonus-value small{display:block;font-size:11px;letter-spacing:2px;color:#d8c49b}.bonus-dialog .btn{width:100%}
@@ -246,7 +246,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 </div></div>
 <div id="welcomePromoModal" class="bonus-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomePromoTitle">
  <div class="bonus-dialog">
-  <button type="button" class="close" aria-label="Close" onclick="closeWelcomePromo()" style="float:right">×</button>
+  <button type="button" id="welcomePromoClose" class="close bonus-close" aria-label="Close welcome popup" style="float:right;position:relative;z-index:5;cursor:pointer;padding:4px 10px;line-height:1">×</button>
   <div class="bonus-gift">🎁</div>
   <div class="bonus-kicker">NEW MEMBER WELCOME GIFT</div>
   <h2 id="welcomePromoTitle">Register & Get ₱30!</h2>
@@ -372,7 +372,7 @@ function showWelcomePromo(){
  const el=document.getElementById("welcomePromoModal");
  if(el && !currentUser)el.classList.add("show");
 }
-function closeWelcomePromo(){document.getElementById("welcomePromoModal").classList.remove("show");}
+function closeWelcomePromo(){const el=document.getElementById("welcomePromoModal");if(el){el.classList.remove("show");el.setAttribute("aria-hidden","true");}}
 function showRegistrationBonusModal(){
  const el=document.getElementById("registrationBonusModal");
  if(el){document.getElementById("registrationBonusFeedback").textContent="";document.getElementById("claimRegistrationBonusButton").disabled=false;document.getElementById("claimRegistrationBonusButton").textContent="Claim ₱30 Bonus";el.classList.add("show");}
@@ -614,6 +614,7 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
  currentUser=session?.user||null;
  setTimeout(()=>refreshAccount(),0);
 });
+document.getElementById("welcomePromoClose").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();closeWelcomePromo();});
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 (async function initializeGrindNext(){
  await refreshAccount();
