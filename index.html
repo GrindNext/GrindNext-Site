@@ -323,11 +323,9 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
     <button type="button" class="payment-method-card" data-method="Maya" aria-pressed="false"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong><i>✓</i></button>
    </div>
    <select id="topupMethod" aria-label="Payment method" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1"><option value="GCash">GCash</option><option value="Maya">Maya</option></select>
-   <label for="topupReference">Payment Reference Number</label>
-   <input id="topupReference" type="text" maxlength="100" placeholder="Enter reference number">
    <button class="btn primary wallet-submit-btn" style="width:100%" onclick="submitTopup()"><span aria-hidden="true">⇧</span> Submit Top Up</button>
    <p class="muted" id="topupFeedback" role="status" style="font-size:13px"></p>
-   <div class="note">Submit only after you have sent the payment. Credits are added only after the administrator independently verifies the payment.</div>
+   <div class="note">Submit only after you have sent the payment. Keep your GCash/Maya receipt. The administrator must independently verify the payment before credits are added.</div>
   </div>
   <div id="withdrawPanel" class="wallet-action-panel" hidden>
    <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw</h3><p class="muted">Enter your payout details</p></div></div>
@@ -424,7 +422,6 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
    <div class="confirm-row"><span>Top-up amount</span><strong id="confirmAmount">₱300</strong></div>
    <div class="confirm-row"><span>Credits requested</span><strong id="confirmCredits">300 Credits</strong></div>
    <div class="confirm-row"><span>Payment method</span><strong id="confirmMethod">GCash</strong></div>
-   <div class="confirm-row"><span>Reference number</span><strong id="confirmReference">—</strong></div>
    <div class="confirm-total"><small>Wallet credits after approval</small><strong id="confirmTotal">300 Credits</strong></div>
    <div class="confirm-warning">Only submit if you have already sent the payment. A request is not proof of payment. Credits are added only after the administrator independently verifies the payment.</div>
    <div class="confirm-actions">
@@ -744,7 +741,7 @@ async function loadWallet(){
   .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
  document.getElementById("myTopups").innerHTML=reqError
   ? "Could not load requests: "+safeText(reqError.message)
-  : (requests.length?requests.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_php))}</strong> — ${safeText(r.payment_method)}<br>Ref: ${safeText(r.reference_number)}<br><span class="status-${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}</div>`).join(""):"No top-up requests yet.");
+  : (requests.length?requests.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_php))}</strong> — ${safeText(r.payment_method)}<br>Payment reference: ${safeText(r.reference_number||"Not provided")}<br><span class="status-${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}</div>`).join(""):"No top-up requests yet.");
  const {data:ledger,error:ledgerError}=await supabaseClient.from("wallet_ledger")
   .select("transaction_type,credits_change,balance_after,description,created_at")
   .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
@@ -759,11 +756,10 @@ async function loadWallet(){
  }else{adminPanel.style.display="none";}
 }
 let topupConfirmationResolver = null;
-function showTopupConfirmation(amount, method, reference){
+function showTopupConfirmation(amount, method){
  document.getElementById("confirmAmount").textContent=money(amount);
  document.getElementById("confirmCredits").textContent=amount.toLocaleString("en-PH")+" Credits";
  document.getElementById("confirmMethod").textContent=method;
- document.getElementById("confirmReference").textContent=reference;
  document.getElementById("confirmTotal").textContent=amount.toLocaleString("en-PH")+" Credits";
  const modal=document.getElementById("topupConfirmModal");
  modal.classList.add("show");
@@ -813,22 +809,19 @@ async function submitTopup(){
  const amount=Number(document.getElementById("topupAmount").value);
  const allowedAmounts=[300,500,800,1500,3000,5000,8000,12500,20000,50000,100000];
  const method=document.getElementById("topupMethod").value;
- const reference=document.getElementById("topupReference").value.trim();
  if(!allowedAmounts.includes(amount)){walletMessage("Choose one of the available top-up amounts.",true);return;}
- if(!reference){walletMessage("Enter the payment reference number.",true);return;}
- const confirmed = await showTopupConfirmation(amount, method, reference);
+ const confirmed = await showTopupConfirmation(amount, method);
  if(!confirmed)return;
  const button=document.querySelector('#wallet button[onclick="submitTopup()"]');
  button.disabled=true;button.textContent="Submitting...";
  try{
   const {error}=await supabaseClient.from("topup_requests").insert({
    user_id:currentUser.id,amount_php:amount,credits_requested:amount,
-   payment_method:method,reference_number:reference,status:"pending"
+   payment_method:method,reference_number:"Not provided",status:"pending"
   });
   if(error)throw error;
   walletMessage("Request submitted. It is pending manual payment verification.");
   setTopupAmount("300");
-  document.getElementById("topupReference").value="";
   await loadWallet();
  }catch(e){walletMessage("Could not submit request: "+e.message,true);}
  finally{button.disabled=false;button.textContent="Submit Top Up";}
@@ -842,7 +835,7 @@ async function loadAdminTopups(){
  if(!data.length){target.textContent="No pending top-up requests.";return;}
  target.innerHTML=data.map(r=>`<div class="wallet-row">
  <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
- Member: ${safeText(r.user_id)}<br>Method: ${safeText(r.payment_method)} · Ref: ${safeText(r.reference_number)}<br>
+ Member: ${safeText(r.user_id)}<br>Method: ${safeText(r.payment_method)} · Payment reference: ${safeText(r.reference_number||"Not provided")}<br>
  Submitted: ${new Date(r.created_at).toLocaleString()}<br>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
  <button class="btn primary" onclick="approveTopup('${r.id}')">Approve after verification</button>
