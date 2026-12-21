@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V20 | 3D Robot Bot Collection</title>
+<title>GrindNext V21 | Cyberpunk Robot Bots</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
 .wrap{width:min(1160px,calc(100% - 32px));margin:auto}a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:5;background:#080d20ed;border-bottom:1px solid var(--line)}.nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900}.brandmark{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#27d9ff,#a855f7);color:#071126}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:14px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:#ffffff0b;color:white;font-weight:750;cursor:pointer}.btn.primary{background:linear-gradient(105deg,#20c9ed,#8260ef);border:0;color:#061326}
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:35px;padding:65px 0 45px}.eyebrow,.pill{display:inline-block;border:1px solid #27d9ff55;border-radius:30px;padding:7px 11px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:1.2px}.hero h1{font-size:clamp(43px,6vw,70px);line-height:1;margin:20px 0;letter-spacing:-2px}.gradient{background:linear-gradient(90deg,#fff,#62e6ff,#c39bff);color:transparent;background-clip:text}.hero p,.muted{color:var(--muted);line-height:1.75}.heroactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.hero-art{padding:24px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,#16264b,#10152e);text-align:center}.hero-robot{font-size:130px;line-height:1.3}
-.section{padding:22px 0 48px}.sectionhead{margin-bottom:20px}.sectionhead h2{font-size:clamp(27px,4vw,38px);margin:8px 0}.sectionhead p{color:var(--muted);margin:0}.kicker{font-size:11px;color:var(--cyan);font-weight:900;letter-spacing:1.8px}
+.section{padding:22px 0 48px}.bot-card{position:relative;overflow:hidden;border-color:#6b4c9a88;background:linear-gradient(155deg,#15112d,#0b1024 72%);box-shadow:0 10px 28px #0005}.bot-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#00eaff,#b84dff,#ff3d9a)}.bot-card h3{letter-spacing:.4px}.bot-card .btn.primary{background:linear-gradient(100deg,#00cfe8,#8c4dff 58%,#f13c9a);box-shadow:0 0 16px #874dff44}.sectionhead{margin-bottom:20px}.sectionhead h2{font-size:clamp(27px,4vw,38px);margin:8px 0}.sectionhead p{color:var(--muted);margin:0}.kicker{font-size:11px;color:var(--cyan);font-weight:900;letter-spacing:1.8px}
 .package-group{margin:30px 0}.group-title{display:flex;align-items:center;gap:12px;margin:0 0 16px}.group-title h3{margin:0;font-size:22px}.group-title p{margin:4px 0 0;color:var(--muted);font-size:13px}
 .packages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .package{border:1px solid var(--line);border-radius:19px;padding:18px;background:linear-gradient(145deg,#14203ddb,#0c142bdf);min-width:0}
-.robot-tile{width:100%;max-width:210px;aspect-ratio:1/1;margin:0 auto 14px;border-radius:18px;border:1px solid #ffffff30;display:grid;place-items:center;font-size:92px;box-shadow:inset 0 0 35px #ffffff12}
+.robot-tile{width:100%;max-width:210px;aspect-ratio:1/1;margin:0 auto 14px;border-radius:20px;border:1px solid #27d9ff88;display:grid;place-items:center;font-size:92px;box-shadow:inset 0 0 35px #27d9ff22,0 0 22px #00d9ff18}
 .robot-tile span{filter:drop-shadow(0 8px 9px #0007)}
-.robot-tile{position:relative;overflow:hidden;padding:10px;background-image:radial-gradient(circle at 50% 35%,#ffffff20,transparent 55%),linear-gradient(145deg,#182947,#0b1228)}
-.robot-tile:after{content:"";position:absolute;bottom:12%;left:24%;width:52%;height:10px;border-radius:50%;background:#02081799;filter:blur(7px)}
+.robot-tile{position:relative;overflow:hidden;padding:10px;background-image:radial-gradient(circle at 50% 35%,#ff3df222,transparent 48%),linear-gradient(145deg,#160d31,#080d20 70%)}
+.robot-tile:before{content:"";position:absolute;inset:10px;border:1px solid #ff3df233;border-radius:14px;clip-path:polygon(0 0,28% 0,28% 2%,2% 2%,2% 28%,0 28%,0 0,100% 0,100% 28%,98% 28%,98% 2%,72% 2%,72% 0);pointer-events:none}.robot-tile:after{content:"";position:absolute;bottom:12%;left:24%;width:52%;height:10px;border-radius:50%;background:#00eaff66;filter:blur(10px)}
 .robot-svg{width:100%;height:100%;max-width:190px;position:relative;z-index:1}
-.robot-tile .robot-svg{filter:drop-shadow(0 12px 10px #0009)}
+.robot-tile .robot-svg{filter:drop-shadow(0 0 8px #00eaff66) drop-shadow(0 12px 10px #0009)}
 .package{transition:border-color .2s,transform .2s}.package:hover{border-color:#54dfff88;transform:translateY(-3px)}
-.starter .robot-tile{background:linear-gradient(145deg,#123d48,#176d70 55%,#15354d)}
-.advanced .robot-tile{background:linear-gradient(145deg,#49306e,#285b91 55%,#142b52)}
-.premium .robot-tile{background:linear-gradient(145deg,#65421d,#9b6929 50%,#492c70)}
+.starter .robot-tile{background:radial-gradient(circle at 50% 35%,#00eaff35,transparent 55%),linear-gradient(145deg,#092e49,#10112f 65%,#260d38);border-color:#00eaff99;box-shadow:inset 0 0 35px #00eaff22,0 0 22px #00eaff22}
+.advanced .robot-tile{background:radial-gradient(circle at 50% 35%,#b34dff44,transparent 55%),linear-gradient(145deg,#28104b,#10112f 65%,#3a103e);border-color:#bd5cffaa;box-shadow:inset 0 0 35px #bd5cff22,0 0 22px #bd5cff22}
+.premium .robot-tile{background:radial-gradient(circle at 50% 35%,#ff3d9a44,transparent 55%),linear-gradient(145deg,#42103d,#10112f 65%,#3a160e);border-color:#ff4ca6aa;box-shadow:inset 0 0 35px #ff3d9a22,0 0 22px #ff3d9a22}
 .package h4{text-align:center;font-size:18px;margin:8px 0}.tier{text-align:center;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1.4px}.price{text-align:center;font-size:29px;font-weight:950;margin:8px 0}.package ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:1.8;min-height:70px}.package .btn{width:100%}
 .note{border:1px solid #ffd36b55;background:#ffd36b0c;color:#ead9b2;border-radius:14px;padding:15px;font-size:12px;line-height:1.7;margin-top:22px}
 .dashboard{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#111b35}.panel h3{margin-top:0}.balance{font-size:36px;font-weight:950}.activity{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.activity:last-child{border:0}
