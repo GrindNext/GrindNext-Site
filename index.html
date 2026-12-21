@@ -37,7 +37,7 @@ footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);f
 @media(max-width:540px){.wrap{width:calc(100% - 26px)}.nav{height:62px}.brand{font-size:19px}.nav .btn{padding:9px 11px;font-size:12px}.hero h1{font-size:46px}.hero-robot{font-size:100px}.packages,.features,.dashboard{grid-template-columns:1fr}.robot-tile{max-width:190px}.section{padding-bottom:35px}}
 /* Static presentation: no robot movement, hover movement, or animation. */
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto}
-label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#walletLedger,#adminTopups{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.wallet-row{padding:10px 0;border-bottom:1px solid var(--line)}.wallet-row:last-child{border-bottom:0}.status-pending{color:#ffd36b}.status-approved{color:#9ce8c5}.status-rejected{color:#ff9b9b}
+label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#walletLedger,#adminTopups,#myWithdrawals{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.wallet-row{padding:10px 0;border-bottom:1px solid var(--line)}.wallet-row:last-child{border-bottom:0}.status-pending{color:#ffd36b}.status-approved{color:#9ce8c5}.status-rejected{color:#ff9b9b}
 /* V17 polished top-up confirmation */
 #topupConfirmModal{z-index:20;background:rgba(3,7,20,.82);backdrop-filter:blur(8px)}
 #topupConfirmModal .confirm-card{width:min(440px,100%);padding:0;overflow:hidden;border:1px solid #4bdcf477;border-radius:24px;background:linear-gradient(155deg,#17284c,#10172f 68%,#211943);box-shadow:0 24px 80px #0009}
@@ -325,6 +325,25 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .referral-share-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(120px,.85fr);gap:12px;align-items:stretch}.referral-code-card,.referral-qr-card{border:1px solid rgba(120,180,255,.2);border-radius:16px;background:rgba(4,12,29,.52);padding:14px}.referral-label{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#91a8ca;text-transform:uppercase}.referral-code-value{margin:10px 0 12px;font-size:clamp(18px,4.8vw,25px);font-weight:900;letter-spacing:1.5px;color:#fff;overflow-wrap:anywhere}.referral-actions{display:flex;flex-wrap:wrap;gap:8px}.referral-actions .btn{flex:1;min-width:100px;font-size:12px;padding:10px 11px}.referral-qr-placeholder{display:grid;place-items:center;min-height:112px;margin-top:8px;border-radius:12px;background:linear-gradient(145deg,#f6fbff,#dceaff);color:#14213b}.referral-qr-placeholder .qr-icon{font-size:55px;line-height:1}.referral-qr-note{margin:8px 0 0;text-align:center;font-size:10px;color:#aebed8;line-height:1.4}.referral-footnote{margin:13px 0 0;padding-top:11px;border-top:1px solid rgba(150,180,230,.14);font-size:10px;line-height:1.5;color:#9eafca}
 @media(max-width:420px){.referral-center{padding:15px}.referral-stats{gap:6px}.referral-stat{padding:11px 7px}.referral-stat span{font-size:9px}.referral-share-grid{grid-template-columns:1fr}.referral-qr-card{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:10px}.referral-qr-placeholder{min-height:100px;margin:0}.referral-qr-note{text-align:left}}
 
+.transaction-history-panel .transaction-history-section h4{margin:0 0 8px;font-size:14px;color:#dceaff;letter-spacing:.2px}
+.transaction-history-panel .transaction-history-section{min-width:0}
+
+
+/* V48: expandable, vertically scrollable transaction history */
+.transaction-history-accordion{width:100%;}
+.transaction-history-toggle{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:5px 2px;min-height:58px;user-select:none;}
+.transaction-history-toggle::-webkit-details-marker{display:none}
+.transaction-history-title-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+.transaction-history-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:linear-gradient(135deg,rgba(39,217,255,.18),rgba(139,83,255,.2));border:1px solid rgba(39,217,255,.35);color:#8deaff;font-size:22px}
+.transaction-history-title-wrap strong{display:block;color:#fff;font-size:16px}
+.transaction-history-title-wrap small{display:block;margin-top:4px;color:#9fb1cc;font-size:11px}
+.transaction-history-chevron{font-size:25px;color:#83eaff;transition:transform .2s ease}
+.transaction-history-accordion[open] .transaction-history-chevron{transform:rotate(180deg)}
+.transaction-history-scroll{max-height: min(58vh, 440px);overflow-y:auto;overscroll-behavior:contain;padding:12px 5px 5px 0;margin-top:8px;border-top:1px solid rgba(130,170,220,.18);scrollbar-width:thin;scrollbar-color:#39739b transparent;-webkit-overflow-scrolling:touch}
+.transaction-history-scroll .transaction-history-section{min-width:0;padding:12px 0}
+.transaction-history-scroll .transaction-history-section+.transaction-history-section{margin-top:10px;padding-top:16px;border-top:1px solid rgba(130,170,220,.18)}
+.transaction-history-panel .transaction-history-section h4{margin:0 0 9px;font-size:13px;color:#8deaff;letter-spacing:.4px;text-transform:uppercase}
+
 </style>
 </head>
 <body>
@@ -442,10 +461,27 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  </div>
  <p class="referral-footnote">Referral counts and personal invitation tools will connect to your member account after the referral database setup. No referral commission or payout is enabled in this section.</p>
 </div>
-<div class="dashboard" style="margin-top:15px">
- <div class="panel"><h3>My Top-up Requests</h3><div id="myTopups" class="muted">Log in to view requests.</div></div>
- <div class="panel"><h3>Transaction History</h3><div id="walletLedger" class="muted">Log in to view transactions.</div></div>
- <div class="panel"><h3>My Withdrawal Requests</h3><div id="myWithdrawals" class="muted">Log in to view withdrawal requests.</div></div>
+<div class="panel transaction-history-panel" style="margin-top:15px">
+ <details class="transaction-history-accordion">
+  <summary class="transaction-history-toggle">
+   <span class="transaction-history-title-wrap"><span class="transaction-history-icon">⇅</span><span><strong>Transaction History</strong><small>Wallet activity, top-ups, and withdrawals</small></span></span>
+   <span class="transaction-history-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <div class="transaction-history-scroll" tabindex="0" aria-label="Scrollable transaction history">
+   <div class="transaction-history-section">
+    <h4>Wallet Transactions</h4>
+    <div id="walletLedger" class="muted">Log in to view transactions.</div>
+   </div>
+   <div class="transaction-history-section">
+    <h4>Top-up Requests</h4>
+    <div id="myTopups" class="muted">Log in to view requests.</div>
+   </div>
+   <div class="transaction-history-section">
+    <h4>Withdrawal Requests</h4>
+    <div id="myWithdrawals" class="muted">Log in to view withdrawal requests.</div>
+   </div>
+  </div>
+ </details>
 </div>
 <div class="panel" id="adminWalletPanel" style="display:none;margin-top:15px">
  <h3>Admin — Top-up Review</h3><p class="muted">Verify each payment directly in your receiving account before approving.</p>
