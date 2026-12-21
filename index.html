@@ -126,6 +126,14 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .reward-amount small{font-size:13px;color:#c9b7e8}
 .reward-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
 .reward-history{border-top:1px solid #ffffff20;padding-top:12px;margin-top:12px}
+\n
+.registration-promo{margin-top:18px;padding:15px;border:1px solid #e7b94e88;border-radius:16px;background:linear-gradient(110deg,#22183c,#10233d);display:flex;flex-direction:column;gap:7px;max-width:480px;box-shadow:0 0 22px #e5b44322}
+.registration-promo span{font-size:11px;letter-spacing:1.5px;font-weight:900;color:#ffd36b}.registration-promo strong{font-size:19px;color:#fff}.registration-promo small{color:#b9c8e2}
+.bonus-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#020611df;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
+.bonus-overlay.show{display:flex}.bonus-dialog{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #e9bd5b;border-radius:22px;background:radial-gradient(circle at 50% 0%,#60431d66,transparent 45%),linear-gradient(145deg,#101d39,#160e2c);box-shadow:0 0 40px #d8a53b44}
+.bonus-gift{font-size:54px;filter:drop-shadow(0 0 12px #ffd36b)}.bonus-kicker{font-size:11px;letter-spacing:2px;color:#ffd36b;font-weight:900;margin-top:8px}
+.bonus-dialog h2{font-size:26px;margin:10px 0}.bonus-dialog p{color:#c3cde3;line-height:1.6}.bonus-value{font-size:48px;font-weight:950;color:#ffd36b;text-shadow:0 0 20px #d69b36;margin:15px 0}
+.bonus-value small{display:block;font-size:11px;letter-spacing:2px;color:#d8c49b}.bonus-dialog .btn{width:100%}
 \n</style>
 </head>
 <body>
@@ -138,7 +146,8 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <section class="hero">
 <div><span class="eyebrow">TECHNOLOGY • PROGRESS • OPPORTUNITY</span><h1>Build your next.<br><span class="gradient">Grind forward.</span></h1>
 <p>Welcome to GrindNext — Grow Together, Build Tomorrow. Explore the platform concept through a clean, colorful, mobile-friendly experience.</p>
-<div class="heroactions"><a class="btn primary" href="#packages">Explore Bots →</a><a class="btn" href="#about">Discover GrindNext</a></div></div>
+<div class="heroactions"><a class="btn primary" href="#packages">Explore Bots →</a><a class="btn" href="#about">Discover GrindNext</a></div>
+<div class="registration-promo"><span>🎁 NEW MEMBER BONUS</span><strong>Register and claim ₱30 Wallet Credits!</strong><small>One-time welcome bonus for eligible new accounts.</small><button class="btn primary" type="button" onclick="openModal('register')">Register & Get ₱30</button></div></div>
 <div class="hero-art"><div class="hero-robot">🤖</div><div class="pill">GRINDNEXT ROBOT COLLECTION</div><p class="muted">Cyberpunk robot collection · Neon interface · Built for the next generation.</p></div>
 </section>
 <section class="section" id="packages">
@@ -235,6 +244,17 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <button class="btn" id="authSwitch" style="width:100%;margin-top:10px" onclick="switchAuthMode()">Create an account</button>
 <p class="muted" id="authFeedback" role="status" style="font-size:13px"></p>
 </div></div>
+<div id="registrationBonusModal" class="bonus-overlay" role="dialog" aria-modal="true" aria-labelledby="registrationBonusTitle">
+ <div class="bonus-dialog">
+  <div class="bonus-gift">🎁</div>
+  <div class="bonus-kicker">WELCOME TO GRINDNEXT</div>
+  <h2 id="registrationBonusTitle">Registration Complete!</h2>
+  <p>Your account has been created successfully. Claim your one-time welcome reward.</p>
+  <div class="bonus-value">₱30 <small>WALLET CREDITS</small></div>
+  <button type="button" class="btn primary" id="claimRegistrationBonusButton" onclick="claimRegistrationBonus()">Claim ₱30 Bonus</button>
+  <p id="registrationBonusFeedback" class="muted" role="status"></p>
+ </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <div id="rejectConfirmModal" role="dialog" aria-modal="true" aria-labelledby="rejectConfirmTitle">
@@ -323,9 +343,7 @@ async function submitAuth(){
    if(result.data.session){
     currentUser=result.data.user;
     setAuthFeedback("Account created and signed in.");
-    const bonusResult=await supabaseClient.rpc("claim_registration_bonus");
-    if(bonusResult.error){setAuthFeedback("Account created. Registration bonus could not be credited yet: "+bonusResult.error.message,true);}
-    closeModal();await refreshAccount();
+    closeModal();await refreshAccount();showRegistrationBonusModal();
    }else{
     setAuthFeedback("Registration submitted. Check your email to confirm your account, then log in.");
    }
@@ -333,13 +351,37 @@ async function submitAuth(){
    result=await supabaseClient.auth.signInWithPassword({email,password});
    if(result.error) throw result.error;
    currentUser=result.data.user;
-   const bonusResult=await supabaseClient.rpc("claim_registration_bonus");
-   if(bonusResult.error){setAuthFeedback("Logged in. Registration bonus check unavailable: "+bonusResult.error.message,true);}
-   closeModal();await refreshAccount();
+   closeModal();await refreshAccount();await checkUnclaimedRegistrationBonus();
   }
  }catch(error){setAuthFeedback(error.message||"Authentication failed.",true);}
  finally{submit.disabled=false;submit.textContent=authMode==="register"?"Create Account":"Log In";}
 }
+function showRegistrationBonusModal(){
+ const el=document.getElementById("registrationBonusModal");
+ if(el){document.getElementById("registrationBonusFeedback").textContent="";document.getElementById("claimRegistrationBonusButton").disabled=false;document.getElementById("claimRegistrationBonusButton").textContent="Claim ₱30 Bonus";el.classList.add("show");}
+}
+function closeRegistrationBonusModal(){document.getElementById("registrationBonusModal").classList.remove("show");}
+async function checkUnclaimedRegistrationBonus(){
+ if(!currentUser)return;
+ const {data,error}=await supabaseClient.from("wallet_reward_claims").select("id").eq("user_id",currentUser.id).eq("reward_type","registration").limit(1);
+ if(!error && (!data || data.length===0)){
+  const created=new Date(currentUser.created_at);
+  if(Date.now()-created.getTime()<24*60*60*1000)showRegistrationBonusModal();
+ }
+}
+async function claimRegistrationBonus(){
+ const btn=document.getElementById("claimRegistrationBonusButton");
+ const feedback=document.getElementById("registrationBonusFeedback");
+ btn.disabled=true;btn.textContent="Processing...";
+ const {data,error}=await supabaseClient.rpc("claim_registration_bonus");
+ if(error){feedback.textContent="Claim failed: "+error.message;btn.disabled=false;btn.textContent="Try Again";return;}
+ if(data?.success===false){feedback.textContent=data.message||"Bonus already claimed or no longer eligible.";btn.textContent="Not Available";return;}
+ feedback.textContent="₱30 has been added to your Wallet Credits!";
+ btn.textContent="Bonus Claimed ✓";
+ await loadWallet();await loadRewardHistory();
+ setTimeout(closeRegistrationBonusModal,1200);
+}
+
 async function refreshAccount(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  currentUser=user||null;
