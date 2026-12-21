@@ -247,6 +247,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .disabled-methods{opacity:.55;pointer-events:none}
 .wallet-action-panel[hidden]{display:none!important}
 @media(max-width:420px){.wallet-action-buttons{gap:8px}.wallet-action-btn{padding:11px 8px;gap:7px}.wallet-action-btn .wallet-action-icon{width:32px;height:32px;flex-basis:32px;font-size:21px}.wallet-action-btn strong{font-size:14px}.wallet-action-btn small{font-size:9px}}
+.profile-wallet-balance{margin:0 0 16px;padding:16px 18px;border:1px solid rgba(39,217,255,.55);border-radius:16px;background:linear-gradient(120deg,rgba(0,190,255,.16),rgba(91,55,220,.20));display:flex;flex-direction:column;gap:5px}.profile-wallet-balance strong{font-size:clamp(28px,7vw,38px);font-weight:800;color:#fff;letter-spacing:.3px}
 </style>
 </head>
 <body>
@@ -291,7 +292,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <div class="dashboard">
  <div class="panel"><div class="muted">Available balance</div><div class="balance" id="walletBalance">0 Credits</div><div class="muted" id="walletStatus">Log in to view your wallet.</div></div>
  <div class="panel wallet-actions-panel">
-  <h3>Wallet Actions</h3>
+  <div class="profile-wallet-balance"><span class="muted">Available Wallet Balance</span><strong id="profileWithdrawBalance">₱0.00</strong></div>
 
   <div class="wallet-action-buttons">
    <button type="button" class="wallet-action-btn topup-action" onclick="toggleWalletAction('topup')"><span class="wallet-action-icon">＋</span><span><strong>Top Up</strong><small>Add credits to your wallet</small></span><span class="wallet-action-arrow">›</span></button>
@@ -330,13 +331,13 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
   </div>
   <div id="withdrawPanel" class="wallet-action-panel" hidden>
    <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw</h3><p class="muted">Enter your payout details</p></div></div>
-   <div class="withdraw-info-card"><strong>Minimum withdrawal: ₱150</strong><p>Withdrawal requests are not yet connected to a verified payout process. The details below are for interface preview only; they are not submitted, saved, or processed.</p></div>
+   <div class="withdraw-info-card"><strong>Minimum withdrawal: ₱150</strong><p>Your balance must reach ₱150 to meet the minimum. Verified payout processing is not connected yet, so requests cannot currently be submitted or paid.</p></div>
    <label for="withdrawAmount">Withdrawal Amount</label><input id="withdrawAmount" type="number" min="150" placeholder="Enter amount (minimum ₱150)" disabled>
    <label>Payment destination</label>
    <div class="payment-method-cards disabled-methods"><div class="payment-method-card"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong></div><div class="payment-method-card"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong></div></div>
    <label for="withdrawAccountName">Account Name</label><input id="withdrawAccountName" type="text" autocomplete="off" placeholder="Enter GCash or Maya account name" disabled>
    <label for="withdrawAccountNumber">Account Number</label><input id="withdrawAccountNumber" type="tel" inputmode="numeric" autocomplete="off" placeholder="Enter GCash or Maya number" disabled>
-   <button type="button" class="btn wallet-submit-btn" disabled>Withdrawal feature not available yet</button>
+   <button type="button" class="btn wallet-submit-btn" id="withdrawEligibilityButton" disabled>₱150 minimum not reached</button>
   </div>
  </div>
 </div>
@@ -627,7 +628,7 @@ async function refreshAccount(){
    ? `<a class="btn primary" href="#dashboard">My Account</a>`
    : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
  }
- if(signedIn){await loadActivations();await loadWallet();await loadRewardHistory();}else{document.getElementById("walletBalance").textContent="0 Credits";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
+ if(signedIn){await loadActivations();await loadWallet();await loadRewardHistory();}else{document.getElementById("walletBalance").textContent="0 Credits";const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
 }
 async function signOut(){
  await supabaseClient.auth.signOut();currentUser=null;selected=[];
@@ -726,7 +727,17 @@ async function loadWallet(){
  const {data:wallet,error:walletError}=await supabaseClient.from("wallets")
   .select("balance_credits").eq("user_id",currentUser.id).maybeSingle();
  if(walletError){statusEl.textContent="Wallet unavailable: "+walletError.message;return;}
- balanceEl.textContent=(wallet?.balance_credits??0).toLocaleString("en-PH")+" Credits";
+ const availableBalance=Number(wallet?.balance_credits??0);
+ balanceEl.textContent=availableBalance.toLocaleString("en-PH")+" Credits";
+ const profileBalance=document.getElementById("profileWithdrawBalance");
+ if(profileBalance)profileBalance.textContent="₱"+availableBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const eligible=availableBalance>=150;
+ const eligibilityMessage=document.querySelector("#withdrawPanel .withdraw-info-card p");
+ const eligibilityButton=document.getElementById("withdrawEligibilityButton");
+ if(eligibilityMessage)eligibilityMessage.textContent=eligible
+  ? "Your wallet balance meets the ₱150 minimum. However, verified payout processing is not connected yet, so no withdrawal can be submitted or paid."
+  : "Your wallet balance must reach ₱150 to meet the minimum. Verified payout processing is not connected yet.";
+ if(eligibilityButton)eligibilityButton.textContent=eligible?"Minimum reached — payout setup pending":"₱150 minimum not reached";
  statusEl.textContent="Account: "+currentUser.email;
  const {data:requests,error:reqError}=await supabaseClient.from("topup_requests")
   .select("id,amount_php,credits_requested,payment_method,reference_number,status,created_at")
