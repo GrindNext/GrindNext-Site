@@ -221,6 +221,32 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .topup-amount-option.is-selected i{background:linear-gradient(135deg,#19dfff,#7464ff);border-color:#65eaff;color:#061326}
 @media(max-width:380px){.topup-amount-grid{gap:8px}.topup-amount-option{padding:11px 10px;min-height:50px}.topup-amount-option span{font-size:14px}}
 
+
+.wallet-action-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.wallet-action-btn{display:flex;align-items:center;gap:10px;text-align:left;padding:14px 12px;border-radius:16px;border:1px solid #315b8a;background:linear-gradient(145deg,#102a50,#0b1730);color:#eef7ff;cursor:pointer;min-width:0}
+.wallet-action-btn.topup-action{border-color:#20cfff;box-shadow:inset 0 0 18px #078bcb20}
+.wallet-action-btn.withdraw-action{border-color:#a46bff;box-shadow:inset 0 0 18px #8c42ff20}
+.wallet-action-btn strong{display:block;font-size:15px}.wallet-action-btn small{display:block;color:#9db5d4;font-size:10px;margin-top:4px}
+.wallet-action-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;font-size:25px;font-weight:900;color:#06172c;background:linear-gradient(135deg,#19dcff,#5965ff);box-shadow:0 0 15px #13caff55}
+.withdraw-action .wallet-action-icon{background:linear-gradient(135deg,#d05bff,#6e5cff);color:white}
+.wallet-action-arrow{margin-left:auto;font-size:24px;color:#a9c8ed}
+.wallet-action-panel{margin-top:16px;padding:16px;border:1px solid #1cbfe9;border-radius:18px;background:linear-gradient(155deg,#0c2445,#080f22);box-shadow:0 0 20px #08bce522}
+.wallet-panel-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}.wallet-panel-heading h3{margin:0}.wallet-panel-heading p{margin:4px 0 0}
+.payment-method-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}
+.payment-method-card{min-height:64px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px;border:1px solid #48658d;border-radius:14px;background:#0b1830;color:#f4f8ff;cursor:pointer;position:relative}
+.payment-method-card.is-selected{border:2px solid #17d6ff;background:linear-gradient(130deg,#0b3c70,#202d73);box-shadow:0 0 14px #18cfff35}
+.payment-method-card i{position:absolute;right:9px;top:8px;width:17px;height:17px;border-radius:50%;border:1px solid #91a8c7;color:transparent;font-style:normal;font-size:11px;display:grid;place-items:center}
+.payment-method-card.is-selected i{background:#17d6ff;color:#07182d;border-color:#17d6ff}
+.payment-brand{display:inline-grid;place-items:center;font-weight:900}
+.gcash-brand{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#0876ff,#12d8ff);color:white;font-size:20px;font-style:italic;box-shadow:0 0 10px #078bff88}
+.maya-brand{font-size:25px;font-weight:950;letter-spacing:-1.5px;color:#19d99a}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wallet-submit-btn{min-height:52px;font-weight:850;display:flex;align-items:center;justify-content:center;gap:9px}
+.withdraw-info-card{border:1px solid #a46bff66;background:#21163b;border-radius:14px;padding:14px;margin:12px 0}
+.withdraw-info-card strong{color:#e4c7ff}.withdraw-info-card p{color:#c1b5d7;font-size:13px;line-height:1.5;margin-bottom:0}
+.disabled-methods{opacity:.55;pointer-events:none}
+.wallet-action-panel[hidden]{display:none!important}
+@media(max-width:420px){.wallet-action-buttons{gap:8px}.wallet-action-btn{padding:11px 8px;gap:7px}.wallet-action-btn .wallet-action-icon{width:32px;height:32px;flex-basis:32px;font-size:21px}.wallet-action-btn strong{font-size:14px}.wallet-action-btn small{font-size:9px}}
 </style>
 </head>
 <body>
@@ -264,32 +290,51 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <div class="sectionhead"><div class="kicker">MEMBER WALLET</div><h2>My Wallet.</h2><p>Wallet balance and transaction history.</p></div>
 <div class="dashboard">
  <div class="panel"><div class="muted">Available balance</div><div class="balance" id="walletBalance">0 Credits</div><div class="muted" id="walletStatus">Log in to view your wallet.</div></div>
- <div class="panel"><h3>Top Up</h3>
-  <label id="topupAmountLabel">Select Amount</label>
-  <select id="topupAmount" aria-label="Selected top-up amount" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1">
-   <option value="300">₱300</option><option value="500">₱500</option><option value="800">₱800</option>
-   <option value="1500">₱1,500</option><option value="3000">₱3,000</option><option value="5000">₱5,000</option>
-   <option value="8000">₱8,000</option><option value="12500">₱12,500</option><option value="20000">₱20,000</option>
-   <option value="50000">₱50,000</option><option value="100000">₱100,000</option>
-  </select>
-  <div class="topup-amount-grid" id="topupAmountGrid" role="group" aria-label="Choose top-up amount">
-   <button type="button" class="topup-amount-option is-selected" data-amount="300" aria-pressed="true"><span>₱300</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="500" aria-pressed="false"><span>₱500</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="800" aria-pressed="false"><span>₱800</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="1500" aria-pressed="false"><span>₱1,500</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="3000" aria-pressed="false"><span>₱3,000</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="5000" aria-pressed="false"><span>₱5,000</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="8000" aria-pressed="false"><span>₱8,000</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="12500" aria-pressed="false"><span>₱12,500</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="20000" aria-pressed="false"><span>₱20,000</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="50000" aria-pressed="false"><span>₱50,000</span><i>✓</i></button>
-   <button type="button" class="topup-amount-option" data-amount="100000" aria-pressed="false"><span>₱100,000</span><i>✓</i></button>
+ <div class="panel wallet-actions-panel">
+  <h3>Wallet Actions</h3>
+  <p class="muted">Choose what you would like to do with your wallet.</p>
+  <div class="wallet-action-buttons">
+   <button type="button" class="wallet-action-btn topup-action" onclick="toggleWalletAction('topup')"><span class="wallet-action-icon">＋</span><span><strong>Top Up</strong><small>Add credits to your wallet</small></span><span class="wallet-action-arrow">›</span></button>
+   <button type="button" class="wallet-action-btn withdraw-action" onclick="toggleWalletAction('withdraw')"><span class="wallet-action-icon">↗</span><span><strong>Withdraw</strong><small>View withdrawal information</small></span><span class="wallet-action-arrow">›</span></button>
   </div>
-  <label for="topupMethod">Payment method</label><select id="topupMethod" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px"><option value="GCash">GCash</option><option value="Maya">Maya</option></select>
-  <label for="topupReference">Payment reference number</label><input id="topupReference" type="text" maxlength="100" placeholder="Enter reference number">
-  <button class="btn primary" style="width:100%" onclick="submitTopup()">Submit Top Up</button>
-  <p class="muted" id="topupFeedback" role="status" style="font-size:13px"></p>
-  <div class="note">Submit only after you have sent the payment. Credits are not added until the administrator checks the transaction in the receiving GCash/Maya account.</div>
+  <div id="topupPanel" class="wallet-action-panel" hidden>
+   <div class="wallet-panel-heading"><span class="wallet-action-icon">＋</span><div><h3>Top Up Wallet</h3><p class="muted">Select an amount and payment method.</p></div></div>
+   <label id="topupAmountLabel">Select Amount</label>
+   <select id="topupAmount" aria-label="Selected top-up amount" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1">
+    <option value="300">₱300</option><option value="500">₱500</option><option value="800">₱800</option><option value="1500">₱1,500</option><option value="3000">₱3,000</option><option value="5000">₱5,000</option><option value="8000">₱8,000</option><option value="12500">₱12,500</option><option value="20000">₱20,000</option><option value="50000">₱50,000</option><option value="100000">₱100,000</option>
+   </select>
+   <div class="topup-amount-grid" id="topupAmountGrid" role="group" aria-label="Choose top-up amount">
+    <button type="button" class="topup-amount-option is-selected" data-amount="300" aria-pressed="true"><span>₱300</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="500" aria-pressed="false"><span>₱500</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="800" aria-pressed="false"><span>₱800</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="1500" aria-pressed="false"><span>₱1,500</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="3000" aria-pressed="false"><span>₱3,000</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="5000" aria-pressed="false"><span>₱5,000</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="8000" aria-pressed="false"><span>₱8,000</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="12500" aria-pressed="false"><span>₱12,500</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="20000" aria-pressed="false"><span>₱20,000</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="50000" aria-pressed="false"><span>₱50,000</span><i>✓</i></button>
+    <button type="button" class="topup-amount-option" data-amount="100000" aria-pressed="false"><span>₱100,000</span><i>✓</i></button>
+   </div>
+   <label>Payment Method</label>
+   <div class="payment-method-cards" role="group" aria-label="Choose payment method">
+    <button type="button" class="payment-method-card is-selected" data-method="GCash" aria-pressed="true"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong><i>✓</i></button>
+    <button type="button" class="payment-method-card" data-method="Maya" aria-pressed="false"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong><i>✓</i></button>
+   </div>
+   <select id="topupMethod" aria-label="Payment method" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1"><option value="GCash">GCash</option><option value="Maya">Maya</option></select>
+   <label for="topupReference">Payment Reference Number</label>
+   <input id="topupReference" type="text" maxlength="100" placeholder="Enter reference number">
+   <button class="btn primary wallet-submit-btn" style="width:100%" onclick="submitTopup()"><span aria-hidden="true">⇧</span> Submit Top Up</button>
+   <p class="muted" id="topupFeedback" role="status" style="font-size:13px"></p>
+   <div class="note">Submit only after you have sent the payment. Credits are added only after the administrator independently verifies the payment.</div>
+  </div>
+  <div id="withdrawPanel" class="wallet-action-panel" hidden>
+   <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw Credits</h3><p class="muted">Withdrawal information</p></div></div>
+   <div class="withdraw-info-card"><strong>Minimum withdrawal: ₱150</strong><p>Withdrawal requests are not yet connected to a verified payout process. No withdrawal will be submitted or processed from this screen.</p></div>
+   <label for="withdrawAmount">Withdrawal Amount</label><input id="withdrawAmount" type="number" min="150" placeholder="Enter amount (minimum ₱150)" disabled>
+   <label>Payment destination</label><div class="payment-method-cards disabled-methods"><div class="payment-method-card"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong></div><div class="payment-method-card"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong></div></div>
+   <button type="button" class="btn wallet-submit-btn" disabled>Withdrawal feature not available yet</button>
+  </div>
  </div>
 </div>
 <div class="dashboard" style="margin-top:15px">
@@ -719,6 +764,22 @@ function resolveTopupConfirmation(confirmed){
 }
 document.getElementById("topupConfirmModal").addEventListener("click",e=>{
  if(e.target.id==="topupConfirmModal")resolveTopupConfirmation(false);
+});
+function toggleWalletAction(which){
+ const top=document.getElementById("topupPanel"), wd=document.getElementById("withdrawPanel");
+ if(!top||!wd)return;
+ const target=which==="topup"?top:wd, other=which==="topup"?wd:top;
+ const opening=target.hidden;
+ top.hidden=true;wd.hidden=true;
+ if(opening){target.hidden=false;target.scrollIntoView({behavior:"smooth",block:"nearest"});}
+}
+document.querySelectorAll(".payment-method-card[data-method]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.getElementById("topupMethod").value=btn.dataset.method;
+  document.querySelectorAll(".payment-method-card[data-method]").forEach(x=>{
+   const selected=x===btn;x.classList.toggle("is-selected",selected);x.setAttribute("aria-pressed",selected?"true":"false");
+  });
+ });
 });
 function setTopupAmount(value){
  const select=document.getElementById("topupAmount");
