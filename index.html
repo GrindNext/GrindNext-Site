@@ -404,6 +404,11 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  const topupPanel=wallet&&wallet.querySelector('.dashboard .panel:nth-child(2)');
  if(topupPanel){const title=topupPanel.querySelector('h3');if(title)title.textContent='Top Up';topupPanel.id='profileTopupPanel';screens.profile.appendChild(topupPanel);}
  if(features){if(activeBots)move(activeBots,'active');if(profile)move(profile,'profile');}
+ // Member details form (first name, last name, birthday) saved securely in Supabase.
+ const memberDetails=document.createElement('article');memberDetails.className='panel';memberDetails.id='memberDetailsPanel';memberDetails.style.marginTop='15px';
+ memberDetails.innerHTML=`<h3>Member Details</h3><p class="muted">Please complete your personal details. Your birthday is visible only to you and authorized admins.</p><form id="memberDetailsForm"><label for="memberFirstName">First Name</label><input id="memberFirstName" name="first_name" type="text" maxlength="80" autocomplete="given-name" required><label for="memberLastName">Last Name</label><input id="memberLastName" name="last_name" type="text" maxlength="80" autocomplete="family-name" required><label for="memberBirthday">Birthday</label><input id="memberBirthday" name="birthday" type="date" required><button class="btn primary" type="submit" style="width:100%;margin-top:14px">Save Member Details</button><p id="memberDetailsFeedback" class="muted" role="status"></p></form>`;
+ screens.profile.appendChild(memberDetails);
+ document.getElementById('memberDetailsForm').addEventListener('submit',saveMemberDetails);
  // Keep the dashboard focused on account overview/rewards, with its former profile cards removed.
  function activate(key,updateHash=true){if(!screens[key])key='home';Object.entries(screens).forEach(([k,el])=>el.classList.toggle('is-active',k===key));nav.querySelectorAll('.mobile-nav-item').forEach(a=>{const dest=(a.getAttribute('aria-label')||'').toLowerCase();const map={'home':'home','robots':'robots','dashboard':'dashboard','earnings':'earnings','active bots':'active','profile':'profile'};if(map[dest]===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(updateHash)history.replaceState(null,'','#'+key);window.scrollTo({top:0,behavior:'smooth'});}
  const keys=['home','robots','dashboard','earnings','active','profile'];
@@ -639,6 +644,31 @@ async function claimRegistrationBonus(){
  setTimeout(closeRegistrationBonusModal,1200);
 }
 
+async function loadMemberDetails(){
+ const feedback=document.getElementById('memberDetailsFeedback');
+ if(!currentUser)return;
+ const {data,error}=await supabaseClient.from('member_details').select('first_name,last_name,birthday').eq('user_id',currentUser.id).maybeSingle();
+ if(error){if(feedback)feedback.textContent='Unable to load member details: '+error.message;return;}
+ document.getElementById('memberFirstName').value=data?.first_name||'';
+ document.getElementById('memberLastName').value=data?.last_name||'';
+ document.getElementById('memberBirthday').value=data?.birthday||'';
+ if(feedback)feedback.textContent=data?'Your details are saved.':'Please complete your details.';
+}
+async function saveMemberDetails(event){
+ event.preventDefault();
+ const feedback=document.getElementById('memberDetailsFeedback');
+ if(!currentUser){feedback.textContent='Please log in first.';return;}
+ const first_name=document.getElementById('memberFirstName').value.trim();
+ const last_name=document.getElementById('memberLastName').value.trim();
+ const birthday=document.getElementById('memberBirthday').value;
+ if(!first_name||!last_name||!birthday){feedback.textContent='Please complete all fields.';return;}
+ if(new Date(birthday+'T00:00:00')>new Date()){feedback.textContent='Birthday cannot be in the future.';return;}
+ const button=document.querySelector('#memberDetailsForm button[type="submit"]');button.disabled=true;button.textContent='Saving...';
+ const {error}=await supabaseClient.from('member_details').upsert({user_id:currentUser.id,first_name,last_name,birthday,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ button.disabled=false;button.textContent='Save Member Details';
+ feedback.textContent=error?'Could not save details: '+error.message:'Member details saved successfully.';
+}
+
 async function refreshAccount(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  currentUser=user||null;
@@ -655,7 +685,7 @@ async function refreshAccount(){
    ? `<a class="btn primary" href="#dashboard">My Account</a>`
    : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
  }
- if(signedIn){await loadActivations();await loadWallet();await loadRewardHistory();}else{document.getElementById("walletBalance").textContent="0 Credits";const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
+ if(signedIn){await loadMemberDetails();await loadActivations();await loadWallet();await loadRewardHistory();}else{document.getElementById("walletBalance").textContent="0 Credits";const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
 }
 async function signOut(){
  await supabaseClient.auth.signOut();currentUser=null;selected=[];
@@ -873,15 +903,19 @@ async function loadAdminTopups(){
   .eq("status","pending").order("created_at",{ascending:true}).limit(100);
  if(error){target.textContent="Unable to load: "+error.message;return;}
  if(!data.length){target.textContent="No pending top-up requests.";return;}
- target.innerHTML=data.map(r=>`<div class="wallet-row">
+ const userIds=[...new Set(data.map(r=>r.user_id))];
+ const {data:details, error:detailsError}=await supabaseClient.from('member_details').select('user_id,first_name,last_name,birthday').in('user_id',userIds);
+ const detailMap=new Map((details||[]).map(d=>[d.user_id,d]));
+ target.innerHTML=data.map(r=>{const d=detailMap.get(r.user_id);const fullName=d?[d.first_name,d.last_name].filter(Boolean).join(' '):'Details not completed';return `<div class="wallet-row">
  <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
- Member: ${safeText(r.user_id)}<br>Method: ${safeText(r.payment_method)} · Payment reference: ${safeText(r.reference_number||"Not provided")}<br>
+ Member Name: <strong>${safeText(fullName)}</strong><br>Member ID: ${safeText(r.user_id)}<br>Method: ${safeText(r.payment_method)} · Payment reference: ${safeText(r.reference_number||"Not provided")}<br>
  Submitted: ${new Date(r.created_at).toLocaleString()}<br>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
  <button class="btn primary" onclick="approveTopup('${r.id}')">Approve after verification</button>
  <button class="btn" style="border-color:#ff9b9b;color:#ffb0b0" onclick="rejectTopup('${r.id}')">Reject Request</button>
 </div>
- </div>`).join("");
+ </div>`;}).join("");
+ if(detailsError)target.insertAdjacentHTML('afterbegin','<p class="muted">Member names could not be loaded. Run the Member Details SQL setup first.</p>');
 }
 async function approveTopup(id){
  if(!confirm("Have you independently verified this payment in your GCash/Maya account? Only approve if the amount and reference match."))return;
