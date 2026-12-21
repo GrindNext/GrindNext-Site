@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext | Grow Together, Build Tomorrow</title>
+<title>GrindNext V16 | Grow Together, Build Tomorrow</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -289,6 +289,15 @@ async function submitTopup(){
  const reference=document.getElementById("topupReference").value.trim();
  if(!allowedAmounts.includes(amount)){walletMessage("Choose one of the available top-up amounts.",true);return;}
  if(!reference){walletMessage("Enter the payment reference number.",true);return;}
+ const summary =
+  "TOP-UP REQUEST CONFIRMATION\\n\\n"+
+  "Amount: "+money(amount)+"\\n"+
+  "Credits requested: "+amount.toLocaleString("en-PH")+"\\n"+
+  "Payment method: "+method+"\\n"+
+  "Reference number: "+reference+"\\n\\n"+
+  "Only continue if you have already sent this payment. A request is not proof of payment. Your credits will remain unchanged until the administrator verifies the payment and approves the request.\\n\\n"+
+  "Submit this request?";
+ if(!confirm(summary))return;
  const button=document.querySelector('#wallet button[onclick="submitTopup()"]');
  button.disabled=true;button.textContent="Submitting...";
  try{
