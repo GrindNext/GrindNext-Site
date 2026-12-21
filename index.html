@@ -47,6 +47,25 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#
 .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
 .confirm-actions button{min-height:46px}
 @media(max-width:420px){#topupConfirmModal{padding:13px}.confirm-head{padding:20px}.confirm-body{padding:17px}.confirm-row{font-size:13px}}
+
+/* V19 GrindNext branded reject confirmation */
+#rejectConfirmModal{display:none;position:fixed;inset:0;z-index:100;background:rgba(2,5,16,.86);backdrop-filter:blur(9px);place-items:center;padding:16px}
+#rejectConfirmModal.show{display:grid}
+.reject-card{width:min(520px,100%);position:relative;overflow:hidden;border:1px solid #ff536c;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#25204c 0,transparent 48%),linear-gradient(150deg,#101b38,#080e21 72%,#21132e);box-shadow:0 0 0 1px #ff536c22,0 0 42px #ff315044,0 24px 80px #000c;color:#f7f8ff;text-align:center}
+.reject-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,transparent 25%,#ff35500c 55%,transparent 80%)}
+.reject-brand{position:relative;padding:24px 20px 12px;display:flex;justify-content:center;align-items:center;gap:12px}
+.reject-logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-weight:1000;font-size:22px;color:#081126;background:linear-gradient(135deg,#ffe28b,#d89a27);box-shadow:0 5px 22px #ffc85744}
+.reject-brandname{font-size:24px;font-weight:950;letter-spacing:-.8px}.reject-brandname span{color:#ffd36b}.reject-tagline{font-size:10px;color:#c4cce0;letter-spacing:.6px;margin-top:3px}
+.reject-symbol{position:relative;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;margin:10px auto 14px;font-size:48px;font-weight:900;color:white;background:radial-gradient(circle at 35% 25%,#ff777e,#d60d35 65%,#790c2b);border:4px solid #ff9ba5;box-shadow:0 0 0 7px #ff42502a,0 0 32px #ff304d88}
+.reject-title{position:relative;margin:0 20px;padding:16px 12px;border-radius:16px;background:linear-gradient(105deg,#9f102e,#ed1c43 55%,#9f102e);border:1px solid #ff7789;font-size:clamp(20px,5vw,26px);font-weight:950;box-shadow:0 8px 25px #e51d4233}
+.reject-message{position:relative;margin:16px 20px 0;padding:17px 16px;border-radius:16px;background:linear-gradient(145deg,#14284d,#101a34);border:1px solid #4c79c7;color:#e9efff;font-size:14px;line-height:1.65}
+.reject-message strong{display:block;color:#ffd36b;font-size:17px;margin-bottom:4px}
+.reject-actions{position:relative;display:grid;grid-template-columns:1fr 1.25fr;gap:12px;padding:20px}
+.reject-actions button{min-height:52px;border-radius:15px;font-size:15px;font-weight:850}
+.reject-cancel{background:linear-gradient(145deg,#5a6684,#303b59);border:1px solid #aab7d9;color:white}
+.reject-yes{background:linear-gradient(105deg,#ff5267,#cf092f);border:1px solid #ff9aa7;color:white;box-shadow:0 7px 22px #ff315044}
+@media(max-width:420px){.reject-brand{padding-top:20px}.reject-brandname{font-size:21px}.reject-symbol{width:74px;height:74px;font-size:40px}.reject-message{margin-left:14px;margin-right:14px;padding:14px}.reject-actions{padding:15px;gap:9px}.reject-actions button{font-size:13px;min-height:48px}}
+
 </style>
 </head>
 <body>
@@ -151,6 +170,17 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#
 <p class="muted" id="authFeedback" role="status" style="font-size:13px"></p>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<div id="rejectConfirmModal" role="dialog" aria-modal="true" aria-labelledby="rejectConfirmTitle">
+ <div class="reject-card">
+  <div class="reject-brand"><div class="reject-logo">GN</div><div><div class="reject-brandname">Grind<span>Next</span></div><div class="reject-tagline">GROW TOGETHER, BUILD TOMORROW.</div></div></div>
+  <div class="reject-symbol" aria-hidden="true">×</div>
+  <h2 class="reject-title" id="rejectConfirmTitle">Reject this Top-up Request?</h2>
+  <div class="reject-message"><strong>No credits will be added.</strong>Continue only if you have checked the request and confirmed it should be rejected.</div>
+  <div class="reject-actions"><button type="button" class="reject-cancel" onclick="resolveRejectConfirm(false)">Cancel</button><button type="button" class="reject-yes" onclick="resolveRejectConfirm(true)">× &nbsp; Reject Request</button></div>
+ </div>
+</div>
+
 <script>
 // GrindNext Supabase connection. Uses the public publishable key only.
 const SUPABASE_URL = "https://qerzgbbmbqfnucknvwuq.supabase.co";
@@ -389,12 +419,27 @@ async function approveTopup(id){
  await loadWallet();
 }
 
+let rejectConfirmResolver=null;
+function showRejectConfirm(){
+ const modal=document.getElementById("rejectConfirmModal");
+ modal.classList.add("show");
+ return new Promise(resolve=>{rejectConfirmResolver=resolve;});
+}
+function resolveRejectConfirm(choice){
+ const modal=document.getElementById("rejectConfirmModal");
+ modal.classList.remove("show");
+ if(rejectConfirmResolver){rejectConfirmResolver(choice);rejectConfirmResolver=null;}
+}
+document.getElementById("rejectConfirmModal").addEventListener("click",e=>{
+ if(e.target.id==="rejectConfirmModal")resolveRejectConfirm(false);
+});
 async function rejectTopup(id){
- const confirmed=confirm("Reject this top-up request? No credits will be added. Continue only if you have checked the request and confirmed it should be rejected.");
+ const confirmed=await showRejectConfirm();
  if(!confirmed)return;
  const {error}=await supabaseClient.rpc("admin_reject_topup",{p_request_id:id});
  if(error){alert("Rejection failed: "+error.message);return;}
  alert("Top-up request rejected. No credits were added.");
+ await loadAdminTopups();
  await loadWallet();
 }
 
