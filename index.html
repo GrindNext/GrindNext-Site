@@ -147,7 +147,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <div><span class="eyebrow">TECHNOLOGY • PROGRESS • OPPORTUNITY</span><h1>Build your next.<br><span class="gradient">Grind forward.</span></h1>
 <p>Welcome to GrindNext — Grow Together, Build Tomorrow. Explore the platform concept through a clean, colorful, mobile-friendly experience.</p>
 <div class="heroactions"><a class="btn primary" href="#packages">Explore Bots →</a><a class="btn" href="#about">Discover GrindNext</a></div>
-<div class="registration-promo"><span>🎁 NEW MEMBER BONUS</span><strong>Register and claim ₱30 Wallet Credits!</strong><small>One-time welcome bonus for eligible new accounts.</small><button class="btn primary" type="button" onclick="openModal('register')">Register & Get ₱30</button></div></div>
+</div>
 <div class="hero-art"><div class="hero-robot">🤖</div><div class="pill">GRINDNEXT ROBOT COLLECTION</div><p class="muted">Cyberpunk robot collection · Neon interface · Built for the next generation.</p></div>
 </section>
 <section class="section" id="packages">
@@ -244,6 +244,18 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <button class="btn" id="authSwitch" style="width:100%;margin-top:10px" onclick="switchAuthMode()">Create an account</button>
 <p class="muted" id="authFeedback" role="status" style="font-size:13px"></p>
 </div></div>
+<div id="welcomePromoModal" class="bonus-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomePromoTitle">
+ <div class="bonus-dialog">
+  <button type="button" class="close" aria-label="Close" onclick="closeWelcomePromo()" style="float:right">×</button>
+  <div class="bonus-gift">🎁</div>
+  <div class="bonus-kicker">NEW MEMBER WELCOME GIFT</div>
+  <h2 id="welcomePromoTitle">Register & Get ₱30!</h2>
+  <p>Create your GrindNext account and claim a one-time ₱30 welcome bonus in Wallet Credits.</p>
+  <div class="bonus-value">₱30 <small>WALLET CREDITS</small></div>
+  <button type="button" class="btn primary" style="width:100%" onclick="closeWelcomePromo();openModal('register')">REGISTER NOW</button>
+  <p class="muted" style="font-size:11px;margin-top:12px">For eligible new accounts only. Terms apply.</p>
+ </div>
+</div>
 <div id="registrationBonusModal" class="bonus-overlay" role="dialog" aria-modal="true" aria-labelledby="registrationBonusTitle">
  <div class="bonus-dialog">
   <div class="bonus-gift">🎁</div>
@@ -351,11 +363,16 @@ async function submitAuth(){
    result=await supabaseClient.auth.signInWithPassword({email,password});
    if(result.error) throw result.error;
    currentUser=result.data.user;
-   closeModal();await refreshAccount();await checkUnclaimedRegistrationBonus();
+   closeModal();await refreshAccount();
   }
  }catch(error){setAuthFeedback(error.message||"Authentication failed.",true);}
  finally{submit.disabled=false;submit.textContent=authMode==="register"?"Create Account":"Log In";}
 }
+function showWelcomePromo(){
+ const el=document.getElementById("welcomePromoModal");
+ if(el && !currentUser)el.classList.add("show");
+}
+function closeWelcomePromo(){document.getElementById("welcomePromoModal").classList.remove("show");}
 function showRegistrationBonusModal(){
  const el=document.getElementById("registrationBonusModal");
  if(el){document.getElementById("registrationBonusFeedback").textContent="";document.getElementById("claimRegistrationBonusButton").disabled=false;document.getElementById("claimRegistrationBonusButton").textContent="Claim ₱30 Bonus";el.classList.add("show");}
@@ -598,6 +615,9 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
  setTimeout(()=>refreshAccount(),0);
 });
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
-refreshAccount();
+(async function initializeGrindNext(){
+ await refreshAccount();
+ if(!currentUser)showWelcomePromo();
+})();
 </script>
 </body></html>
