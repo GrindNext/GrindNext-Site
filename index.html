@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V33 | Mobile Bottom Navigation</title>
+<title>GrindNext V37 | Custom Top-up Amount Cards</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -211,6 +211,16 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .spa-screen .screen-subtitle{color:var(--muted);margin:0 0 18px}
 @media(min-width:801px){.spa-screen{min-height:calc(100vh - 150px)}}
 
+
+/* V37 custom amount tiles for mobile top-up */
+.topup-amount-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.topup-amount-option{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border:1px solid #52709c;border-radius:13px;background:linear-gradient(145deg,#101d38,#0a142b);color:#edf5ff;font:800 16px/1.2 inherit;cursor:pointer;text-align:left}
+.topup-amount-option span{font-size:16px;font-weight:850;letter-spacing:.1px}
+.topup-amount-option i{width:20px;height:20px;flex:0 0 20px;border:1.5px solid #9db4d2;border-radius:50%;display:grid;place-items:center;color:transparent;font-style:normal;font-size:12px}
+.topup-amount-option.is-selected{border:1.5px solid #25d9ff;background:linear-gradient(120deg,#07527b,#243b86);box-shadow:0 0 0 2px #27d9ff20,0 0 17px #27d9ff22}
+.topup-amount-option.is-selected i{background:linear-gradient(135deg,#19dfff,#7464ff);border-color:#65eaff;color:#061326}
+@media(max-width:380px){.topup-amount-grid{gap:8px}.topup-amount-option{padding:11px 10px;min-height:50px}.topup-amount-option span{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -255,20 +265,26 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 <div class="dashboard">
  <div class="panel"><div class="muted">Available balance</div><div class="balance" id="walletBalance">0 Credits</div><div class="muted" id="walletStatus">Log in to view your wallet.</div></div>
  <div class="panel"><h3>Top Up</h3>
-  <label for="topupAmount">Choose Top-up Amount</label>
-  <select id="topupAmount" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px">
-   <option value="300">₱300 — 300 Credits</option>
-   <option value="500">₱500 — 500 Credits</option>
-   <option value="800">₱800 — 800 Credits</option>
-   <option value="1500">₱1,500 — 1,500 Credits</option>
-   <option value="3000">₱3,000 — 3,000 Credits</option>
-   <option value="5000">₱5,000 — 5,000 Credits</option>
-   <option value="8000">₱8,000 — 8,000 Credits</option>
-   <option value="12500">₱12,500 — 12,500 Credits</option>
-   <option value="20000">₱20,000 — 20,000 Credits</option>
-   <option value="50000">₱50,000 — 50,000 Credits</option>
-   <option value="100000">₱100,000 — 100,000 Credits</option>
+  <label id="topupAmountLabel">Select Amount</label>
+  <select id="topupAmount" aria-label="Selected top-up amount" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1">
+   <option value="300">₱300</option><option value="500">₱500</option><option value="800">₱800</option>
+   <option value="1500">₱1,500</option><option value="3000">₱3,000</option><option value="5000">₱5,000</option>
+   <option value="8000">₱8,000</option><option value="12500">₱12,500</option><option value="20000">₱20,000</option>
+   <option value="50000">₱50,000</option><option value="100000">₱100,000</option>
   </select>
+  <div class="topup-amount-grid" id="topupAmountGrid" role="group" aria-label="Choose top-up amount">
+   <button type="button" class="topup-amount-option is-selected" data-amount="300" aria-pressed="true"><span>₱300</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="500" aria-pressed="false"><span>₱500</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="800" aria-pressed="false"><span>₱800</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="1500" aria-pressed="false"><span>₱1,500</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="3000" aria-pressed="false"><span>₱3,000</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="5000" aria-pressed="false"><span>₱5,000</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="8000" aria-pressed="false"><span>₱8,000</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="12500" aria-pressed="false"><span>₱12,500</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="20000" aria-pressed="false"><span>₱20,000</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="50000" aria-pressed="false"><span>₱50,000</span><i>✓</i></button>
+   <button type="button" class="topup-amount-option" data-amount="100000" aria-pressed="false"><span>₱100,000</span><i>✓</i></button>
+  </div>
   <label for="topupMethod">Payment method</label><select id="topupMethod" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#080f24;color:white;margin:7px 0 14px"><option value="GCash">GCash</option><option value="Maya">Maya</option></select>
   <label for="topupReference">Payment reference number</label><input id="topupReference" type="text" maxlength="100" placeholder="Enter reference number">
   <button class="btn primary" style="width:100%" onclick="submitTopup()">Submit Top Up</button>
@@ -704,6 +720,19 @@ function resolveTopupConfirmation(confirmed){
 document.getElementById("topupConfirmModal").addEventListener("click",e=>{
  if(e.target.id==="topupConfirmModal")resolveTopupConfirmation(false);
 });
+function setTopupAmount(value){
+ const select=document.getElementById("topupAmount");
+ if(!select)return;
+ select.value=String(value);
+ document.querySelectorAll("#topupAmountGrid .topup-amount-option").forEach(btn=>{
+  const selected=btn.dataset.amount===String(value);
+  btn.classList.toggle("is-selected",selected);
+  btn.setAttribute("aria-pressed",selected?"true":"false");
+ });
+}
+document.querySelectorAll("#topupAmountGrid .topup-amount-option").forEach(btn=>{
+ btn.addEventListener("click",()=>setTopupAmount(btn.dataset.amount));
+});
 async function submitTopup(){
  if(!currentUser){openModal("login");setAuthFeedback("Log in before requesting a top-up.");return;}
  const amount=Number(document.getElementById("topupAmount").value);
@@ -723,7 +752,7 @@ async function submitTopup(){
   });
   if(error)throw error;
   walletMessage("Request submitted. It is pending manual payment verification.");
-  document.getElementById("topupAmount").value="300";
+  setTopupAmount("300");
   document.getElementById("topupReference").value="";
   await loadWallet();
  }catch(e){walletMessage("Could not submit request: "+e.message,true);}
