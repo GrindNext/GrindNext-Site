@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V21 | Cyberpunk Robot Bots</title>
+<title>GrindNext V22 | Cyberpunk Interface</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -71,6 +71,46 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#
 .reject-yes{background:linear-gradient(105deg,#ff5267,#cf092f);border:1px solid #ff9aa7;color:white;box-shadow:0 7px 22px #ff315044}
 @media(max-width:420px){.reject-brand{padding-top:20px}.reject-brandname{font-size:21px}.reject-symbol{width:74px;height:74px;font-size:40px}.reject-message{margin-left:14px;margin-right:14px;padding:14px}.reject-actions{padding:15px;gap:9px}.reject-actions button{font-size:13px;min-height:48px}}
 
+
+/* V22 CYBERPUNK FULL INTERFACE */
+:root{--bg:#040713;--panel:#0b1228;--text:#f7f8ff;--muted:#aab5d5;--line:#29416c;--cyan:#21e6ff;--purple:#bd4dff;--gold:#ffc94d}
+body{background:radial-gradient(ellipse at 12% 8%,#092c59 0,transparent 28%),radial-gradient(ellipse at 88% 18%,#35105a 0,transparent 30%),linear-gradient(180deg,#030611,#08091b 55%,#030611);background-attachment:fixed}
+header{background:#050817ee;border-bottom:1px solid #24dfff66;box-shadow:0 5px 28px #00d9ff18}
+.brandmark{box-shadow:0 0 18px #00dfff66;border:1px solid #55eaff}
+.btn{border-radius:12px;letter-spacing:.3px}
+.btn.primary{background:linear-gradient(100deg,#00cde9,#7650ff 55%,#ed3ba5);border:1px solid #8cefff;box-shadow:0 0 18px #735bff66,inset 0 0 12px #ffffff20}
+.hero{position:relative;overflow:hidden;border:1px solid #315b9b;border-radius:26px;background:linear-gradient(110deg,#07152d,#100b2a 65%,#1b0b2b);box-shadow:0 0 36px #00bfff22}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 34px,#29dfff08 35px 36px)}
+.hero-art{border:1px solid #a54dff;background:radial-gradient(circle at 50% 35%,#00dfff33,transparent 45%),linear-gradient(145deg,#101c40,#190d35);box-shadow:0 0 25px #8d35ff33}
+.hero-robot{filter:drop-shadow(0 0 18px #00dfff);animation:botFloat 4s ease-in-out infinite}
+@keyframes botFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.sectionhead{padding:15px 18px;border-left:3px solid var(--cyan);background:linear-gradient(90deg,#0b1a35aa,transparent);border-radius:0 14px 14px 0}
+.sectionhead h2{ text-shadow:0 0 18px #23dfff55}
+.package-group{padding:18px;border:1px solid #29416c;border-radius:22px;background:linear-gradient(145deg,#080e20dd,#0b0c20dd);box-shadow:0 12px 34px #0008}
+.group-title{padding:0 0 14px;border-bottom:1px solid #ffffff18}
+.group-title .pill{border:1px solid #21e6ff88;background:#071d36;color:#70f0ff;box-shadow:0 0 14px #00dfff22}
+.packages{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.package{position:relative;overflow:hidden;border:1px solid #27638c;border-radius:18px;padding:15px;background:linear-gradient(155deg,#0d1b38,#080c1e 72%);box-shadow:inset 0 0 24px #1a3b6a44,0 10px 25px #0008;transition:transform .2s,border-color .2s,box-shadow .2s}
+.package:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#00eaff,#a64dff,#ff3d9a)}
+.package:hover{transform:translateY(-4px);border-color:#6beaff;box-shadow:0 0 24px #00dfff30}
+.robot-tile{max-width:100%;height:190px;aspect-ratio:auto;border-radius:14px;margin-bottom:13px;background:radial-gradient(circle at 50% 45%,#00dfff2a,transparent 54%),linear-gradient(145deg,#102b4b,#100b28 65%,#260d35);border:1px solid #28dfff99;box-shadow:inset 0 0 35px #00dfff1e,0 0 20px #00dfff20}
+.robot-svg{max-width:175px;filter:drop-shadow(0 0 9px #00dfff88) drop-shadow(0 10px 12px #000)}
+.starter .package{border-color:#20dfff88}
+.advanced .package{border-color:#bd4dff99}
+.premium .package{border-color:#ffc94d99}
+.advanced .robot-tile{background:radial-gradient(circle at 50% 45%,#b34dff3c,transparent 55%),linear-gradient(145deg,#28104b,#100b28 65%,#350e43);border-color:#bd4dff}
+.premium .robot-tile{background:radial-gradient(circle at 50% 45%,#ffbf3b40,transparent 55%),linear-gradient(145deg,#49300c,#100b28 65%,#35102c);border-color:#ffc94d}
+.package .tier{color:#6feeff}
+.advanced .package .tier{color:#d49aff}
+.premium .package .tier{color:#ffd36b}
+.package h4{font-size:19px;margin:8px 0 5px}
+.package .price{font-size:30px;text-shadow:0 0 15px #28dfff66}
+.package ul{padding:10px 0 10px 18px;color:#c5d2ed;font-size:13px;line-height:1.8;border-top:1px solid #ffffff18}
+.package .btn{width:100%;font-weight:900}
+.panel,.feature,.note{background:linear-gradient(145deg,#0e1a36,#090d20);border:1px solid #2b4774;box-shadow:0 10px 25px #0005}
+input,select,textarea{border-color:#35527d!important;background:#070d20!important;color:#fff!important}
+@media(max-width:650px){.packages{grid-template-columns:1fr}.package-group{padding:12px}.robot-tile{height:180px}.hero{border-radius:18px}}
+
 </style>
 </head>
 <body>
@@ -84,10 +124,10 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:8px}#myTopups,#
 <div><span class="eyebrow">TECHNOLOGY • PROGRESS • OPPORTUNITY</span><h1>Build your next.<br><span class="gradient">Grind forward.</span></h1>
 <p>Welcome to GrindNext — Grow Together, Build Tomorrow. Explore the platform concept through a clean, colorful, mobile-friendly experience.</p>
 <div class="heroactions"><a class="btn primary" href="#packages">Explore Bots →</a><a class="btn" href="#about">Discover GrindNext</a></div></div>
-<div class="hero-art"><div class="hero-robot">🤖</div><div class="pill">GRINDNEXT ROBOT COLLECTION</div><p class="muted">Different robot identities. Different color themes. One unified platform.</p></div>
+<div class="hero-art"><div class="hero-robot">🤖</div><div class="pill">GRINDNEXT ROBOT COLLECTION</div><p class="muted">Cyberpunk robot collection · Neon interface · Built for the next generation.</p></div>
 </section>
 <section class="section" id="packages">
-<div class="sectionhead"><div class="kicker">EXPLORE THE COLLECTION</div><h2>Choose Your Bot.</h2><p>Each bot has its own square color background and static mascot display.</p></div>
+<div class="sectionhead"><div class="kicker">EXPLORE THE COLLECTION</div><h2>Choose Your Bot.</h2><p>Cyberpunk robot collection • Neon-lit bot cards • Explore the tiers.</p></div>
 <div id="packageGroups"></div>
 <div class="note"><strong>Platform notice:</strong> Bot activation requests are recorded for review only. This site does not calculate or promise investment returns. Wallet credits are added only after an administrator independently verifies a payment.</div>
 </section>
