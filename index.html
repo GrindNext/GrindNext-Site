@@ -253,6 +253,16 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 #withdrawNoticeModal p{color:#c6d2e8;line-height:1.55;font-size:14px}
 @media(max-width:420px){.wallet-action-buttons{gap:8px}.wallet-action-btn{padding:11px 8px;gap:7px}.wallet-action-btn .wallet-action-icon{width:32px;height:32px;flex-basis:32px;font-size:21px}.wallet-action-btn strong{font-size:14px}.wallet-action-btn small{font-size:9px}}
 .profile-wallet-balance{margin:0 0 16px;padding:16px 18px;border:1px solid rgba(39,217,255,.55);border-radius:16px;background:linear-gradient(120deg,rgba(0,190,255,.16),rgba(91,55,220,.20));display:flex;flex-direction:column;gap:5px}.profile-wallet-balance strong{font-size:clamp(28px,7vw,38px);font-weight:800;color:#fff;letter-spacing:.3px}
+
+/* V44 manual withdrawal workflow */
+#withdrawPanel input{width:100%;padding:12px;border:1px solid #3b5a86;border-radius:11px;background:#07132b;color:#fff;margin:7px 0 12px;min-width:0}
+#withdrawPanel input:focus{outline:2px solid #27d9ff;outline-offset:1px}
+#withdrawPanel .payment-method-card{cursor:pointer}
+#withdrawPanel .payment-method-card.is-selected{border-color:#27d9ff;box-shadow:0 0 0 1px #27d9ff,0 0 18px #27d9ff30}
+.withdraw-status{display:inline-block;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:800;background:#ffffff12;color:#dce8ff}
+.withdraw-status.pending{color:#ffd36b}.withdraw-status.processing{color:#8de8ff}.withdraw-status.paid{color:#9ce8c5}.withdraw-status.rejected{color:#ff9b9b}
+.admin-withdraw-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.admin-withdraw-actions .btn{font-size:12px;padding:8px 11px}
+
 </style>
 </head>
 <body>
@@ -333,24 +343,30 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
    <div class="note">Submit only after you have sent the payment. Keep your GCash/Maya receipt. The administrator must independently verify the payment before credits are added.</div>
   </div>
   <div id="withdrawPanel" class="wallet-action-panel" hidden>
-   <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw</h3><p class="muted">Enter your payout details</p></div></div>
-   <div class="withdraw-info-card"><strong>Minimum withdrawal: ₱150</strong><p>You can request a withdrawal once your available wallet balance reaches at least ₱150.</p></div>
-   <label for="withdrawAmount">Withdrawal Amount</label><input id="withdrawAmount" type="number" min="150" placeholder="Enter amount (minimum ₱150)" disabled>
+   <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw</h3><p class="muted">Request a manual GCash or Maya payout.</p></div></div>
+   <div class="withdraw-info-card"><strong>Minimum withdrawal: ₱150</strong><p>Your request will be reviewed by an administrator. The requested amount is reserved from your available balance while pending. Payout is not complete until an administrator marks it Paid after sending the funds.</p></div>
+   <label for="withdrawAmount">Withdrawal Amount</label><input id="withdrawAmount" type="number" min="150" step="0.01" placeholder="Enter amount (minimum ₱150)">
    <label>Payment destination</label>
-   <div class="payment-method-cards disabled-methods"><div class="payment-method-card"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong></div><div class="payment-method-card"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong></div></div>
-   <label for="withdrawAccountName">Account Name</label><input id="withdrawAccountName" type="text" autocomplete="off" placeholder="Enter GCash or Maya account name" disabled>
-   <label for="withdrawAccountNumber">Account Number</label><input id="withdrawAccountNumber" type="tel" inputmode="numeric" autocomplete="off" placeholder="Enter GCash or Maya number" disabled>
-   <button type="button" class="btn wallet-submit-btn" id="withdrawEligibilityButton" onclick="handleWithdrawClick()"><span aria-hidden="true">↗</span> Withdraw</button>
+   <div class="payment-method-cards" id="withdrawMethodCards" role="group" aria-label="Choose payout method">
+    <button type="button" class="payment-method-card is-selected" data-withdraw-method="GCash" aria-pressed="true"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong><i>✓</i></button>
+    <button type="button" class="payment-method-card" data-withdraw-method="Maya" aria-pressed="false"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong><i>✓</i></button>
+   </div>
+   <label for="withdrawAccountName">Account Name</label><input id="withdrawAccountName" type="text" autocomplete="name" maxlength="120" placeholder="Enter registered account name">
+   <label for="withdrawAccountNumber">Account Number</label><input id="withdrawAccountNumber" type="tel" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Enter GCash or Maya number">
+   <button type="button" class="btn primary wallet-submit-btn" id="submitWithdrawButton" onclick="submitWithdrawalRequest()"><span aria-hidden="true">↗</span> Submit Withdrawal Request</button>
+   <p class="muted" id="withdrawFeedback" role="status" style="font-size:13px"></p>
   </div>
  </div>
 </div>
 <div class="dashboard" style="margin-top:15px">
  <div class="panel"><h3>My Top-up Requests</h3><div id="myTopups" class="muted">Log in to view requests.</div></div>
  <div class="panel"><h3>Transaction History</h3><div id="walletLedger" class="muted">Log in to view transactions.</div></div>
+ <div class="panel"><h3>My Withdrawal Requests</h3><div id="myWithdrawals" class="muted">Log in to view withdrawal requests.</div></div>
 </div>
 <div class="panel" id="adminWalletPanel" style="display:none;margin-top:15px">
  <h3>Admin — Top-up Review</h3><p class="muted">Verify each payment directly in your receiving account before approving.</p>
  <div id="adminTopups">Loading requests...</div>
+ <h3 style="margin-top:22px">Admin — Withdrawal Review</h3><p class="muted">Verify the member request, available payout funds, recipient details, and actual transfer before marking Paid.</p><div id="adminWithdrawals">Loading withdrawal requests...</div>
 </div>
 </section>
 <section class="section" id="about"><div class="sectionhead"><div class="kicker">OUR DIRECTION</div><h2>Grow Together, Build Tomorrow.</h2><p>GrindNext is a developing platform concept focused on technology, progress, and accessible digital experiences.</p></div>
@@ -744,6 +760,7 @@ async function loadWallet(){
  const profileBalance=document.getElementById("profileWithdrawBalance");
  if(profileBalance)profileBalance.textContent="₱"+availableBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
  const eligible=availableBalance>=150;
+ const withdrawAmountInput=document.getElementById("withdrawAmount");if(withdrawAmountInput)withdrawAmountInput.max=String(availableBalance);
 
  statusEl.textContent="Account: "+currentUser.email;
  const {data:requests,error:reqError}=await supabaseClient.from("topup_requests")
@@ -760,9 +777,10 @@ async function loadWallet(){
   : (ledger.length?ledger.map(t=>`<div class="wallet-row"><strong>${t.credits_change>0?"+":""}${Number(t.credits_change).toLocaleString("en-PH")} Credits</strong><br>${safeText(t.description)}<br>Balance: ${Number(t.balance_after).toLocaleString("en-PH")} · ${new Date(t.created_at).toLocaleString()}</div>`).join(""):"No transactions yet.");
  const {data:isAdmin}=await supabaseClient.rpc("is_wallet_admin");
  const adminPanel=document.getElementById("adminWalletPanel");
+ await loadMyWithdrawals();
  if(isAdmin){
   adminPanel.style.display="block";
-  await loadAdminTopups();
+  await loadAdminTopups();await loadAdminWithdrawals();
  }else{adminPanel.style.display="none";}
 }
 let topupConfirmationResolver = null;
@@ -791,7 +809,7 @@ function handleWithdrawClick(){
  const message=document.getElementById("withdrawNoticeMessage");
  if(!currentUser){title.textContent="Please log in";message.textContent="Log in to your GrindNext account to view your available wallet balance.";}
  else if(currentWalletBalance < 150){title.textContent="Minimum withdrawal not reached";message.textContent="Your available balance is ₱"+currentWalletBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})+". You need at least ₱150.00 before you can request a withdrawal.";}
- else{title.textContent="Minimum reached";message.textContent="Your balance meets the ₱150 minimum. However, verified GCash/Maya payout processing is not connected yet, so a withdrawal cannot be submitted or paid at this time.";}
+ else{closeWithdrawNotice();document.getElementById("withdrawPanel").hidden=false;document.getElementById("withdrawAmount").max=String(currentWalletBalance);document.getElementById("withdrawPanel").scrollIntoView({behavior:"smooth",block:"nearest"});return;}
  modal.classList.add("show");
 }
 function closeWithdrawNotice(){document.getElementById("withdrawNoticeModal").classList.remove("show");}
@@ -895,6 +913,66 @@ async function rejectTopup(id){
  alert("Top-up request rejected. No credits were added.");
  await loadAdminTopups();
  await loadWallet();
+}
+
+
+let selectedWithdrawMethod="GCash";
+document.querySelectorAll("[data-withdraw-method]").forEach(btn=>btn.addEventListener("click",()=>{
+ selectedWithdrawMethod=btn.dataset.withdrawMethod;
+ document.querySelectorAll("[data-withdraw-method]").forEach(x=>{const on=x===btn;x.classList.toggle("is-selected",on);x.setAttribute("aria-pressed",on?"true":"false");});
+}));
+function renderWithdrawalRows(rows){
+ const host=document.getElementById("myWithdrawals");
+ if(!host)return;
+ if(!rows||!rows.length){host.textContent="No withdrawal requests yet.";return;}
+ host.innerHTML=rows.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_credits))}</strong> · ${safeText(r.payout_method)}<br>Recipient: ${safeText(r.account_name)} · ${safeText(r.account_number_masked||"••••") }<br><span class="withdraw-status ${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}${r.admin_note?`<br>Admin note: ${safeText(r.admin_note)}`:""}</div>`).join("");
+}
+async function loadMyWithdrawals(){
+ const host=document.getElementById("myWithdrawals");if(!host||!currentUser)return;
+ const {data,error}=await supabaseClient.from("withdrawal_requests").select("id,amount_credits,payout_method,account_name,account_number_masked,status,admin_note,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ if(error){host.textContent="Could not load withdrawal requests: "+error.message;return;}renderWithdrawalRows(data);
+}
+async function submitWithdrawalRequest(){
+ if(!currentUser){openModal("login");return;}
+ const amount=Number(document.getElementById("withdrawAmount").value);
+ const accountName=document.getElementById("withdrawAccountName").value.trim();
+ const accountNumber=document.getElementById("withdrawAccountNumber").value.trim();
+ const feedback=document.getElementById("withdrawFeedback");
+ if(!Number.isFinite(amount)||amount<150){feedback.textContent="Minimum withdrawal is ₱150.00.";return;}
+ if(amount>currentWalletBalance){feedback.textContent="The requested amount is higher than your available balance.";return;}
+ if(!accountName||accountName.length<2){feedback.textContent="Enter the account holder name.";return;}
+ if(!/^\d{10,20}$/.test(accountNumber.replace(/[\s-]/g,""))){feedback.textContent="Enter a valid 10–20 digit GCash/Maya account number.";return;}
+ const button=document.getElementById("submitWithdrawButton");button.disabled=true;button.textContent="Submitting request...";
+ try{
+  const {data,error}=await supabaseClient.rpc("submit_withdrawal_request",{p_amount:amount,p_payout_method:selectedWithdrawMethod,p_account_name:accountName,p_account_number:accountNumber.replace(/[\s-]/g,"")});
+  if(error)throw error;
+  feedback.textContent="Withdrawal request submitted. Your credits are reserved while the admin reviews it.";
+  document.getElementById("withdrawAmount").value="";document.getElementById("withdrawAccountName").value="";document.getElementById("withdrawAccountNumber").value="";
+  await loadWallet();await loadMyWithdrawals();
+ }catch(e){feedback.textContent="Could not submit request: "+e.message;}
+ finally{button.disabled=false;button.innerHTML="↗ Submit Withdrawal Request";}
+}
+async function loadAdminWithdrawals(){
+ const host=document.getElementById("adminWithdrawals");if(!host)return;
+ const {data,error}=await supabaseClient.from("withdrawal_requests").select("id,user_id,amount_credits,payout_method,account_name,account_number,status,created_at,status").in("status",["pending","processing"]).order("created_at",{ascending:true}).limit(100);
+ if(error){host.textContent="Unable to load withdrawal requests: "+error.message;return;}
+ if(!data.length){host.textContent="No pending withdrawal requests.";return;}
+ host.innerHTML=data.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_credits))}</strong> · ${safeText(r.payout_method)}<br>Member: ${safeText(r.user_id)}<br>Account name: ${safeText(r.account_name)}<br>Account number: ${safeText(r.account_number)}<br>Submitted: ${new Date(r.created_at).toLocaleString()}<br><span class="withdraw-status ${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span><div class="admin-withdraw-actions">${r.status==="pending"?`<button class="btn primary" onclick="adminProcessWithdrawal('${r.id}')">Approve for payout</button>`:""}<button class="btn primary" onclick="adminMarkWithdrawalPaid('${r.id}')">Mark Paid</button><button class="btn" style="border-color:#ff9b9b;color:#ffb0b0" onclick="adminRejectWithdrawal('${r.id}')">Reject & Refund</button></div></div>`).join("");
+}
+async function adminProcessWithdrawal(id){
+ if(!confirm("Approve this request for manual payout? This does not send money. You must still transfer funds manually and mark Paid only after verifying the transfer."))return;
+ const {error}=await supabaseClient.rpc("admin_process_withdrawal",{p_request_id:id});if(error){alert("Could not approve: "+error.message);return;}await loadAdminWithdrawals();
+}
+async function adminMarkWithdrawalPaid(id){
+ if(!confirm("Have you actually sent the funds to the member and verified the transfer? Mark Paid only after the payout is complete."))return;
+ const note=prompt("Enter payout confirmation/reference (do not enter passwords or PINs):");if(note===null)return;
+ const {error}=await supabaseClient.rpc("admin_mark_withdrawal_paid",{p_request_id:id,p_admin_note:note.trim()});if(error){alert("Could not mark paid: "+error.message);return;}alert("Withdrawal marked Paid.");await loadAdminWithdrawals();await loadWallet();
+}
+async function adminRejectWithdrawal(id){
+ const reason=prompt("Reason for rejection (required):");if(reason===null)return;
+ if(reason.trim().length<3){alert("Please enter a clear rejection reason.");return;}
+ if(!confirm("Reject this withdrawal and return the reserved credits to the member?"))return;
+ const {error}=await supabaseClient.rpc("admin_reject_withdrawal",{p_request_id:id,p_reason:reason.trim()});if(error){alert("Could not reject: "+error.message);return;}alert("Request rejected and reserved credits refunded.");await loadAdminWithdrawals();await loadWallet();
 }
 
 supabaseClient.auth.onAuthStateChange((_event,session)=>{
