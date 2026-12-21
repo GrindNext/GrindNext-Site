@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V18 | Grow Together, Build Tomorrow</title>
+<title>GrindNext V20 | 3D Robot Bot Collection</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -18,6 +18,11 @@ header{position:sticky;top:0;z-index:5;background:#080d20ed;border-bottom:1px so
 .package{border:1px solid var(--line);border-radius:19px;padding:18px;background:linear-gradient(145deg,#14203ddb,#0c142bdf);min-width:0}
 .robot-tile{width:100%;max-width:210px;aspect-ratio:1/1;margin:0 auto 14px;border-radius:18px;border:1px solid #ffffff30;display:grid;place-items:center;font-size:92px;box-shadow:inset 0 0 35px #ffffff12}
 .robot-tile span{filter:drop-shadow(0 8px 9px #0007)}
+.robot-tile{position:relative;overflow:hidden;padding:10px;background-image:radial-gradient(circle at 50% 35%,#ffffff20,transparent 55%),linear-gradient(145deg,#182947,#0b1228)}
+.robot-tile:after{content:"";position:absolute;bottom:12%;left:24%;width:52%;height:10px;border-radius:50%;background:#02081799;filter:blur(7px)}
+.robot-svg{width:100%;height:100%;max-width:190px;position:relative;z-index:1}
+.robot-tile .robot-svg{filter:drop-shadow(0 12px 10px #0009)}
+.package{transition:border-color .2s,transform .2s}.package:hover{border-color:#54dfff88;transform:translateY(-3px)}
 .starter .robot-tile{background:linear-gradient(145deg,#123d48,#176d70 55%,#15354d)}
 .advanced .robot-tile{background:linear-gradient(145deg,#49306e,#285b91 55%,#142b52)}
 .premium .robot-tile{background:linear-gradient(145deg,#65421d,#9b6929 50%,#492c70)}
@@ -194,14 +199,21 @@ const groups=[
 {name:"PREMIUM BOTS",desc:"The premium mascot collection.",tier:"premium",bots:[["Volt P1",8000,"⚡"],["Volt P2",12500,"👑"],["Volt P3",20000,"💎"],["Volt P4",50000,"🚀"],["Volt P5",100000,"🌌"]]}
 ];
 const money=n=>"₱"+n.toLocaleString("en-PH");
+function robotSVG(index,tier){
+ const palettes=[['#dce7f4','#71859f','#f8fbff','#55e7ff'],['#31c9ff','#1763ad','#d8f8ff','#4af0ff'],['#bd82ff','#6537a5','#f1dcff','#d39aff'],['#ffd76a','#a66b20','#fff0b7','#ffe18a'],['#39445c','#111827','#f5c66b','#ffda75']];
+ const [light,dark,face,glow]=palettes[index%5];
+ const antenna=index%3===0?`<path d="M100 30V15" stroke="${glow}" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="12" r="7" fill="${glow}"/>`:index%3===1?`<path d="M73 35L61 19M127 35L139 19" stroke="${glow}" stroke-width="5" stroke-linecap="round"/>`:`<path d="M100 30V18" stroke="${glow}" stroke-width="4"/><path d="M91 18H109" stroke="${glow}" stroke-width="4"/>`;
+ const extra=index%2===0?`<path d="M47 100L28 116V143L52 135M153 100L172 116V143L148 135" fill="${dark}" stroke="${light}" stroke-width="5"/>`:`<path d="M43 102L26 125L48 142M157 102L174 125L152 142" fill="none" stroke="${glow}" stroke-width="9" stroke-linecap="round"/>`;
+ return `<svg class="robot-svg" viewBox="0 0 200 220" role="img" aria-label="Unique ${tier} robot mascot" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="body${index}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient><linearGradient id="face${index}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${face}"/><stop offset="1" stop-color="${light}"/></linearGradient></defs><ellipse cx="100" cy="199" rx="51" ry="9" fill="#020817" opacity=".6"/>${antenna}<path d="M65 139L54 181Q52 191 64 193H136Q148 191 146 181L135 139Z" fill="url(#body${index})" stroke="${glow}" stroke-width="3"/><path d="M76 148H124L130 179H70Z" fill="${dark}" opacity=".85"/><circle cx="100" cy="163" r="10" fill="${glow}"/><path d="M74 184L68 203H91L96 184M126 184L132 203H109L104 184" fill="${dark}" stroke="${light}" stroke-width="5" stroke-linejoin="round"/>${extra}<rect x="48" y="40" width="104" height="100" rx="30" fill="url(#body${index})" stroke="${light}" stroke-width="5"/><rect x="59" y="57" width="82" height="58" rx="19" fill="url(#face${index})" stroke="${glow}" stroke-width="3"/><ellipse cx="81" cy="84" rx="8" ry="11" fill="${dark}"/><ellipse cx="119" cy="84" rx="8" ry="11" fill="${dark}"/><circle cx="83" cy="81" r="3" fill="${glow}"/><circle cx="121" cy="81" r="3" fill="${glow}"/><path d="M86 101Q100 110 114 101" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round"/><path d="M51 71L40 82V111L53 119M149 71L160 82V111L147 119" fill="${dark}" stroke="${light}" stroke-width="4"/><path d="M74 132H126" stroke="${glow}" stroke-width="5" stroke-linecap="round"/></svg>`;
+}
 const root=document.getElementById("packageGroups");
 groups.forEach(g=>{
  const section=document.createElement("section");section.className="package-group "+g.tier;
  const heading=document.createElement("div");heading.className="group-title";heading.innerHTML=`<span class="pill">${g.name}</span><div><h3>${g.name}</h3><p>${g.desc}</p></div>`;section.appendChild(heading);
  const grid=document.createElement("div");grid.className="packages";
- g.bots.forEach(([name,price,emoji])=>{
+ g.bots.forEach(([name,price,emoji],botIndex)=>{
   const card=document.createElement("article");card.className="package";
-  const tile=document.createElement("div");tile.className="robot-tile";const icon=document.createElement("span");icon.textContent=emoji;tile.appendChild(icon);
+  const tile=document.createElement("div");tile.className="robot-tile";tile.innerHTML=robotSVG(botIndex+(g.tier==="starter"?0:g.tier==="advanced"?2:4),g.tier);
   const tier=document.createElement("div");tier.className="tier";tier.textContent=g.name;
   const title=document.createElement("h4");title.textContent=name;
   const amount=document.createElement("div");amount.className="price";amount.textContent=money(price);
