@@ -573,7 +573,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  if(features){if(activeBots)move(activeBots,'active');if(profile)move(profile,'profile');}
  // Member details form (first name, last name, birthday) saved securely in Supabase.
  const memberDetails=document.createElement('article');memberDetails.className='panel';memberDetails.id='memberDetailsPanel';memberDetails.style.marginTop='15px';
- memberDetails.innerHTML=`<h3>Member Details</h3><p class="muted">Please complete your personal details. Your birthday is visible only to you and authorized admins.</p><form id="memberDetailsForm"><label for="memberFirstName">First Name</label><input id="memberFirstName" name="first_name" type="text" maxlength="80" autocomplete="given-name" required><label for="memberLastName">Last Name</label><input id="memberLastName" name="last_name" type="text" maxlength="80" autocomplete="family-name" required><label for="memberBirthday">Birthday</label><input id="memberBirthday" name="birthday" type="date" required><button class="btn primary" type="submit" style="width:100%;margin-top:14px">Save Member Details</button><p id="memberDetailsFeedback" class="muted" role="status"></p></form>`;
+ memberDetails.innerHTML=`<h3>Member Details</h3><p class="muted">Please complete your personal details.</p><form id="memberDetailsForm"><label for="memberFirstName">First Name</label><input id="memberFirstName" name="first_name" type="text" maxlength="80" autocomplete="given-name" required><label for="memberLastName">Last Name</label><input id="memberLastName" name="last_name" type="text" maxlength="80" autocomplete="family-name" required><label for="memberBirthday">Birthday</label><input id="memberBirthday" name="birthday" type="date" required><button class="btn primary" type="submit" style="width:100%;margin-top:14px">SAVE</button><p id="memberDetailsFeedback" class="muted" role="status"></p></form>`;
  screens.profile.appendChild(memberDetails);
  // Form submit handler is attached in the main application script after its function is defined.
  // Keep the dashboard focused on account overview/rewards, with its former profile cards removed.
@@ -811,6 +811,13 @@ async function claimRegistrationBonus(){
  setTimeout(closeRegistrationBonusModal,1200);
 }
 
+function lockMemberDetails(){
+ const form=document.getElementById('memberDetailsForm');
+ if(!form)return;
+ form.querySelectorAll('input').forEach(input=>{input.readOnly=true;input.setAttribute('aria-readonly','true');});
+ const button=form.querySelector('button[type="submit"]');
+ if(button){button.disabled=true;button.textContent='SAVED ✓';button.setAttribute('aria-label','Member details already saved');}
+}
 async function loadMemberDetails(){
  const feedback=document.getElementById('memberDetailsFeedback');
  if(!currentUser)return;
@@ -819,21 +826,26 @@ async function loadMemberDetails(){
  document.getElementById('memberFirstName').value=data?.first_name||'';
  document.getElementById('memberLastName').value=data?.last_name||'';
  document.getElementById('memberBirthday').value=data?.birthday||'';
- if(feedback)feedback.textContent=data?'Your details are saved.':'Please complete your details.';
+ if(data){if(feedback)feedback.textContent='Member details saved. Editing is locked.';lockMemberDetails();}
+ else if(feedback)feedback.textContent='Please complete your details.';
 }
 async function saveMemberDetails(event){
  event.preventDefault();
  const feedback=document.getElementById('memberDetailsFeedback');
  if(!currentUser){feedback.textContent='Please log in first.';return;}
+ const form=document.getElementById('memberDetailsForm');
+ if(form.dataset.saved==='true'){feedback.textContent='Member details are already saved and locked.';return;}
  const first_name=document.getElementById('memberFirstName').value.trim();
  const last_name=document.getElementById('memberLastName').value.trim();
  const birthday=document.getElementById('memberBirthday').value;
  if(!first_name||!last_name||!birthday){feedback.textContent='Please complete all fields.';return;}
  if(new Date(birthday+'T00:00:00')>new Date()){feedback.textContent='Birthday cannot be in the future.';return;}
- const button=document.querySelector('#memberDetailsForm button[type="submit"]');button.disabled=true;button.textContent='Saving...';
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='SAVING...';
  const {error}=await supabaseClient.from('member_details').upsert({user_id:currentUser.id,first_name,last_name,birthday,updated_at:new Date().toISOString()},{onConflict:'user_id'});
- button.disabled=false;button.textContent='Save Member Details';
- feedback.textContent=error?'Could not save details: '+error.message:'Member details saved successfully.';
+ if(error){button.disabled=false;button.textContent='SAVE';feedback.textContent='Could not save details: '+error.message;return;}
+ form.dataset.saved='true';
+ feedback.textContent='Member details saved successfully. Editing is now locked.';
+ lockMemberDetails();
 }
 
 document.getElementById('memberDetailsForm')?.addEventListener('submit',saveMemberDetails);
