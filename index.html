@@ -373,6 +373,12 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 
 /* GrindNext branded startup splash */
 #gnSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 22px;background:radial-gradient(ellipse at 50% 35%,#10295b 0%,#0a1029 42%,#050816 78%);transition:opacity .55s ease,visibility .55s ease}#gnSplash.gn-hide{opacity:0;visibility:hidden;pointer-events:none}#gnSplash .gn-splash-logo{width:min(76vw,360px);height:auto;max-height:42vh;object-fit:contain;filter:drop-shadow(0 0 24px #16cfff55)}#gnSplash .gn-tagline{color:#dceaff;font-size:clamp(12px,3.3vw,16px);letter-spacing:.12em;text-align:center;font-weight:700}#gnSplash .gn-loading{font-size:14px;color:#b8c8e8;letter-spacing:.18em;text-transform:uppercase;margin-top:12px}#gnSplash .gn-track{width:min(76vw,320px);height:9px;border-radius:99px;background:#15213d;border:1px solid #34517a;overflow:hidden;box-shadow:0 0 18px #19cfff33}#gnSplash .gn-progress{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#16d9ff,#526bff,#df39ed);box-shadow:0 0 14px #21cfff;animation:gnLoad 2.4s ease-in-out forwards}@keyframes gnLoad{0%{width:0}70%{width:78%}100%{width:100%}}@media(prefers-reduced-motion:reduce){#gnSplash .gn-progress{animation-duration:.3s}}
+
+/* V60: functional referral QR presentation */
+#myReferralQr{display:grid;place-items:center;min-height:132px;padding:10px;background:#f7fbff;border-radius:13px;overflow:hidden}
+#myReferralQr img,#myReferralQr canvas{display:block;max-width:100%;height:auto!important;border-radius:4px}
+.referral-link-text{margin:10px 0 0;padding:9px 10px;border:1px solid rgba(120,180,255,.18);border-radius:10px;background:rgba(255,255,255,.04);color:#bcd0ee;font-size:11px;overflow-wrap:anywhere}
+.referral-status{min-height:17px;margin:8px 0 0;color:#9ce8c5;font-size:11px}
 </style>
 </head>
 <body>
@@ -511,10 +517,11 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
    <div class="referral-label">Use My Code</div>
    <div class="referral-code-value" id="myReferralCode">Available after setup</div>
    <div class="referral-actions"><button type="button" class="btn primary" id="copyReferralCode" disabled>Copy My Code</button><button type="button" class="btn" id="shareReferralLink" disabled>Share Link</button></div>
+   <div class="referral-link-text" id="myReferralLink">Your personal link will appear here.</div><p class="referral-status" id="referralFeedback" role="status"></p>
   </div>
   <div class="referral-qr-card">
    <div><div class="referral-label">My QR Code</div><p class="referral-subtitle" style="margin-top:7px">Scan to open your personal invitation link.</p><p class="referral-qr-note">Your QR code will appear when your referral code is activated.</p></div>
-   <div class="referral-qr-placeholder" aria-label="QR code setup pending"><span class="qr-icon">▦</span></div>
+   <div class="referral-qr-placeholder" id="myReferralQr" aria-label="Your personal referral QR code"><span class="qr-icon">▦</span></div>
   </div>
  </div>
  <p class="referral-footnote">Referral counts and personal invitation tools will connect to your member account after the referral database setup. No referral commission or payout is enabled in this section.</p>
@@ -677,6 +684,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
 
 <div id="rejectConfirmModal" role="dialog" aria-modal="true" aria-labelledby="rejectConfirmTitle">
  <div class="reject-card">
@@ -693,7 +701,9 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 const SUPABASE_URL = "https://qerzgbbmbqfnucknvwuq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lDYKo0ZpPzg3vZ7Tymwolg_Af2REDEY";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let currentUser = null;
+const incomingReferralCode=(new URLSearchParams(window.location.search).get("ref")||"").trim().toUpperCase();
+if(incomingReferralCode){try{sessionStorage.setItem("grindnext_referral_code",incomingReferralCode);}catch(e){}}
+let currentUser=null;
 let currentWalletBalance = 0;
 let authMode = "login";
 const GRINDNEXT_BOT_IMAGES = [
@@ -773,7 +783,8 @@ async function submitAuth(){
  try{
   let result;
   if(authMode==="register"){
-   result=await supabaseClient.auth.signUp({email,password});
+   const referralCode=(()=>{try{return sessionStorage.getItem("grindnext_referral_code")||"";}catch(e){return "";}})();
+   result=await supabaseClient.auth.signUp({email,password,options:{data:referralCode?{referral_code:referralCode}:{}}});
    if(result.error) throw result.error;
    if(result.data.session){
     currentUser=result.data.user;
@@ -861,6 +872,33 @@ async function saveMemberDetails(event){
 
 document.getElementById('memberDetailsForm')?.addEventListener('submit',saveMemberDetails);
 
+async function loadReferralCenter(){
+ const codeEl=document.getElementById("myReferralCode");
+ const linkEl=document.getElementById("myReferralLink");
+ const qrEl=document.getElementById("myReferralQr");
+ const copyBtn=document.getElementById("copyReferralCode");
+ const shareBtn=document.getElementById("shareReferralLink");
+ const feedback=document.getElementById("referralFeedback");
+ const statIds=["totalInvitedMembers","registeredReferralMembers","botPurchaserMembers"];
+ if(!currentUser){if(codeEl)codeEl.textContent="Log in to view";if(linkEl)linkEl.textContent="Log in to get your personal invitation link.";if(qrEl)qrEl.innerHTML='<span class="qr-icon">▦</span>';if(copyBtn)copyBtn.disabled=true;if(shareBtn)shareBtn.disabled=true;statIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});return;}
+ if(feedback)feedback.textContent="Loading your referral details...";
+ const {data,error}=await supabaseClient.rpc("get_my_referral_stats");
+ if(error){if(feedback)feedback.textContent="Referral setup is not complete yet. Run the referral SQL setup in Supabase.";if(codeEl)codeEl.textContent="Setup required";return;}
+ const row=Array.isArray(data)?data[0]:data;
+ if(!row||!row.referral_code){if(feedback)feedback.textContent="Your referral code is not available yet.";return;}
+ const code=String(row.referral_code).toUpperCase();
+ const url=new URL(window.location.href);url.search="";url.hash="";url.searchParams.set("ref",code);
+ const link=url.toString();
+ if(codeEl)codeEl.textContent=code;
+ if(linkEl)linkEl.textContent=link;
+ if(copyBtn){copyBtn.disabled=false;copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(code);if(feedback)feedback.textContent="Referral code copied.";}catch(e){if(feedback)feedback.textContent="Copy is unavailable in this browser.";}};}
+ if(shareBtn){shareBtn.disabled=false;shareBtn.onclick=async()=>{try{if(navigator.share){await navigator.share({title:"Join GrindNext",text:"Join me on GrindNext!",url:link});}else{await navigator.clipboard.writeText(link);if(feedback)feedback.textContent="Referral link copied. Share it with your friends.";}}catch(e){if(feedback)feedback.textContent="You can copy the referral link above to share it.";}};}
+ if(qrEl){qrEl.innerHTML="";if(window.QRCode){new QRCode(qrEl,{text:link,width:120,height:120,colorDark:"#07132b",colorLight:"#f7fbff",correctLevel:QRCode.CorrectLevel.H});}else{qrEl.textContent="QR library unavailable";}}
+ const total=Number(row.total_invited||0),registered=Number(row.registered_members||0),buyers=Number(row.bot_purchasers||0);
+ const vals=[total,registered,buyers];statIds.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=String(vals[i]);});
+ if(feedback)feedback.textContent="Your referral link and QR code are ready to share.";
+}
+
 async function refreshAccount(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  currentUser=user||null;
@@ -877,7 +915,7 @@ async function refreshAccount(){
    ? `<a class="btn primary" href="#dashboard">My Account</a>`
    : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
  }
- if(signedIn){await loadMemberDetails();await loadActivations();await loadWallet();await loadRewardHistory();}else{document.getElementById("walletBalance").textContent="0 Credits";const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
+ if(signedIn){await loadMemberDetails();await loadActivations();await loadWallet();await loadRewardHistory();await loadReferralCenter();}else{await loadReferralCenter();document.getElementById("walletBalance").textContent="0 Credits";const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
 }
 async function signOut(){
  await supabaseClient.auth.signOut();currentUser=null;selected=[];
