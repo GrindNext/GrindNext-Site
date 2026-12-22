@@ -376,7 +376,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 
 /* V60: functional referral QR presentation */
 #myReferralQr{display:grid;place-items:center;min-height:132px;padding:10px;background:#f7fbff;border-radius:13px;overflow:hidden}
-#myReferralQr img,#myReferralQr canvas{display:block;max-width:100%;height:auto!important;border-radius:4px}
+#myReferralQr img,#myReferralQr canvas{display:block;max-width:100%;height:auto!important;border-radius:4px}#myReferralQr[role="button"]{cursor:pointer;outline-offset:4px}#myReferralQr[role="button"]:focus-visible{outline:2px solid #20d8ff}
 .referral-link-text{margin:10px 0 0;padding:9px 10px;border:1px solid rgba(120,180,255,.18);border-radius:10px;background:rgba(255,255,255,.04);color:#bcd0ee;font-size:11px;overflow-wrap:anywhere}
 .referral-status{min-height:17px;margin:8px 0 0;color:#9ce8c5;font-size:11px}
 </style>
@@ -521,7 +521,8 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
   </div>
   <div class="referral-qr-card">
    <div><div class="referral-label">My QR Code</div><p class="referral-subtitle" style="margin-top:7px">Scan to open your personal invitation link.</p><p class="referral-qr-note">Your QR code will appear when your referral code is activated.</p></div>
-   <div class="referral-qr-placeholder" id="myReferralQr" aria-label="Your personal referral QR code"><span class="qr-icon">▦</span></div>
+   <div class="referral-qr-placeholder" id="myReferralQr" aria-label="Your personal referral QR code" role="button" tabindex="0" title="Tap to open QR code"><span class="qr-icon">▦</span></div>
+   <button type="button" class="btn primary" id="downloadReferralQr" disabled style="width:100%;margin-top:10px">Download QR Code</button>
   </div>
  </div>
  <p class="referral-footnote">Referral counts and personal invitation tools will connect to your member account after the referral database setup. No referral commission or payout is enabled in this section.</p>
@@ -880,7 +881,8 @@ async function loadReferralCenter(){
  const shareBtn=document.getElementById("shareReferralLink");
  const feedback=document.getElementById("referralFeedback");
  const statIds=["totalInvitedMembers","registeredReferralMembers","botPurchaserMembers"];
- if(!currentUser){if(codeEl)codeEl.textContent="Log in to view";if(linkEl)linkEl.textContent="Log in to get your personal invitation link.";if(qrEl)qrEl.innerHTML='<span class="qr-icon">▦</span>';if(copyBtn)copyBtn.disabled=true;if(shareBtn)shareBtn.disabled=true;statIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});return;}
+ const downloadBtn=document.getElementById("downloadReferralQr");
+ if(!currentUser){if(codeEl)codeEl.textContent="Log in to view";if(linkEl)linkEl.textContent="Log in to get your personal invitation link.";if(qrEl)qrEl.innerHTML='<span class="qr-icon">▦</span>';if(copyBtn)copyBtn.disabled=true;if(shareBtn)shareBtn.disabled=true;if(downloadBtn)downloadBtn.disabled=true;statIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});return;}
  if(feedback)feedback.textContent="Loading your referral details...";
  const {data,error}=await supabaseClient.rpc("get_my_referral_stats");
  if(error){if(feedback)feedback.textContent="Referral setup is not complete yet. Run the referral SQL setup in Supabase.";if(codeEl)codeEl.textContent="Setup required";return;}
@@ -893,7 +895,16 @@ async function loadReferralCenter(){
  if(linkEl)linkEl.textContent=link;
  if(copyBtn){copyBtn.disabled=false;copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(code);if(feedback)feedback.textContent="Referral code copied.";}catch(e){if(feedback)feedback.textContent="Copy is unavailable in this browser.";}};}
  if(shareBtn){shareBtn.disabled=false;shareBtn.onclick=async()=>{try{if(navigator.share){await navigator.share({title:"Join GrindNext",text:"Join me on GrindNext!",url:link});}else{await navigator.clipboard.writeText(link);if(feedback)feedback.textContent="Referral link copied. Share it with your friends.";}}catch(e){if(feedback)feedback.textContent="You can copy the referral link above to share it.";}};}
- if(qrEl){qrEl.innerHTML="";if(window.QRCode){new QRCode(qrEl,{text:link,width:120,height:120,colorDark:"#07132b",colorLight:"#f7fbff",correctLevel:QRCode.CorrectLevel.H});}else{qrEl.textContent="QR library unavailable";}}
+ if(qrEl){
+  qrEl.innerHTML="";
+  if(window.QRCode){
+   new QRCode(qrEl,{text:link,width:180,height:180,colorDark:"#07132b",colorLight:"#f7fbff",correctLevel:QRCode.CorrectLevel.H});
+   const getQrDataUrl=()=>{const img=qrEl.querySelector("img");if(img&&img.src&&img.src.startsWith("data:"))return img.src;const canvas=qrEl.querySelector("canvas");return canvas?canvas.toDataURL("image/png"):null;};
+   const openQr=()=>{const data=getQrDataUrl();if(data){const w=window.open();if(w){w.document.write('<title>GrindNext Referral QR</title><body style="margin:0;background:#07132b;display:grid;place-items:center;min-height:100vh"><img alt="GrindNext referral QR code" src="'+data+'" style="width:min(90vw,520px);height:auto;background:white;padding:16px;border-radius:12px"></body>');w.document.close();}else if(feedback)feedback.textContent="Allow pop-ups to open the QR code.";}};
+   qrEl.onclick=openQr;qrEl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openQr();}};
+   if(downloadBtn){downloadBtn.disabled=false;downloadBtn.onclick=()=>{const data=getQrDataUrl();if(!data){if(feedback)feedback.textContent="QR code is still preparing. Try again.";return;}const a=document.createElement("a");a.href=data;a.download="GrindNext-Referral-"+code+".png";document.body.appendChild(a);a.click();a.remove();if(feedback)feedback.textContent="Your referral QR code is downloading.";};}
+  }else{qrEl.textContent="QR library unavailable";if(downloadBtn)downloadBtn.disabled=true;}
+ }
  const total=Number(row.total_invited||0),registered=Number(row.registered_members||0),buyers=Number(row.bot_purchasers||0);
  const vals=[total,registered,buyers];statIds.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=String(vals[i]);});
  if(feedback)feedback.textContent="Your referral link and QR code are ready to share.";
