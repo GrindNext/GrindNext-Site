@@ -458,6 +458,14 @@ html, body {
 .gcash-qr-payment-card p{font-size:13px;line-height:1.55;color:#c7d4eb;margin:10px 0}
 .gcash-qr-payment-card img{display:block;width:min(100%,340px);height:auto;object-fit:contain;margin:12px auto;border-radius:12px;background:#fff;padding:8px}
 .gcash-qr-payment-card .gcash-qr-note{font-size:12px;color:#ffd98a;margin-bottom:0}
+ 
+.gcash-payment-recipient{margin:14px 0;padding:16px;border:1px solid #39c9ef66;border-radius:16px;background:#0c2345;text-align:center}
+.gcash-payment-recipient span{display:block;color:#b8c9e4;font-size:12px}
+.gcash-payment-recipient strong{display:block;font-size:25px;letter-spacing:1px;color:#fff;margin:8px 0 12px}
+.gcash-payment-recipient button{min-height:40px}
+.gcash-payment-instruction{font-size:13px;line-height:1.6;color:#d5e0f3}
+.gcash-payment-actions{grid-template-columns:1fr!important}
+#gcashPaymentStage[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -730,10 +738,22 @@ html, body {
    <div class="confirm-row"><span>Credits requested</span><strong id="confirmCredits">300 Credits</strong></div>
    <div class="confirm-row"><span>Payment method</span><strong id="confirmMethod">GCash</strong></div>
    <div class="confirm-total"><small>Wallet credits after approval</small><strong id="confirmTotal">300 Credits</strong></div>
-   <div class="confirm-warning">Only submit if you have already sent the payment. A request is not proof of payment. Credits are added only after the administrator independently verifies the payment.</div>
+   <div class="confirm-warning" id="topupConfirmWarning">Continue to GCash to pay. Your wallet will only be credited after the administrator verifies the payment.</div>
+   <div id="gcashPaymentStage" hidden>
+    <div class="gcash-payment-recipient">
+     <span>Send payment to this GCash number</span>
+     <strong id="gcashPaymentNumber">09535635942</strong>
+     <button type="button" class="btn" id="copyGcashNumberButton" onclick="copyGcashPaymentNumber()">COPY NUMBER</button>
+    </div>
+    <p class="gcash-payment-instruction">Open your GCash app, choose Send Money, enter the number above, and send the exact top-up amount shown here. You can also scan the GrindNext QR code in the Top Up panel.</p>
+    <div class="confirm-actions gcash-payment-actions">
+     <button class="btn" type="button" onclick="backToTopupReview()">BACK</button>
+     <button class="btn primary" type="button" id="gcashPaidSubmitButton" onclick="confirmGcashPaymentSent()">I'VE PAID — SUBMIT REQUEST</button>
+    </div>
+   </div>
    <div class="confirm-actions">
     <button class="btn" type="button" onclick="resolveTopupConfirmation(false)">Cancel</button>
-    <button class="btn primary" type="button" id="confirmTopupButton" onclick="resolveTopupConfirmation(true)">Confirm Request</button>
+    <button class="btn primary" type="button" id="confirmTopupButton" onclick="continueToGcashPayment()">GO TO GCASH</button>
    </div>
   </div>
  </div>
@@ -1315,10 +1335,55 @@ function showTopupConfirmation(amount, method){
  document.getElementById("confirmCredits").textContent=amount.toLocaleString("en-PH")+" Credits";
  document.getElementById("confirmMethod").textContent=method;
  document.getElementById("confirmTotal").textContent=amount.toLocaleString("en-PH")+" Credits";
+ const stage=document.getElementById("gcashPaymentStage");
+ const warning=document.getElementById("topupConfirmWarning");
+ const go=document.getElementById("confirmTopupButton");
+ if(stage)stage.hidden=true;
+ if(warning)warning.hidden=false;
+ if(go){go.hidden=false;go.textContent=method==="GCash"?"GO TO GCASH":"CONTINUE";}
  const modal=document.getElementById("topupConfirmModal");
  modal.classList.add("show");
  modal.setAttribute("aria-hidden","false");
  return new Promise(resolve=>{topupConfirmationResolver=resolve;});
+}
+function continueToGcashPayment(){
+ const method=document.getElementById("confirmMethod").textContent;
+ if(method!=="GCash"){
+  const note=document.getElementById("topupConfirmWarning");
+  note.textContent="Maya payment instructions are not configured yet. Please choose GCash or contact the administrator.";
+  return;
+ }
+ const stage=document.getElementById("gcashPaymentStage");
+ const warning=document.getElementById("topupConfirmWarning");
+ const go=document.getElementById("confirmTopupButton");
+ if(stage)stage.hidden=false;
+ if(warning)warning.hidden=true;
+ if(go)go.hidden=true;
+}
+function backToTopupReview(){
+ const stage=document.getElementById("gcashPaymentStage");
+ const warning=document.getElementById("topupConfirmWarning");
+ const go=document.getElementById("confirmTopupButton");
+ if(stage)stage.hidden=true;
+ if(warning)warning.hidden=false;
+ if(go)go.hidden=false;
+}
+async function copyGcashPaymentNumber(){
+ const number="09535635942";
+ try{
+  await navigator.clipboard.writeText(number);
+  const btn=document.getElementById("copyGcashNumberButton");
+  if(btn){btn.textContent="COPIED";setTimeout(()=>btn.textContent="COPY NUMBER",1800);}
+ }catch(error){
+  const input=document.createElement("textarea");input.value=number;document.body.appendChild(input);input.select();
+  try{document.execCommand("copy");}catch(e){}
+  input.remove();
+ }
+}
+function confirmGcashPaymentSent(){
+ const method=document.getElementById("confirmMethod").textContent;
+ if(method!=="GCash")return;
+ resolveTopupConfirmation(true);
 }
 function resolveTopupConfirmation(confirmed){
  const modal=document.getElementById("topupConfirmModal");
@@ -1392,7 +1457,7 @@ async function submitTopup(){
    payment_method:method,reference_number:"Not provided",status:"pending"
   });
   if(error)throw error;
-  walletMessage("Request submitted. It is pending manual payment verification.");
+  walletMessage("GCash top-up request submitted. It will be credited after admin verification.");
   setTopupAmount("300");
   await loadWallet();
  }catch(e){walletMessage("Could not submit request: "+e.message,true);}
