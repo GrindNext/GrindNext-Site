@@ -396,6 +396,20 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 @media(max-width:520px){#gnLogoutCard{padding:25px 19px}.gn-logout-actions{flex-direction:column-reverse}}
 
 .gn-welcome-socials{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gn-welcome-socials button{border:1px solid #465575;background:#18233d;color:#aebbd4;border-radius:10px;padding:10px 6px;font-size:11px;font-weight:800;cursor:not-allowed;opacity:.85}
+
+/* V89: dashboard top inviters leaderboard */
+.inviter-leaderboard{margin:18px 0;padding:18px;border:1px solid rgba(39,217,255,.28);border-radius:18px;background:linear-gradient(145deg,rgba(13,25,53,.96),rgba(9,15,34,.96));}
+.inviter-leaderboard-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+.inviter-leaderboard h3{margin:4px 0 5px;color:#fff;font-size:21px}
+.inviter-leaderboard .sub{margin:0;color:#aebed8;font-size:12px}
+.inviter-list{display:grid;gap:8px;margin-top:15px}
+.inviter-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid rgba(150,180,230,.13);border-radius:12px;background:rgba(255,255,255,.035)}
+.inviter-rank{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(39,217,255,.12);color:#8deaff;font-weight:900;font-size:12px}
+.inviter-name{min-width:0;color:#f4f7ff;font-weight:750;font-size:13px;overflow-wrap:anywhere}
+.inviter-count{color:#9ce8c5;font-size:12px;font-weight:850;white-space:nowrap}
+.inviter-empty{padding:18px 10px;text-align:center;color:#aebed8;font-size:12px;border:1px dashed rgba(150,180,230,.2);border-radius:12px}
+.inviter-footnote{margin:12px 0 0;color:#91a3c2;font-size:10px;line-height:1.5}
+
 </style>
 
 <style id="gn-branded-alert-style">
@@ -653,6 +667,14 @@ html, body {
  <h3>Admin — Top-up Review</h3><p class="muted">Verify each payment directly in your receiving account before approving.</p>
  <div id="adminTopups">Loading requests...</div>
  <h3 style="margin-top:22px">Admin — Withdrawal Review</h3><p class="muted">Verify the member request, available payout funds, recipient details, and actual transfer before marking Paid.</p><div id="adminWithdrawals">Loading withdrawal requests...</div>
+</div>
+
+<div class="inviter-leaderboard" id="topInvitersLeaderboard" aria-live="polite">
+ <div class="inviter-leaderboard-head"><span class="referral-kicker">GRINDNEXT COMMUNITY</span><span class="badge" style="border:1px solid #27d9ff66;color:#8deaff;border-radius:20px;padding:4px 9px;font-size:10px">TOP 10</span></div>
+ <h3>🏆 Top Inviters Leaderboard</h3>
+ <p class="sub">Members ranked by successful, confirmed direct invitations.</p>
+ <div class="inviter-list" id="topInvitersList"><div class="inviter-empty">Log in to view the leaderboard.</div></div>
+ <p class="inviter-footnote">Names are displayed as first name and last initial only. Counts include confirmed registrations attributed to a member's direct referral code.</p>
 </div>
 </section>
 <section class="section" id="about"><div class="sectionhead"><div class="kicker">OUR DIRECTION</div><h2>Grow Together, Build Tomorrow.</h2><p>GrindNext is a developing platform concept focused on technology, progress, and accessible digital experiences.</p></div>
@@ -1042,6 +1064,28 @@ async function loadReferralCenter(){
  if(feedback)feedback.textContent="Your referral link and QR code are ready to share.";
 }
 
+
+async function loadTopInvitersLeaderboard(){
+ const list=document.getElementById('topInvitersList');
+ if(!list)return;
+ if(!currentUser){list.innerHTML='<div class="inviter-empty">Log in to view the leaderboard.</div>';return;}
+ list.innerHTML='<div class="inviter-empty">Loading top inviters...</div>';
+ try{
+  const {data,error}=await supabaseClient.rpc('get_top_inviter_leaderboard');
+  if(error)throw error;
+  if(!Array.isArray(data)||data.length===0){list.innerHTML='<div class="inviter-empty">No confirmed referrals yet. Be the first to invite!</div>';return;}
+  list.innerHTML=data.slice(0,10).map((row,index)=>{
+   const rank=Number(row.rank)||index+1;
+   const name=String(row.display_name||'GrindNext Member').replace(/[<>&"']/g,'');
+   const count=Number(row.invite_count)||0;
+   return '<div class="inviter-row"><span class="inviter-rank">#'+rank+'</span><span class="inviter-name">'+name+'</span><span class="inviter-count">'+count.toLocaleString('en-US')+' invites</span></div>';
+  }).join('');
+ }catch(error){
+  console.warn('Top inviters leaderboard unavailable:',error);
+  list.innerHTML='<div class="inviter-empty">Leaderboard setup is not complete yet. Please run the V89 SQL setup in Supabase.</div>';
+ }
+}
+
 async function refreshPublicUserCount(){
  const countEl=document.getElementById("gnPublicUserCount");
  if(!countEl)return;
@@ -1057,6 +1101,7 @@ async function refreshPublicUserCount(){
  }
 }
 refreshPublicUserCount();
+loadTopInvitersLeaderboard();
 setInterval(refreshPublicUserCount,60000);
 
 // Online means an authenticated member whose heartbeat was received recently.
@@ -1105,10 +1150,10 @@ async function refreshAccount(){
  if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
  if(signedIn){
   await sendMemberHeartbeat();
-  await Promise.allSettled([loadMemberDetails(),loadActivations(),loadWallet(),loadRewardHistory(),loadReferralCenter()]);
+  await Promise.allSettled([loadMemberDetails(),loadActivations(),loadWallet(),loadRewardHistory(),loadReferralCenter(),loadTopInvitersLeaderboard()]);
  }else{
   refreshOnlineMemberCount();
-  await Promise.allSettled([loadReferralCenter()]);
+  await Promise.allSettled([loadReferralCenter(),loadTopInvitersLeaderboard()]);
   const walletBalance=document.getElementById("walletBalance");if(walletBalance)walletBalance.textContent="0 Credits";
   const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";
   const walletStatus=document.getElementById("walletStatus");if(walletStatus)walletStatus.textContent="Log in to view your wallet.";
