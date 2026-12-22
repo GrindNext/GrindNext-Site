@@ -392,6 +392,44 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 #gnNoticeMessage{font-size:15px;line-height:1.65;color:#cbd6ee;overflow-wrap:anywhere;margin:0 0 23px}
 #gnNoticeOk{width:100%;min-height:50px;border:0;border-radius:14px;color:#071326;font-size:16px;font-weight:850;background:linear-gradient(100deg,#16d7f2,#5d73ff 55%,#e83dc2);cursor:pointer}
 @keyframes gnFadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+
+/* V69: keep the loading screen locked to the viewport; prevent brief horizontal drift */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+#gnSplash {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  transform: none;
+  overflow: hidden;
+  overflow: clip;
+  contain: layout paint;
+}
+#gnSplash > * {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+#gnSplash .gn-splash-logo {
+  width: min(76vw, 360px);
+  max-width: calc(100vw - 44px);
+  flex: 0 1 auto;
+}
+#gnSplash .gn-track {
+  width: min(76vw, 320px);
+  max-width: calc(100vw - 44px);
+  flex: 0 1 auto;
+}
+
 </style>
 </head>
 <body>
