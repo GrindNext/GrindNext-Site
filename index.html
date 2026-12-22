@@ -446,7 +446,9 @@ html, body {
   <div class="gn-track"><div class="gn-progress"></div></div>
 </div>
 <script>
-(function(){const splash=document.getElementById('gnSplash');if(!splash)return;let hidden=false;function hide(){if(hidden)return;hidden=true;splash.classList.add('gn-hide');setTimeout(()=>splash.remove(),650)}window.addEventListener('load',()=>setTimeout(hide,2600),{once:true});setTimeout(hide,9000);})();
+(function(){const splash=document.getElementById('gnSplash');if(!splash)return;let hidden=false;function hide(){if(hidden)return;hidden=true;splash.classList.add('gn-hide');/* keep splash mounted so logout can reuse it */}window.addEventListener('load',()=>setTimeout(hide,2600),{once:true});setTimeout(hide,9000);})();
+function showGrindNextSplash(){const el=document.getElementById('gnSplash');if(el){el.classList.remove('gn-hide');el.style.display='flex';}}
+function hideGrindNextSplash(){const el=document.getElementById('gnSplash');if(el){el.classList.add('gn-hide');}}
 </script>
 
 <header><div class="wrap nav">
@@ -1021,18 +1023,23 @@ async function refreshAccount(){
  const profileLogoutArea=document.getElementById("profileLogoutArea");
  if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
  const authActions=document.getElementById("gnHeaderAuthActions");
+ const headerStats=document.querySelector('.gn-user-count');
+ if(headerStats)headerStats.style.display=signedIn?'':'none';
  if(authActions){
-  authActions.innerHTML=signedIn
-   ? ``
-   : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
+  authActions.style.display=signedIn?'none':'inline-flex';
+  authActions.innerHTML=`<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
  }
  if(signedIn){await loadMemberDetails();await loadActivations();await loadWallet();await loadRewardHistory();await loadReferralCenter();}else{await loadReferralCenter();document.getElementById("walletBalance").textContent="0 Credits";const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
 }
 async function signOut(){
- await supabaseClient.auth.signOut();currentUser=null;selected=[];
+ showGrindNextSplash();
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){hideGrindNextSplash();alert('Could not log out: '+error.message);return;}
+ currentUser=null;selected=[];
  document.getElementById("activeBotCount").textContent="0";
  document.getElementById("activeBotList").textContent="No activation requests yet.";
  await refreshAccount();
+ hideGrindNextSplash();
 }
 let pendingBotActivation=null;
 async function activate(name,price){
