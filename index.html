@@ -459,7 +459,7 @@ html, body {
   <div class="gn-track"><div class="gn-progress"></div></div>
 </div>
 <script>
-(function(){const splash=document.getElementById('gnSplash');if(!splash)return;let hidden=false;function hide(){if(hidden)return;hidden=true;splash.classList.add('gn-hide');setTimeout(()=>splash.remove(),650)}window.addEventListener('load',()=>setTimeout(hide,2600),{once:true});setTimeout(hide,9000);})();
+(function(){const splash=document.getElementById('gnSplash');if(!splash)return;let hidden=false;function hide(){if(hidden)return;hidden=true;splash.classList.add('gn-hide');}window.addEventListener('load',()=>setTimeout(hide,2600),{once:true});setTimeout(hide,9000);window.GrindNextShowSplash=function(){hidden=false;const bar=splash.querySelector('.gn-progress');if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';}splash.classList.remove('gn-hide');splash.style.display='flex';splash.style.visibility='visible';splash.style.opacity='1';splash.style.zIndex='2147483647';};window.GrindNextHideSplash=function(){hide();};})();
 </script>
 
 <header><div class="wrap nav">
@@ -1067,28 +1067,41 @@ async function confirmLogout(){
  const confirmButton=document.getElementById("gnLogoutConfirmButton");
  const loading=document.getElementById("gnLogoutLoading");
  if(confirmButton){confirmButton.disabled=true;confirmButton.textContent="Signing Out…";}
+ // Show the loading layer first and give the browser time to paint it before signOut.
  closeLogoutConfirm();
- // Force the loading screen to become visible before the network sign-out begins.
- if(loading){loading.classList.add("show");loading.style.display="flex";}
+ if(loading){
+  loading.classList.add("show");
+  loading.hidden=false;
+  loading.style.setProperty("display","flex","important");
+  loading.style.setProperty("visibility","visible","important");
+  loading.style.setProperty("opacity","1","important");
+  loading.style.zIndex="2147483000";
+ }
  document.body.style.overflow="hidden";
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ await new Promise(resolve=>setTimeout(resolve,450));
  try{
   const {error}=await supabaseClient.auth.signOut();
   if(error)throw error;
   currentUser=null;selected=[];
   const count=document.getElementById("activeBotCount");if(count)count.textContent="0";
   const list=document.getElementById("activeBotList");if(list)list.textContent="No activation requests yet.";
-  // Update the guest header immediately, independently of slower account-data refreshes.
   updateHeaderAuthState(false);
   const summary=document.getElementById("accountSummary");if(summary)summary.textContent="Log in to see your account details.";
   const profileLogoutArea=document.getElementById("profileLogoutArea");if(profileLogoutArea)profileLogoutArea.hidden=true;
   const greeting=document.getElementById("dashboardGreeting");if(greeting)greeting.textContent="Welcome to GrindNext 👋";
+  // Keep the loading screen visible while account state and guest UI settle.
   await refreshAccount().catch(error=>console.warn("Guest account refresh incomplete:",error));
-  await new Promise(resolve=>setTimeout(resolve,650));
-  if(loading){loading.classList.remove("show");loading.style.display="none";}
+  // Keep the small confirmation-stage loader visible for about one second,
+  // then transition to the exact full-screen GrindNext logo splash.
+  await new Promise(resolve=>setTimeout(resolve,1000));
+  if(loading){loading.classList.remove("show");loading.style.removeProperty("display");loading.style.removeProperty("visibility");loading.style.removeProperty("opacity");loading.hidden=false;}
+  if(typeof window.GrindNextShowSplash==="function")window.GrindNextShowSplash();
+  document.body.style.overflow="hidden";
+  await new Promise(resolve=>setTimeout(resolve,2600));
+  if(typeof window.GrindNextHideSplash==="function")window.GrindNextHideSplash();
   document.body.style.overflow="";
  }catch(error){
-  if(loading){loading.classList.remove("show");loading.style.display="none";}
+  if(loading){loading.classList.remove("show");loading.style.removeProperty("display");loading.style.removeProperty("visibility");loading.style.removeProperty("opacity");}
   document.body.style.overflow="";
   if(typeof showGrindNextNotice==="function")showGrindNextNotice("Logout could not be completed",error.message||"Please try again.");
   else alert("Logout could not be completed. Please try again.");
