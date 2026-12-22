@@ -129,7 +129,7 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 \n
 .registration-promo{margin-top:18px;padding:15px;border:1px solid #e7b94e88;border-radius:16px;background:linear-gradient(110deg,#22183c,#10233d);display:flex;flex-direction:column;gap:7px;max-width:480px;box-shadow:0 0 22px #e5b44322}
 .registration-promo span{font-size:11px;letter-spacing:1.5px;font-weight:900;color:#ffd36b}.registration-promo strong{font-size:19px;color:#fff}.registration-promo small{color:#b9c8e2}
-.bonus-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#020611df;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
+.bonus-overlay{display:none;position:fixed;inset:0;z-index:100000;background:#020611df;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
 .bonus-overlay.show{display:flex}.bonus-close{pointer-events:auto;touch-action:manipulation}.bonus-dialog{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #e9bd5b;border-radius:22px;background:radial-gradient(circle at 50% 0%,#60431d66,transparent 45%),linear-gradient(145deg,#101d39,#160e2c);box-shadow:0 0 40px #d8a53b44}
 .bonus-gift{font-size:54px;filter:drop-shadow(0 0 12px #ffd36b)}.bonus-kicker{font-size:11px;letter-spacing:2px;color:#ffd36b;font-weight:900;margin-top:8px}
 .bonus-dialog h2{font-size:26px;margin:10px 0}.bonus-dialog p{color:#c3cde3;line-height:1.6}.bonus-value{font-size:48px;font-weight:950;color:#ffd36b;text-shadow:0 0 20px #d69b36;margin:15px 0}
@@ -1482,17 +1482,35 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
 document.getElementById("welcomePromoClose").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();closeWelcomePromo();});
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 document.getElementById("gnLogoutConfirm").addEventListener("click",e=>{if(e.target.id==="gnLogoutConfirm")closeLogoutConfirm();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLogoutConfirm();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLogoutConfirm();closeWelcomePromo();}});
 
 updateHeaderAuthState(false);
+
+/* V79: schedule the guest reward independently of slow account refresh.
+   The splash event listener is registered immediately, before any awaited
+   Supabase work, with a fallback in case the event has already fired. */
+(function scheduleWelcomePromo(){
+ let scheduled=false;
+ const reveal=()=>{
+  if(scheduled)return;
+  scheduled=true;
+  setTimeout(()=>{
+   if(!currentUser)showWelcomePromo();
+  },500);
+ };
+ const splash=document.getElementById("gnSplash");
+ if(!splash || splash.classList.contains("gn-hide")) reveal();
+ else window.addEventListener("gnSplashHidden",reveal,{once:true});
+ // Safety fallback: never let a delayed/missed splash event suppress the popup.
+ setTimeout(()=>{
+  if(splash && !splash.classList.contains("gn-hide")){
+   splash.classList.add("gn-hide");
+   window.dispatchEvent(new Event("gnSplashHidden"));
+  } else reveal();
+ },10000);
+})();
 (async function initializeGrindNext(){
- await refreshAccount();
- if(!currentUser){
-  const splash=document.getElementById("gnSplash");
-  const showPromoAfterSplash=()=>setTimeout(()=>{if(!currentUser)showWelcomePromo();},450);
-  if(!splash || splash.classList.contains("gn-hide"))showPromoAfterSplash();
-  else window.addEventListener("gnSplashHidden",showPromoAfterSplash,{once:true});
- }
+ try{await refreshAccount();}catch(error){console.warn("Initial account refresh:",error);}
 })();
 </script>
 
