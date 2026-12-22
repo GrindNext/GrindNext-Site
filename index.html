@@ -881,7 +881,9 @@ async function submitAuth(){
 }
 function showWelcomePromo(){
  const el=document.getElementById("welcomePromoModal");
- if(el && !currentUser)el.classList.add("show");
+ const authActions=document.getElementById("gnHeaderAuthActions");
+ const guestVisible=authActions && authActions.style.display!=="none" && authActions.innerText.trim().length>0;
+ if(el && guestVisible){el.classList.add("show");el.setAttribute("aria-hidden","false");}
 }
 function closeWelcomePromo(){const el=document.getElementById("welcomePromoModal");if(el){el.classList.remove("show");el.setAttribute("aria-hidden","true");}}
 function showRegistrationBonusModal(){
@@ -1486,28 +1488,30 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLogoutConfirm(
 
 updateHeaderAuthState(false);
 
-/* V79: schedule the guest reward independently of slow account refresh.
-   The splash event listener is registered immediately, before any awaited
-   Supabase work, with a fallback in case the event has already fired. */
+/* V80: show the floating promotion after the splash has finished.
+   Do not depend on a custom event that may be missed or delayed. */
 (function scheduleWelcomePromo(){
- let scheduled=false;
+ let shown=false;
  const reveal=()=>{
-  if(scheduled)return;
-  scheduled=true;
+  if(shown)return;
+  shown=true;
+  // Allow the splash fade-out and header auth state to settle.
   setTimeout(()=>{
-   if(!currentUser)showWelcomePromo();
-  },500);
+   const splash=document.getElementById("gnSplash");
+   if(splash && !splash.classList.contains("gn-hide"))return;
+   showWelcomePromo();
+  },650);
  };
  const splash=document.getElementById("gnSplash");
- if(!splash || splash.classList.contains("gn-hide")) reveal();
- else window.addEventListener("gnSplashHidden",reveal,{once:true});
- // Safety fallback: never let a delayed/missed splash event suppress the popup.
- setTimeout(()=>{
-  if(splash && !splash.classList.contains("gn-hide")){
-   splash.classList.add("gn-hide");
-   window.dispatchEvent(new Event("gnSplashHidden"));
-  } else reveal();
- },10000);
+ if(!splash || splash.classList.contains("gn-hide")) {
+  window.addEventListener("load",()=>setTimeout(reveal,2800),{once:true});
+  if(document.readyState==="complete")setTimeout(reveal,2800);
+ } else {
+  window.addEventListener("gnSplashHidden",reveal,{once:true});
+ }
+ // Independent fallback after normal splash duration plus fade-out.
+ window.addEventListener("load",()=>setTimeout(reveal,4200),{once:true});
+ setTimeout(reveal,12000);
 })();
 (async function initializeGrindNext(){
  try{await refreshAccount();}catch(error){console.warn("Initial account refresh:",error);}
