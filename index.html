@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext | Grow Together, Build Tomorrow</title>
+<title>GrindNext V71 | Grow Together, Build Tomorrow</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -430,6 +430,12 @@ html, body {
   flex: 0 1 auto;
 }
 
+
+.active-bot-card{margin:14px 0;padding:17px;border:1px solid #35ddff70;border-radius:18px;background:linear-gradient(145deg,#101d39,#101329 70%,#21143b);box-shadow:0 10px 30px #0003;text-align:left}
+.active-bot-top,.active-bot-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.active-bot-top strong{font-size:1.16rem;color:#8deeff}.active-bot-status{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#8df5bd;border:1px solid #58dca477;border-radius:99px;padding:5px 9px}
+.active-bot-price{font-size:1.35rem;font-weight:850;margin:8px 0 12px}.active-bot-line{font-size:.9rem;margin:9px 0}.active-bot-line span,.active-bot-date{color:#aab9d5}.active-bot-line strong{font-variant-numeric:tabular-nums}.active-bot-progress{height:9px;background:#ffffff20;border-radius:99px;overflow:hidden;margin:9px 0 12px}.active-bot-progress span{display:block;height:100%;background:linear-gradient(90deg,#24d7f5,#bd55ed);border-radius:99px}.active-bot-date{font-size:.76rem;margin-top:9px;line-height:1.5}.active-bot-output{display:inline-flex;flex-direction:column;gap:2px;border:1px solid #00d69a88;background:#087e6340;border-radius:12px;padding:9px 12px;margin:3px 0 10px}.active-bot-output strong{font-size:1.05rem;color:#a4f5d3}.active-bot-output small{font-size:.68rem;color:#c3d8d7}.active-bot-disclaimer{font-size:.72rem;color:#b8bfd0;margin-top:9px;line-height:1.4}
+@media(max-width:620px){.active-bot-line{align-items:flex-start}.active-bot-date{font-size:.72rem}.active-bot-output{width:100%;box-sizing:border-box}}
 </style>
 </head>
 <body>
@@ -481,7 +487,7 @@ html, body {
 <div class="features" style="margin-top:15px">
 <article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="signOut()">↪ Log Out</button></div></article>
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
-<article class="feature" id="activeBots"><div>🤖</div><h3>My Bots</h3><p id="activeBotList">No activation requests yet.</p></article>
+<article class="feature" id="activeBots"><div>🤖</div><h3>My Bots</h3><div id="activeBotList">No active bots yet. Purchase a bot to see it here.</div></article>
 </div>
 <div class="panel gn-notices-panel" id="grindnextNotices" style="margin-top:15px">
  <details class="gn-notices-accordion">
@@ -493,7 +499,7 @@ html, body {
    <article class="gn-notice-item"><h4>Platform and Bot Output Notice</h4><p>The displayed daily and total outputs are hypothetical examples based on 30% per day for 200 days. They are not guaranteed, verified, or promised returns. Bot activation requests are recorded for review only. Wallet credits are added only after an administrator independently verifies a payment.</p></article>
    <article class="gn-notice-item"><h4>Financial Product and Risk Notice</h4><p>Any future financial product must clearly explain its business model, risks, fees, and legal structure and meet applicable regulatory requirements. Returns are not guaranteed. This preview does not provide investment services.</p></article>
    <article class="gn-notice-item"><h4>Wallet and Payment Notice</h4><p>Wallet balances are based on approved transactions only. A top-up request is not proof of payment. The administrator must independently verify the actual payment before wallet credits are added.</p></article>
-   <article class="gn-notice-item"><h4>Bot Activation Notice</h4><p>Submitting a bot activation request does not mean that a bot has been activated or that earnings are due. Requests are subject to review and confirmation.</p></article>
+   <article class="gn-notice-item"><h4>Bot Activation Notice</h4><p>A successful automatic purchase activates the bot immediately. The 24-hour cycle timer and 200-day progress are tracking features only; illustrative output is not a promised or withdrawable payout.</p></article>
   </div>
  </details>
 </div>
@@ -664,14 +670,14 @@ html, body {
   <button class="activation-close" type="button" aria-label="Close" onclick="closeActivationConfirm()">×</button>
   <div class="activation-head">
    <div class="activation-mark">GN</div>
-   <h2 id="activationConfirmTitle">BOT ACTIVATION REQUEST</h2>
-   <p>Review your selected bot before sending an activation request.</p>
+   <h2 id="activationConfirmTitle">CONFIRM BOT PURCHASE</h2>
+   <p>Review your bot purchase. Wallet credits will be deducted automatically.</p>
   </div>
   <div class="activation-body">
    <div class="activation-package"><small>SELECTED BOT</small><strong id="activationBotName">Sprout S1</strong><div id="activationBotPrice" style="color:#e9faff;font-weight:800;margin-top:3px">₱300</div></div>
-   <div class="activation-note">This creates a <strong>pending activation request only</strong>. No payment is processed here, and your wallet will not be charged by this request. Activation remains subject to review.</div>
+   <div class="activation-note">When you confirm, the system checks your wallet balance, deducts the exact bot price, and activates the bot immediately. This purchase cannot be undone automatically.</div>
    <div class="activation-feedback" id="activationFeedback" aria-live="polite"></div>
-   <div class="activation-actions"><button class="btn" type="button" onclick="closeActivationConfirm()">Cancel</button><button class="btn primary" type="button" id="activationConfirmButton" onclick="confirmBotActivation()">Confirm Request</button></div>
+   <div class="activation-actions"><button class="btn" type="button" onclick="closeActivationConfirm()">Cancel</button><button class="btn primary" type="button" id="activationConfirmButton" onclick="confirmBotActivation()">Confirm Purchase</button></div>
   </div>
  </div>
 </div>
@@ -1031,12 +1037,12 @@ async function signOut(){
 let pendingBotActivation=null;
 async function activate(name,price){
  const {data:{user}}=await supabaseClient.auth.getUser();
- if(!user){openModal("login");setAuthFeedback("Log in or create an account before requesting bot activation.");return;}
- pendingBotActivation={name,price,userId:user.id};
+ if(!user){openModal("login");setAuthFeedback("Log in or create an account before purchasing a bot.");return;}
+ pendingBotActivation={name,price,userId:user.id,purchaseKey:crypto.randomUUID()};
  document.getElementById("activationBotName").textContent=name;
  document.getElementById("activationBotPrice").textContent=money(price);
  document.getElementById("activationFeedback").textContent="";
- const button=document.getElementById("activationConfirmButton");button.disabled=false;button.textContent="Confirm Request";
+ const button=document.getElementById("activationConfirmButton");button.disabled=false;button.textContent="Confirm Purchase";
  document.getElementById("activationConfirmModal").classList.add("show");
  document.getElementById("activationConfirmModal").setAttribute("aria-hidden","false");
 }
@@ -1047,35 +1053,86 @@ function closeActivationConfirm(){
 }
 async function confirmBotActivation(){
  if(!pendingBotActivation)return;
+ const purchase=pendingBotActivation;
  const button=document.getElementById("activationConfirmButton");
  const feedback=document.getElementById("activationFeedback");
- button.disabled=true;button.textContent="Submitting...";feedback.textContent="Saving your request...";
+ button.disabled=true;button.textContent="Purchasing...";feedback.textContent="Checking wallet and activating your bot...";
  try{
-  const {error}=await supabaseClient.from("bot_activations").insert({user_id:pendingBotActivation.userId,bot_name:pendingBotActivation.name,package_price:pendingBotActivation.price,status:"pending"});
+  const {data,error}=await supabaseClient.rpc("purchase_bot",{
+   p_bot_name:purchase.name,
+   p_package_price:purchase.price,
+   p_purchase_key:purchase.purchaseKey
+  });
   if(error)throw error;
-  feedback.textContent="Request saved successfully. Status: Pending review.";
-  feedback.style.color="#9ce8c5";button.textContent="Request Submitted ✓";
-  await loadActivations();
-  setTimeout(closeActivationConfirm,1400);
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result||!result.activation_id)throw new Error("Purchase confirmation was not returned. Please refresh your wallet before retrying.");
+  feedback.textContent="Purchase successful! Your bot is now ACTIVE.";
+  feedback.style.color="#9ce8c5";button.textContent="Activated ✓";
+  await loadActivations();await loadWallet();
+  setTimeout(closeActivationConfirm,1000);
  }catch(error){
-  feedback.textContent="Could not save request: "+(error.message||"Unknown error");
+  feedback.textContent=error.message||"Purchase failed. No activation was made.";
   feedback.style.color="#ff9b9b";button.disabled=false;button.textContent="Try Again";
  }
 }
+function formatBotDuration(ms){
+ const total=Math.max(0,Math.floor(ms/1000));
+ const h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;
+ return [h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
+}
+function renderActiveBotCards(rows){
+ const host=document.getElementById("activeBotList");
+ if(!rows.length){host.textContent="No active bots yet. Purchase a bot to see it here.";return;}
+ host.innerHTML=rows.map((b)=>{
+  const start=new Date(b.activated_at||b.created_at).getTime();
+  const duration=Math.max(1,Number(b.duration_days||200));
+  const cycle=Math.max(1,Number(b.cycle_hours||24))*3600000;
+  const elapsed=Math.max(0,Date.now()-start);
+  const completedCycles=Math.floor(elapsed/cycle);
+  const done=completedCycles>=duration;
+  const day=done?duration:Math.min(duration,completedCycles+1);
+  const cycleRemaining=done?0:cycle-(elapsed%cycle);
+  const pct=Math.min(100,(day/duration)*100);
+  const daily=Number(b.package_price)*0.30;
+  const completion=new Date(start+duration*cycle);
+  const dateOptions={timeZone:"Asia/Manila",year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:true};
+  return `<article class="active-bot-card" data-activated-at="${start}" data-cycle-hours="${Number(b.cycle_hours||24)}" data-duration-days="${duration}">
+   <div class="active-bot-top"><strong>${safeText(b.bot_name)}</strong><span class="active-bot-status">${done?"COMPLETED":"ACTIVE"}</span></div>
+   <div class="active-bot-price">Purchase Price: ${money(Number(b.package_price))}</div>
+   <div class="active-bot-output"><strong>${money(daily)} / day (illustrative)</strong><small>30% example only · not a credited payout</small></div>
+   <div class="active-bot-line"><span>Next 24-hour cycle in</span><strong class="bot-cycle-countdown">${formatBotDuration(cycleRemaining)}</strong></div>
+   <div class="active-bot-line"><span>Cycle Progress</span><strong class="bot-cycle-progress">Day ${day} / ${duration} · ${(pct).toFixed(1)}%</strong></div>
+   <div class="active-bot-progress"><span style="width:${pct}%"></span></div>
+   <div class="active-bot-date">Activated: ${new Date(start).toLocaleString("en-PH",dateOptions)}<br>Estimated completion: ${completion.toLocaleString("en-PH",dateOptions)}</div>
+   <div class="active-bot-disclaimer">Automatic timer tracking only. Daily output shown is hypothetical and is not added to Wallet Credits or available for withdrawal.</div>
+  </article>`;
+ }).join("");
+}
+function tickActiveBotCountdowns(){
+ document.querySelectorAll(".active-bot-card").forEach(card=>{
+  const start=Number(card.dataset.activatedAt),cycle=Number(card.dataset.cycleHours||24)*3600000,duration=Number(card.dataset.durationDays||200);
+  const elapsed=Math.max(0,Date.now()-start),completed=Math.floor(elapsed/cycle),done=completed>=duration;
+  const remaining=done?0:cycle-(elapsed%cycle),day=done?duration:Math.min(duration,completed+1),pct=Math.min(100,day/duration*100);
+  const timer=card.querySelector(".bot-cycle-countdown");if(timer)timer.textContent=done?"COMPLETED":formatBotDuration(remaining);
+  const progress=card.querySelector(".bot-cycle-progress");if(progress)progress.textContent=`Day ${day} / ${duration} · ${pct.toFixed(1)}%`;
+  const bar=card.querySelector(".active-bot-progress span");if(bar)bar.style.width=pct+"%";
+  if(done){const status=card.querySelector(".active-bot-status");if(status)status.textContent="COMPLETED";}
+ });
+}
+setInterval(tickActiveBotCountdowns,1000);
 async function loadActivations(){
  if(!currentUser)return;
  const {data,error}=await supabaseClient.from("bot_activations")
-  .select("bot_name,package_price,status,created_at")
+  .select("id,bot_name,package_price,status,created_at,activated_at,duration_days,cycle_hours")
   .eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(error){
-  document.getElementById("activeBotList").textContent="Activation records are not available yet. Complete the database setup.";
+  document.getElementById("activeBotList").textContent="Activation records are not available yet. Complete the automatic purchase SQL setup.";
   document.getElementById("activeBotCount").textContent="—";
   return;
  }
- document.getElementById("activeBotCount").textContent=data.length;
- document.getElementById("activeBotList").textContent=data.length
-  ?data.map(x=>x.bot_name+" ("+money(x.package_price)+") — "+x.status).join("; ")
-  :"No activation requests yet.";
+ const active=(data||[]).filter(x=>x.status==="active");
+ document.getElementById("activeBotCount").textContent=active.length;
+ renderActiveBotCards(active);
 }
 
 function walletMessage(message,isError=false){
