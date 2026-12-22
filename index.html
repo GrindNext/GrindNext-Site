@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext V71 | Grow Together, Build Tomorrow</title>
+<title>GrindNext | Grow Together, Build Tomorrow</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -380,6 +380,20 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 #myReferralQr img,#myReferralQr canvas{display:block;max-width:100%;height:auto!important;border-radius:4px}#myReferralQr[role="button"]{cursor:pointer;outline-offset:4px}#myReferralQr[role="button"]:focus-visible{outline:2px solid #20d8ff}
 .referral-link-text{margin:10px 0 0;padding:9px 10px;border:1px solid rgba(120,180,255,.18);border-radius:10px;background:rgba(255,255,255,.04);color:#bcd0ee;font-size:11px;overflow-wrap:anywhere}
 .referral-status{min-height:17px;margin:8px 0 0;color:#9ce8c5;font-size:11px}
+
+/* V73 logout confirmation and instant sign-out loading overlay */
+#gnLogoutConfirm,#gnLogoutLoading{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,20,.82);backdrop-filter:blur(12px)}
+#gnLogoutConfirm.show,#gnLogoutLoading.show{display:flex}
+#gnLogoutCard{width:min(420px,100%);padding:28px 24px;border:1px solid rgba(39,217,255,.32);border-radius:24px;background:linear-gradient(145deg,#142344,#0b1228 68%,#21163d);box-shadow:0 24px 80px #0009,0 0 35px #27d9ff20;text-align:center}
+#gnLogoutIcon{width:58px;height:58px;margin:0 auto 16px;border-radius:18px;display:grid;place-items:center;font-size:27px;color:#7ceaff;background:linear-gradient(135deg,#1b4261,#37245d);border:1px solid #55dfff55}
+#gnLogoutCard h2{margin:0 0 9px;font-size:1.35rem;color:#f5f8ff}#gnLogoutCard p{margin:0 auto 22px;max-width:310px;color:#b9c7e2;line-height:1.55;font-size:.94rem}
+.gn-logout-actions{display:flex;gap:10px}.gn-logout-actions button{flex:1;min-height:46px;border-radius:12px;font-weight:800;cursor:pointer}
+#gnLogoutCancel{color:#dce8ff;background:#ffffff0c;border:1px solid #ffffff2a}#gnLogoutConfirmButton{color:#07101f;border:0;background:linear-gradient(100deg,#27d9ff,#9b79ff);box-shadow:0 7px 22px #27d9ff30}
+#gnLogoutLoadingCard{width:min(340px,100%);padding:30px 24px;text-align:center;border-radius:22px;border:1px solid #27d9ff44;background:linear-gradient(145deg,#142344,#0b1228);box-shadow:0 20px 70px #0009}
+.gn-logout-spinner{width:46px;height:46px;margin:0 auto 17px;border:4px solid #ffffff20;border-top-color:#27d9ff;border-right-color:#a855f7;border-radius:50%;animation:gnLogoutSpin .8s linear infinite}
+#gnLogoutLoadingCard strong{display:block;font-size:1.05rem;letter-spacing:.04em}#gnLogoutLoadingCard small{display:block;margin-top:7px;color:#aab6d0}
+@keyframes gnLogoutSpin{to{transform:rotate(360deg)}}
+@media(max-width:520px){#gnLogoutCard{padding:25px 19px}.gn-logout-actions{flex-direction:column-reverse}}
 </style>
 
 <style id="gn-branded-alert-style">
@@ -431,11 +445,10 @@ html, body {
 }
 
 
-.active-bot-card{margin:14px 0;padding:17px;border:1px solid #35ddff70;border-radius:18px;background:linear-gradient(145deg,#101d39,#101329 70%,#21143b);box-shadow:0 10px 30px #0003;text-align:left}
+.active-bot-card{margin:12px 0;padding:16px;border:1px solid #35ddff55;border-radius:18px;background:linear-gradient(145deg,#101d39,#101329 70%,#21143b);box-shadow:0 10px 30px #0003;text-align:left}
 .active-bot-top,.active-bot-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.active-bot-top strong{font-size:1.16rem;color:#8deeff}.active-bot-status{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#8df5bd;border:1px solid #58dca477;border-radius:99px;padding:5px 9px}
-.active-bot-price{font-size:1.35rem;font-weight:850;margin:8px 0 12px}.active-bot-line{font-size:.9rem;margin:9px 0}.active-bot-line span,.active-bot-date{color:#aab9d5}.active-bot-line strong{font-variant-numeric:tabular-nums}.active-bot-progress{height:9px;background:#ffffff20;border-radius:99px;overflow:hidden;margin:9px 0 12px}.active-bot-progress span{display:block;height:100%;background:linear-gradient(90deg,#24d7f5,#bd55ed);border-radius:99px}.active-bot-date{font-size:.76rem;margin-top:9px;line-height:1.5}.active-bot-output{display:inline-flex;flex-direction:column;gap:2px;border:1px solid #00d69a88;background:#087e6340;border-radius:12px;padding:9px 12px;margin:3px 0 10px}.active-bot-output strong{font-size:1.05rem;color:#a4f5d3}.active-bot-output small{font-size:.68rem;color:#c3d8d7}.active-bot-disclaimer{font-size:.72rem;color:#b8bfd0;margin-top:9px;line-height:1.4}
-@media(max-width:620px){.active-bot-line{align-items:flex-start}.active-bot-date{font-size:.72rem}.active-bot-output{width:100%;box-sizing:border-box}}
+.active-bot-top strong{font-size:1.12rem;color:#8deeff}.active-bot-status{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#8df5bd;border:1px solid #58dca477;border-radius:99px;padding:5px 9px}
+.active-bot-price{font-size:1.35rem;font-weight:850;margin:8px 0 14px}.active-bot-line{font-size:.9rem;margin:8px 0}.active-bot-line span,.active-bot-date{color:#aab9d5}.active-bot-line strong{font-variant-numeric:tabular-nums}.active-bot-progress{height:7px;background:#ffffff18;border-radius:99px;overflow:hidden;margin:9px 0}.active-bot-progress span{display:block;height:100%;background:linear-gradient(90deg,#24d7f5,#bd55ed);border-radius:99px}.active-bot-date{font-size:.76rem;margin-top:10px}.active-bot-disclaimer{font-size:.72rem;color:#b8bfd0;margin-top:9px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -446,9 +459,7 @@ html, body {
   <div class="gn-track"><div class="gn-progress"></div></div>
 </div>
 <script>
-(function(){const splash=document.getElementById('gnSplash');if(!splash)return;let hidden=false;function hide(){if(hidden)return;hidden=true;splash.classList.add('gn-hide');/* keep splash mounted so logout can reuse it */}window.addEventListener('load',()=>setTimeout(hide,2600),{once:true});setTimeout(hide,9000);})();
-function showGrindNextSplash(){const el=document.getElementById('gnSplash');if(el){el.classList.remove('gn-hide');el.style.display='flex';}}
-function hideGrindNextSplash(){const el=document.getElementById('gnSplash');if(el){el.classList.add('gn-hide');}}
+(function(){const splash=document.getElementById('gnSplash');if(!splash)return;let hidden=false;function hide(){if(hidden)return;hidden=true;splash.classList.add('gn-hide');setTimeout(()=>splash.remove(),650)}window.addEventListener('load',()=>setTimeout(hide,2600),{once:true});setTimeout(hide,9000);})();
 </script>
 
 <header><div class="wrap nav">
@@ -487,7 +498,7 @@ function hideGrindNextSplash(){const el=document.getElementById('gnSplash');if(e
  <p class="note">New eligible accounts may receive a one-time ₱30 registration bonus. Rewards are subject to server-side eligibility checks and are credited to Wallet Credits only once.</p>
 </div>
 <div class="features" style="margin-top:15px">
-<article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="signOut()">↪ Log Out</button></div></article>
+<article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="openLogoutConfirm()">↪ Log Out</button></div></article>
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
 <article class="feature" id="activeBots"><div>🤖</div><h3>My Bots</h3><div id="activeBotList">No active bots yet. Purchase a bot to see it here.</div></article>
 </div>
@@ -501,7 +512,7 @@ function hideGrindNextSplash(){const el=document.getElementById('gnSplash');if(e
    <article class="gn-notice-item"><h4>Platform and Bot Output Notice</h4><p>The displayed daily and total outputs are hypothetical examples based on 30% per day for 200 days. They are not guaranteed, verified, or promised returns. Bot activation requests are recorded for review only. Wallet credits are added only after an administrator independently verifies a payment.</p></article>
    <article class="gn-notice-item"><h4>Financial Product and Risk Notice</h4><p>Any future financial product must clearly explain its business model, risks, fees, and legal structure and meet applicable regulatory requirements. Returns are not guaranteed. This preview does not provide investment services.</p></article>
    <article class="gn-notice-item"><h4>Wallet and Payment Notice</h4><p>Wallet balances are based on approved transactions only. A top-up request is not proof of payment. The administrator must independently verify the actual payment before wallet credits are added.</p></article>
-   <article class="gn-notice-item"><h4>Bot Activation Notice</h4><p>A successful automatic purchase activates the bot immediately. The 24-hour cycle timer and 200-day progress are tracking features only; illustrative output is not a promised or withdrawable payout.</p></article>
+   <article class="gn-notice-item"><h4>Bot Activation Notice</h4><p>Submitting a bot activation request does not mean that a bot has been activated or that earnings are due. Requests are subject to review and confirmation.</p></article>
   </div>
  </details>
 </div>
@@ -1023,23 +1034,44 @@ async function refreshAccount(){
  const profileLogoutArea=document.getElementById("profileLogoutArea");
  if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
  const authActions=document.getElementById("gnHeaderAuthActions");
- const headerStats=document.querySelector('.gn-user-count');
- if(headerStats)headerStats.style.display=signedIn?'':'none';
  if(authActions){
-  authActions.style.display=signedIn?'none':'inline-flex';
-  authActions.innerHTML=`<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
+  authActions.innerHTML=signedIn
+   ? ``
+   : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
  }
  if(signedIn){await loadMemberDetails();await loadActivations();await loadWallet();await loadRewardHistory();await loadReferralCenter();}else{await loadReferralCenter();document.getElementById("walletBalance").textContent="0 Credits";const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
 }
-async function signOut(){
- showGrindNextSplash();
- const {error}=await supabaseClient.auth.signOut();
- if(error){hideGrindNextSplash();alert('Could not log out: '+error.message);return;}
- currentUser=null;selected=[];
- document.getElementById("activeBotCount").textContent="0";
- document.getElementById("activeBotList").textContent="No activation requests yet.";
- await refreshAccount();
- hideGrindNextSplash();
+function openLogoutConfirm(){
+ const modal=document.getElementById("gnLogoutConfirm");
+ if(modal){modal.classList.add("show");document.getElementById("gnLogoutCancel").focus();}
+}
+function closeLogoutConfirm(){
+ const modal=document.getElementById("gnLogoutConfirm");if(modal)modal.classList.remove("show");
+}
+async function confirmLogout(){
+ const confirmButton=document.getElementById("gnLogoutConfirmButton");
+ const loading=document.getElementById("gnLogoutLoading");
+ confirmButton.disabled=true;confirmButton.textContent="Signing Out…";
+ closeLogoutConfirm();
+ // Show the loading layer immediately; no page refresh is required.
+ loading.classList.add("show");
+ try{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)throw error;
+  currentUser=null;selected=[];
+  document.getElementById("activeBotCount").textContent="0";
+  document.getElementById("activeBotList").textContent="No activation requests yet.";
+  await refreshAccount();
+  // Allow the guest header and account state to paint before removing the overlay.
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  loading.classList.remove("show");
+ }catch(error){
+  loading.classList.remove("show");
+  if(typeof showGrindNextNotice==="function")showGrindNextNotice("Logout could not be completed",error.message||"Please try again.");
+  else alert("Logout could not be completed. Please try again.");
+ }finally{
+  confirmButton.disabled=false;confirmButton.textContent="Yes, Log Out";
+ }
 }
 let pendingBotActivation=null;
 async function activate(name,price){
@@ -1092,38 +1124,20 @@ function renderActiveBotCards(rows){
  if(!rows.length){host.textContent="No active bots yet. Purchase a bot to see it here.";return;}
  host.innerHTML=rows.map((b)=>{
   const start=new Date(b.activated_at||b.created_at).getTime();
-  const duration=Math.max(1,Number(b.duration_days||200));
-  const cycle=Math.max(1,Number(b.cycle_hours||24))*3600000;
   const elapsed=Math.max(0,Date.now()-start);
-  const completedCycles=Math.floor(elapsed/cycle);
-  const done=completedCycles>=duration;
-  const day=done?duration:Math.min(duration,completedCycles+1);
-  const cycleRemaining=done?0:cycle-(elapsed%cycle);
-  const pct=Math.min(100,(day/duration)*100);
-  const daily=Number(b.package_price)*0.30;
-  const completion=new Date(start+duration*cycle);
-  const dateOptions={timeZone:"Asia/Manila",year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:true};
-  return `<article class="active-bot-card" data-activated-at="${start}" data-cycle-hours="${Number(b.cycle_hours||24)}" data-duration-days="${duration}">
-   <div class="active-bot-top"><strong>${safeText(b.bot_name)}</strong><span class="active-bot-status">${done?"COMPLETED":"ACTIVE"}</span></div>
-   <div class="active-bot-price">Purchase Price: ${money(Number(b.package_price))}</div>
-   <div class="active-bot-output"><strong>${money(daily)} / day (illustrative)</strong><small>30% example only · not a credited payout</small></div>
-   <div class="active-bot-line"><span>Next 24-hour cycle in</span><strong class="bot-cycle-countdown">${formatBotDuration(cycleRemaining)}</strong></div>
-   <div class="active-bot-line"><span>Cycle Progress</span><strong class="bot-cycle-progress">Day ${day} / ${duration} · ${(pct).toFixed(1)}%</strong></div>
-   <div class="active-bot-progress"><span style="width:${pct}%"></span></div>
-   <div class="active-bot-date">Activated: ${new Date(start).toLocaleString("en-PH",dateOptions)}<br>Estimated completion: ${completion.toLocaleString("en-PH",dateOptions)}</div>
-   <div class="active-bot-disclaimer">Automatic timer tracking only. Daily output shown is hypothetical and is not added to Wallet Credits or available for withdrawal.</div>
-  </article>`;
+  const cycle=Number(b.cycle_hours||24)*3600000;
+  const cycleRemaining=cycle-(elapsed%cycle);
+  const day=Math.min(Number(b.duration_days||200),Math.floor(elapsed/86400000));
+  const pct=Math.min(100,(day/Number(b.duration_days||200))*100);
+  const done=elapsed>=Number(b.duration_days||200)*86400000;
+  return `<article class="active-bot-card" data-activated-at="${start}" data-cycle-hours="${Number(b.cycle_hours||24)}" data-duration-days="${Number(b.duration_days||200)}"><div class="active-bot-top"><strong>${safeText(b.bot_name)}</strong><span class="active-bot-status">${done?"COMPLETED":"ACTIVE"}</span></div><div class="active-bot-price">${money(Number(b.package_price))}</div><div class="active-bot-line"><span>Next 24-hour cycle</span><strong class="bot-cycle-countdown">${formatBotDuration(cycleRemaining)}</strong></div><div class="active-bot-line"><span>Duration progress</span><strong>${done?Number(b.duration_days):day} / ${Number(b.duration_days)} days</strong></div><div class="active-bot-progress"><span style="width:${pct}%"></span></div><div class="active-bot-date">Activated: ${new Date(start).toLocaleString("en-PH",{timeZone:"Asia/Manila"})}</div><div class="active-bot-disclaimer">Cycle and duration tracking only. No daily earnings or payout is generated by this timer.</div></article>`;
  }).join("");
 }
 function tickActiveBotCountdowns(){
  document.querySelectorAll(".active-bot-card").forEach(card=>{
-  const start=Number(card.dataset.activatedAt),cycle=Number(card.dataset.cycleHours||24)*3600000,duration=Number(card.dataset.durationDays||200);
-  const elapsed=Math.max(0,Date.now()-start),completed=Math.floor(elapsed/cycle),done=completed>=duration;
-  const remaining=done?0:cycle-(elapsed%cycle),day=done?duration:Math.min(duration,completed+1),pct=Math.min(100,day/duration*100);
-  const timer=card.querySelector(".bot-cycle-countdown");if(timer)timer.textContent=done?"COMPLETED":formatBotDuration(remaining);
-  const progress=card.querySelector(".bot-cycle-progress");if(progress)progress.textContent=`Day ${day} / ${duration} · ${pct.toFixed(1)}%`;
-  const bar=card.querySelector(".active-bot-progress span");if(bar)bar.style.width=pct+"%";
-  if(done){const status=card.querySelector(".active-bot-status");if(status)status.textContent="COMPLETED";}
+  const start=Number(card.dataset.activatedAt),cycle=Number(card.dataset.cycleHours||24)*3600000;
+  const remaining=cycle-((Date.now()-start)%cycle);
+  const el=card.querySelector(".bot-cycle-countdown");if(el)el.textContent=formatBotDuration(remaining);
  });
 }
 setInterval(tickActiveBotCountdowns,1000);
@@ -1426,12 +1440,19 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
 });
 document.getElementById("welcomePromoClose").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();closeWelcomePromo();});
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+document.getElementById("gnLogoutConfirm").addEventListener("click",e=>{if(e.target.id==="gnLogoutConfirm")closeLogoutConfirm();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLogoutConfirm();});
+
 (async function initializeGrindNext(){
  await refreshAccount();
  if(!currentUser)showWelcomePromo();
 })();
 </script>
 
+<div id="gnLogoutConfirm" role="dialog" aria-modal="true" aria-labelledby="gnLogoutTitle" aria-describedby="gnLogoutMessage">
+ <div id="gnLogoutCard"><div id="gnLogoutIcon">↪</div><h2 id="gnLogoutTitle">Log Out?</h2><p id="gnLogoutMessage">Are you sure you want to log out of your GrindNext account?</p><div class="gn-logout-actions"><button id="gnLogoutCancel" type="button" onclick="closeLogoutConfirm()">Cancel</button><button id="gnLogoutConfirmButton" type="button" onclick="confirmLogout()">Yes, Log Out</button></div></div>
+</div>
+<div id="gnLogoutLoading" role="status" aria-live="polite"><div id="gnLogoutLoadingCard"><div class="gn-logout-spinner"></div><strong>Logging you out…</strong><small>Please wait while we securely end your session.</small></div></div>
 <div id="gnNoticeOverlay" role="dialog" aria-modal="true" aria-labelledby="gnNoticeTitle" aria-describedby="gnNoticeMessage"><div id="gnNoticeCard"><div id="gnNoticeIcon">✓</div><h2 id="gnNoticeTitle">GrindNext</h2><p id="gnNoticeMessage"></p><button id="gnNoticeOk" type="button">CONTINUE</button></div></div>
 <script id="gn-branded-alert-script">
 (()=>{const overlay=document.getElementById('gnNoticeOverlay');const title=document.getElementById('gnNoticeTitle');const message=document.getElementById('gnNoticeMessage');const icon=document.getElementById('gnNoticeIcon');const ok=document.getElementById('gnNoticeOk');let previousFocus=null;const close=()=>{overlay.classList.remove('gn-show');document.body.style.overflow='';if(previousFocus&&previousFocus.focus)previousFocus.focus();};window.alert=function(value){const t=String(value??'');const failed=/failed|error|could not|unable|please enter|rejected/i.test(t);title.textContent=failed?'Action needs attention':'GrindNext';icon.textContent=failed?'!':'✓';icon.style.background=failed?'linear-gradient(135deg,#ff9b62,#e33b83)':'linear-gradient(135deg,#05c9f4,#6654ff 60%,#e23bbd)';message.textContent=t;previousFocus=document.activeElement;overlay.classList.add('gn-show');document.body.style.overflow='hidden';ok.focus();};ok.addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('gn-show'))close();});})();
