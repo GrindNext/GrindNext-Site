@@ -129,8 +129,8 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 \n
 .registration-promo{margin-top:18px;padding:15px;border:1px solid #e7b94e88;border-radius:16px;background:linear-gradient(110deg,#22183c,#10233d);display:flex;flex-direction:column;gap:7px;max-width:480px;box-shadow:0 0 22px #e5b44322}
 .registration-promo span{font-size:11px;letter-spacing:1.5px;font-weight:900;color:#ffd36b}.registration-promo strong{font-size:19px;color:#fff}.registration-promo small{color:#b9c8e2}
-.bonus-overlay{display:none!important;position:fixed;inset:0;z-index:2147483000;background:#020611df;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
-.bonus-overlay.show{display:flex!important;visibility:visible!important;opacity:1!important}.bonus-close{pointer-events:auto;touch-action:manipulation}.bonus-dialog{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #e9bd5b;border-radius:22px;background:radial-gradient(circle at 50% 0%,#60431d66,transparent 45%),linear-gradient(145deg,#101d39,#160e2c);box-shadow:0 0 40px #d8a53b44}
+.bonus-overlay{display:none;position:fixed;inset:0;z-index:2147483000;background:#020611df;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
+.bonus-overlay.show{display:flex}.bonus-close{pointer-events:auto;touch-action:manipulation}.bonus-dialog{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #e9bd5b;border-radius:22px;background:radial-gradient(circle at 50% 0%,#60431d66,transparent 45%),linear-gradient(145deg,#101d39,#160e2c);box-shadow:0 0 40px #d8a53b44}
 .bonus-gift{font-size:54px;filter:drop-shadow(0 0 12px #ffd36b)}.bonus-kicker{font-size:11px;letter-spacing:2px;color:#ffd36b;font-weight:900;margin-top:8px}
 .bonus-dialog h2{font-size:26px;margin:10px 0}.bonus-dialog p{color:#c3cde3;line-height:1.6}.bonus-value{font-size:48px;font-weight:950;color:#ffd36b;text-shadow:0 0 20px #d69b36;margin:15px 0}
 .bonus-value small{display:block;font-size:11px;letter-spacing:2px;color:#d8c49b}.bonus-dialog .btn{width:100%}
@@ -1493,27 +1493,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLogoutConfirm(
 
 updateHeaderAuthState(false);
 
-/* V82 DIAGNOSTIC: force-show the welcome promo after page startup.
-   This test intentionally bypasses Supabase session checks and splash events
-   to isolate whether the popup element can render on the live homepage. */
-(function diagnosticWelcomePopup(){
- const run=()=>{
-  const splash=document.getElementById("gnSplash");
-  if(splash){
-   splash.classList.add("gn-hide");
-   splash.style.visibility="hidden";
-   splash.style.pointerEvents="none";
-  }
-  showWelcomePromo();
- };
- if(document.readyState==="loading"){
-  document.addEventListener("DOMContentLoaded",()=>setTimeout(run,1200),{once:true});
- }else{
-  setTimeout(run,1200);
- }
- // Secondary fallback for mobile browsers with delayed script execution.
- setTimeout(run,6000);
-})();
 (async function initializeGrindNext(){
  try{await refreshAccount();}catch(error){console.warn("Initial account refresh:",error);}
 })();
@@ -1526,5 +1505,79 @@ updateHeaderAuthState(false);
 <div id="gnNoticeOverlay" role="dialog" aria-modal="true" aria-labelledby="gnNoticeTitle" aria-describedby="gnNoticeMessage"><div id="gnNoticeCard"><div id="gnNoticeIcon">✓</div><h2 id="gnNoticeTitle">GrindNext</h2><p id="gnNoticeMessage"></p><button id="gnNoticeOk" type="button">CONTINUE</button></div></div>
 <script id="gn-branded-alert-script">
 (()=>{const overlay=document.getElementById('gnNoticeOverlay');const title=document.getElementById('gnNoticeTitle');const message=document.getElementById('gnNoticeMessage');const icon=document.getElementById('gnNoticeIcon');const ok=document.getElementById('gnNoticeOk');let previousFocus=null;const close=()=>{overlay.classList.remove('gn-show');document.body.style.overflow='';if(previousFocus&&previousFocus.focus)previousFocus.focus();};window.alert=function(value){const t=String(value??'');const failed=/failed|error|could not|unable|please enter|rejected/i.test(t);title.textContent=failed?'Action needs attention':'GrindNext';icon.textContent=failed?'!':'✓';icon.style.background=failed?'linear-gradient(135deg,#ff9b62,#e33b83)':'linear-gradient(135deg,#05c9f4,#6654ff 60%,#e23bbd)';message.textContent=t;previousFocus=document.activeElement;overlay.classList.add('gn-show');document.body.style.overflow='hidden';ok.focus();};ok.addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('gn-show'))close();});})();
+</script>
+
+<script>
+/* V83: independent guest promo controller.
+   Runs after the page markup exists, moves the modal to body to escape any
+   parent stacking context, and does not depend on the app's main JS finishing. */
+(function () {
+  var attempts = 0;
+  var opened = false;
+
+  function isGuest() {
+    var actions = document.getElementById("gnHeaderAuthActions");
+    if (!actions) return true;
+    return !!actions.querySelector("button");
+  }
+
+  function openPromo() {
+    if (opened) return;
+    var modal = document.getElementById("welcomePromoModal");
+    if (!modal) {
+      if (attempts++ < 20) setTimeout(openPromo, 500);
+      return;
+    }
+    if (!isGuest()) return;
+
+    // Move to document.body so transforms/overflow on app wrappers cannot hide it.
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    modal.style.setProperty("display", "flex", "important");
+    modal.style.setProperty("position", "fixed", "important");
+    modal.style.setProperty("inset", "0", "important");
+    modal.style.setProperty("z-index", "2147483647", "important");
+    modal.style.setProperty("visibility", "visible", "important");
+    modal.style.setProperty("opacity", "1", "important");
+    modal.style.setProperty("align-items", "center", "important");
+    modal.style.setProperty("justify-content", "center", "important");
+    opened = true;
+  }
+
+  function schedule() {
+    // Wait for the original splash to finish, but keep an independent fallback.
+    var splash = document.getElementById("gnSplash");
+    if (!splash || splash.classList.contains("gn-hide")) {
+      setTimeout(openPromo, 700);
+    } else {
+      window.addEventListener("gnSplashHidden", function () {
+        setTimeout(openPromo, 700);
+      }, { once: true });
+      setTimeout(openPromo, 12000);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", schedule, { once: true });
+  } else {
+    schedule();
+  }
+  window.addEventListener("load", function () {
+    setTimeout(openPromo, 3500);
+  }, { once: true });
+
+  document.addEventListener("click", function (event) {
+    if (event.target && event.target.closest("#welcomePromoClose")) {
+      var modal = document.getElementById("welcomePromoModal");
+      if (modal) {
+        modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+        modal.style.setProperty("display", "none", "important");
+      }
+    }
+  });
+})();
 </script>
 </body></html>
