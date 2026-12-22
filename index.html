@@ -1022,24 +1022,39 @@ function updatePhilippineClock(){
 updatePhilippineClock();
 setInterval(updatePhilippineClock,1000);
 
+function updateHeaderAuthState(signedIn){
+ const authActions=document.getElementById("gnHeaderAuthActions");
+ const stats=document.querySelector(".gn-header-actions .gn-user-count");
+ if(stats)stats.style.display=signedIn?"flex":"none";
+ if(authActions){
+  authActions.innerHTML=signedIn?"":`<button class="btn" type="button" onclick="openModal('login')">Log In</button> <button class="btn primary" type="button" onclick="openModal('register')">Get Started</button>`;
+  authActions.style.display=signedIn?"none":"inline-flex";
+ }
+}
 async function refreshAccount(){
  const {data:{user}}=await supabaseClient.auth.getUser();
  currentUser=user||null;
  const signedIn=!!currentUser;
- if(signedIn){await sendMemberHeartbeat();}else{await refreshOnlineMemberCount();}
+ updateHeaderAuthState(signedIn);
  const greeting=document.getElementById("dashboardGreeting");
  if(greeting)greeting.textContent=signedIn?"Welcome back, Member 👋":"Welcome to GrindNext 👋";
  if(!signedIn){["dashTotalEarnings","dashWalletBalance","dashBotEarnings","dashDailyRewards","dashTotalWithdrawn"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="₱0.00";});}
- document.getElementById("accountSummary").textContent=signedIn?currentUser.email:"Log in to see your account details.";
+ const summary=document.getElementById("accountSummary");if(summary)summary.textContent=signedIn?currentUser.email:"Log in to see your account details.";
  const profileLogoutArea=document.getElementById("profileLogoutArea");
  if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
- const authActions=document.getElementById("gnHeaderAuthActions");
- if(authActions){
-  authActions.innerHTML=signedIn
-   ? ``
-   : `<button class="btn" onclick="openModal('login')">Log In</button> <button class="btn primary" onclick="openModal('register')">Get Started</button>`;
+ if(signedIn){
+  await sendMemberHeartbeat();
+  await Promise.allSettled([loadMemberDetails(),loadActivations(),loadWallet(),loadRewardHistory(),loadReferralCenter()]);
+ }else{
+  refreshOnlineMemberCount();
+  await Promise.allSettled([loadReferralCenter()]);
+  const walletBalance=document.getElementById("walletBalance");if(walletBalance)walletBalance.textContent="0 Credits";
+  const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";
+  const walletStatus=document.getElementById("walletStatus");if(walletStatus)walletStatus.textContent="Log in to view your wallet.";
+  const rewardStatus=document.getElementById("dailyRewardStatus");if(rewardStatus)rewardStatus.textContent="Log in to claim your daily reward.";
+  const rewardHistory=document.getElementById("rewardHistory");if(rewardHistory)rewardHistory.textContent="Log in to view your reward claims.";
+  const claim=document.getElementById("claimDailyReward");if(claim)claim.disabled=true;
  }
- if(signedIn){await loadMemberDetails();await loadActivations();await loadWallet();await loadRewardHistory();await loadReferralCenter();}else{await loadReferralCenter();document.getElementById("walletBalance").textContent="0 Credits";const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";document.getElementById("walletStatus").textContent="Log in to view your wallet.";document.getElementById("dailyRewardStatus").textContent="Log in to claim your daily reward.";document.getElementById("rewardHistory").textContent="Log in to view your reward claims.";document.getElementById("claimDailyReward").disabled=true;}
 }
 function openLogoutConfirm(){
  const modal=document.getElementById("gnLogoutConfirm");
@@ -1051,26 +1066,34 @@ function closeLogoutConfirm(){
 async function confirmLogout(){
  const confirmButton=document.getElementById("gnLogoutConfirmButton");
  const loading=document.getElementById("gnLogoutLoading");
- confirmButton.disabled=true;confirmButton.textContent="Signing Out…";
+ if(confirmButton){confirmButton.disabled=true;confirmButton.textContent="Signing Out…";}
  closeLogoutConfirm();
- // Show the loading layer immediately; no page refresh is required.
- loading.classList.add("show");
+ // Force the loading screen to become visible before the network sign-out begins.
+ if(loading){loading.classList.add("show");loading.style.display="flex";}
+ document.body.style.overflow="hidden";
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  try{
   const {error}=await supabaseClient.auth.signOut();
   if(error)throw error;
   currentUser=null;selected=[];
-  document.getElementById("activeBotCount").textContent="0";
-  document.getElementById("activeBotList").textContent="No activation requests yet.";
-  await refreshAccount();
-  // Allow the guest header and account state to paint before removing the overlay.
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  loading.classList.remove("show");
+  const count=document.getElementById("activeBotCount");if(count)count.textContent="0";
+  const list=document.getElementById("activeBotList");if(list)list.textContent="No activation requests yet.";
+  // Update the guest header immediately, independently of slower account-data refreshes.
+  updateHeaderAuthState(false);
+  const summary=document.getElementById("accountSummary");if(summary)summary.textContent="Log in to see your account details.";
+  const profileLogoutArea=document.getElementById("profileLogoutArea");if(profileLogoutArea)profileLogoutArea.hidden=true;
+  const greeting=document.getElementById("dashboardGreeting");if(greeting)greeting.textContent="Welcome to GrindNext 👋";
+  await refreshAccount().catch(error=>console.warn("Guest account refresh incomplete:",error));
+  await new Promise(resolve=>setTimeout(resolve,650));
+  if(loading){loading.classList.remove("show");loading.style.display="none";}
+  document.body.style.overflow="";
  }catch(error){
-  loading.classList.remove("show");
+  if(loading){loading.classList.remove("show");loading.style.display="none";}
+  document.body.style.overflow="";
   if(typeof showGrindNextNotice==="function")showGrindNextNotice("Logout could not be completed",error.message||"Please try again.");
   else alert("Logout could not be completed. Please try again.");
  }finally{
-  confirmButton.disabled=false;confirmButton.textContent="Yes, Log Out";
+  if(confirmButton){confirmButton.disabled=false;confirmButton.textContent="Yes, Log Out";}
  }
 }
 let pendingBotActivation=null;
@@ -1443,6 +1466,7 @@ document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="
 document.getElementById("gnLogoutConfirm").addEventListener("click",e=>{if(e.target.id==="gnLogoutConfirm")closeLogoutConfirm();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLogoutConfirm();});
 
+updateHeaderAuthState(false);
 (async function initializeGrindNext(){
  await refreshAccount();
  if(!currentUser)showWelcomePromo();
