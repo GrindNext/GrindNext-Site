@@ -129,8 +129,8 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 \n
 .registration-promo{margin-top:18px;padding:15px;border:1px solid #e7b94e88;border-radius:16px;background:linear-gradient(110deg,#22183c,#10233d);display:flex;flex-direction:column;gap:7px;max-width:480px;box-shadow:0 0 22px #e5b44322}
 .registration-promo span{font-size:11px;letter-spacing:1.5px;font-weight:900;color:#ffd36b}.registration-promo strong{font-size:19px;color:#fff}.registration-promo small{color:#b9c8e2}
-.bonus-overlay{display:none;position:fixed;inset:0;z-index:100000;background:#020611df;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
-.bonus-overlay.show{display:flex}.bonus-close{pointer-events:auto;touch-action:manipulation}.bonus-dialog{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #e9bd5b;border-radius:22px;background:radial-gradient(circle at 50% 0%,#60431d66,transparent 45%),linear-gradient(145deg,#101d39,#160e2c);box-shadow:0 0 40px #d8a53b44}
+.bonus-overlay{display:none!important;position:fixed;inset:0;z-index:2147483000;background:#020611df;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
+.bonus-overlay.show{display:flex!important;visibility:visible!important;opacity:1!important}.bonus-close{pointer-events:auto;touch-action:manipulation}.bonus-dialog{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #e9bd5b;border-radius:22px;background:radial-gradient(circle at 50% 0%,#60431d66,transparent 45%),linear-gradient(145deg,#101d39,#160e2c);box-shadow:0 0 40px #d8a53b44}
 .bonus-gift{font-size:54px;filter:drop-shadow(0 0 12px #ffd36b)}.bonus-kicker{font-size:11px;letter-spacing:2px;color:#ffd36b;font-weight:900;margin-top:8px}
 .bonus-dialog h2{font-size:26px;margin:10px 0}.bonus-dialog p{color:#c3cde3;line-height:1.6}.bonus-value{font-size:48px;font-weight:950;color:#ffd36b;text-shadow:0 0 20px #d69b36;margin:15px 0}
 .bonus-value small{display:block;font-size:11px;letter-spacing:2px;color:#d8c49b}.bonus-dialog .btn{width:100%}
@@ -881,10 +881,13 @@ async function submitAuth(){
 }
 function showWelcomePromo(){
  const el=document.getElementById("welcomePromoModal");
- if(el && !currentUser){
+ if(el){
   el.classList.add("show");
   el.setAttribute("aria-hidden","false");
-  el.style.display="flex";
+  el.style.setProperty("display","flex","important");
+  el.style.setProperty("visibility","visible","important");
+  el.style.setProperty("opacity","1","important");
+  el.style.setProperty("z-index","2147483000","important");
  }
 }
 function closeWelcomePromo(){const el=document.getElementById("welcomePromoModal");if(el){el.classList.remove("show");el.setAttribute("aria-hidden","true");}}
@@ -1490,35 +1493,26 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLogoutConfirm(
 
 updateHeaderAuthState(false);
 
-/* V81: resolve Supabase session first, then show promo for guests.
-   This avoids relying on header text/visibility as a guest-state signal. */
-(function scheduleWelcomePromo(){
- let started=false;
- async function revealForGuest(){
-  if(started)return;
-  started=true;
-  try{
-   const result=await supabaseClient.auth.getSession();
-   currentUser=result?.data?.session?.user||null;
-  }catch(error){
-   console.warn("Welcome promo session check:",error);
+/* V82 DIAGNOSTIC: force-show the welcome promo after page startup.
+   This test intentionally bypasses Supabase session checks and splash events
+   to isolate whether the popup element can render on the live homepage. */
+(function diagnosticWelcomePopup(){
+ const run=()=>{
+  const splash=document.getElementById("gnSplash");
+  if(splash){
+   splash.classList.add("gn-hide");
+   splash.style.visibility="hidden";
+   splash.style.pointerEvents="none";
   }
-  if(!currentUser){
-   const splash=document.getElementById("gnSplash");
-   if(splash){splash.classList.add("gn-hide");}
-   setTimeout(showWelcomePromo,350);
-  }
- }
- const splash=document.getElementById("gnSplash");
- if(splash && !splash.classList.contains("gn-hide")){
-  window.addEventListener("gnSplashHidden",revealForGuest,{once:true});
+  showWelcomePromo();
+ };
+ if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",()=>setTimeout(run,1200),{once:true});
  }else{
-  window.addEventListener("load",()=>setTimeout(revealForGuest,2800),{once:true});
-  if(document.readyState==="complete")setTimeout(revealForGuest,2800);
+  setTimeout(run,1200);
  }
- // Fallback if the splash event is missed on mobile browsers.
- window.addEventListener("load",()=>setTimeout(revealForGuest,4500),{once:true});
- setTimeout(revealForGuest,12000);
+ // Secondary fallback for mobile browsers with delayed script execution.
+ setTimeout(run,6000);
 })();
 (async function initializeGrindNext(){
  try{await refreshAccount();}catch(error){console.warn("Initial account refresh:",error);}
