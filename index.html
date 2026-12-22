@@ -410,6 +410,21 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .inviter-empty{padding:18px 10px;text-align:center;color:#aebed8;font-size:12px;border:1px dashed rgba(150,180,230,.2);border-radius:12px}
 .inviter-footnote{margin:12px 0 0;color:#91a3c2;font-size:10px;line-height:1.5}
 
+
+/* V90: member legal information pages */
+.gn-legal-wrap{margin:16px 0;display:grid;gap:12px}
+.gn-legal-card{padding:16px;border:1px solid rgba(130,165,220,.22);border-radius:16px;background:linear-gradient(145deg,rgba(16,27,54,.96),rgba(10,17,36,.96))}
+.gn-legal-card h3{margin:0 0 6px;color:#fff;font-size:17px}
+.gn-legal-card>p{margin:0 0 12px;color:#aebed8;font-size:12px;line-height:1.55}
+.gn-legal-card details{border-top:1px solid rgba(150,180,230,.16);padding-top:10px}
+.gn-legal-card summary{cursor:pointer;color:#8deaff;font-size:13px;font-weight:750}
+.gn-legal-copy{padding-top:10px;color:#d8e1f2;font-size:12px;line-height:1.7}
+.gn-legal-copy h4{margin:14px 0 5px;color:#fff;font-size:13px}
+.gn-legal-copy p{margin:5px 0 9px}
+.gn-legal-copy ul{margin:5px 0 10px;padding-left:19px}
+.gn-legal-draft{display:inline-block;margin-bottom:8px;padding:4px 8px;border-radius:20px;border:1px solid rgba(255,190,90,.4);color:#ffd18a;font-size:10px;font-weight:800;letter-spacing:.04em}
+.gn-legal-warning{padding:11px 12px;border-radius:11px;background:rgba(255,174,64,.09);border:1px solid rgba(255,174,64,.25);color:#ffd18a;font-size:11px;line-height:1.55;margin-top:12px}
+
 </style>
 
 <style id="gn-branded-alert-style">
@@ -715,7 +730,59 @@ html, body {
  // Member details form (first name, last name, birthday) saved securely in Supabase.
  const memberDetails=document.createElement('article');memberDetails.className='panel';memberDetails.id='memberDetailsPanel';memberDetails.style.marginTop='15px';
  memberDetails.innerHTML=`<h3>Member Details</h3><p class="muted">Please complete your personal details.</p><form id="memberDetailsForm"><label for="memberFirstName">First Name</label><input id="memberFirstName" name="first_name" type="text" maxlength="80" autocomplete="given-name" required><label for="memberLastName">Last Name</label><input id="memberLastName" name="last_name" type="text" maxlength="80" autocomplete="family-name" required><label for="memberBirthday">Birthday</label><input id="memberBirthday" name="birthday" type="date" required><button class="btn primary" type="submit" style="width:100%;margin-top:14px">SAVE</button><p id="memberDetailsFeedback" class="muted" role="status"></p></form>`;
+ 
  screens.profile.appendChild(memberDetails);
+ // V90: draft legal information pages, accessible from the member Profile screen.
+ const legalPages=document.createElement('section');
+ legalPages.className='gn-legal-wrap';
+ legalPages.id='grindnextLegalPages';
+ legalPages.innerHTML=`
+ <article class="gn-legal-card" id="legalTerms">
+  <h3>📄 Terms &amp; Conditions</h3><p>Rules for accessing and using the GrindNext website and member features.</p>
+  <details><summary>Read Terms &amp; Conditions</summary><div class="gn-legal-copy">
+   <span class="gn-legal-draft">DRAFT — LEGAL REVIEW REQUIRED</span>
+   <p><strong>Effective date:</strong> [Insert date] &nbsp; <strong>Operator:</strong> [Insert complete legal name and registered business address]</p>
+   <h4>1. Acceptance and eligibility</h4><p>By accessing or using GrindNext, you confirm that you have read these terms, are legally able to enter into an agreement, and will provide accurate account information. If you do not agree, do not use the service.</p>
+   <h4>2. Account security</h4><p>You are responsible for keeping your login credentials confidential and for activity carried out through your account. Notify the operator promptly if you suspect unauthorized access. Do not create duplicate, deceptive, or impersonation accounts.</p>
+   <h4>3. Referrals and leaderboard</h4><p>Only genuine, eligible registrations attributed to a member's direct referral may be counted. Self-referrals, duplicate accounts, automated registrations, fabricated identities, or other manipulation may be excluded after fair review. Any contest or prize must have separately published eligibility rules, prize description, selection method, closing date, and claim process before participation begins.</p>
+   <h4>4. Payments and wallet records</h4><p>A payment request is not confirmation that funds have been received. Wallet entries must reflect independently verified transactions. Keep payment receipts and never send funds to an account that has not been confirmed through the official GrindNext channel. Fees, refund rules, processing times, and the legal nature of any wallet balance must be clearly disclosed before accepting payment.</p>
+   <h4>5. Bots, outputs and financial activity</h4><p>Descriptions, projections, bot-day counters, rankings, and illustrative calculations are not proof of actual trading activity or available funds. No return, profit, payout, or recovery of a deposit is guaranteed by this document. GrindNext must not offer or operate any investment, pooled-fund, securities, or other regulated financial activity unless all required legal approvals and licenses have first been obtained.</p>
+   <h4>6. Prohibited conduct and account review</h4><p>Fraud, payment manipulation, abuse of referral features, unlawful activity, and attempts to interfere with the website are prohibited. Any suspension, cancellation, or withholding of disputed rewards must follow disclosed rules, applicable law, and a fair review process.</p>
+   <h4>7. Changes, complaints and contact</h4><p>Material changes should be communicated before they take effect. For questions or complaints, contact [Insert official support email, telephone number, and business address]. Nothing in these terms removes rights that cannot legally be waived.</p>
+   <h4>8. Governing law</h4><p>These terms are intended to be reviewed for compliance with the laws of the Republic of the Philippines. The final governing-law and dispute-resolution wording must be confirmed by Philippine counsel.</p>
+  </div></details>
+ </article>
+ <article class="gn-legal-card" id="legalPrivacy">
+  <h3>🔒 Privacy Policy</h3><p>Explains what member information is collected and how it is handled.</p>
+  <details><summary>Read Privacy Policy</summary><div class="gn-legal-copy">
+   <span class="gn-legal-draft">DRAFT — COMPLETE THE PLACEHOLDERS BEFORE PUBLICATION</span>
+   <p><strong>Personal Information Controller:</strong> [Insert legal name, address, and contact details]. <strong>Data Protection Officer:</strong> [Insert DPO/contact details, if applicable].</p>
+   <h4>1. Information that may be processed</h4><p>Depending on the features you use, GrindNext may process account identifiers and email address, member profile details such as name and birthday, referral attribution, bot or membership activity, wallet and transaction records, withdrawal details, support messages, and basic technical or security logs.</p>
+   <h4>2. Purposes and legal basis</h4><p>Information should be used only for clearly stated purposes such as account administration, requested services, payment verification, fraud prevention, security, customer support, legal compliance, and properly disclosed contests. The operator must identify and document the applicable lawful basis for each purpose under the Philippine Data Privacy Act and its rules.</p>
+   <h4>3. Sharing and service providers</h4><p>Information may be shared only when necessary and lawful with hosting, authentication, database, payment, security, professional, or government service providers. The operator must identify relevant recipients or recipient categories, contracts, safeguards, and any cross-border transfers in the final policy.</p>
+   <h4>4. Retention and security</h4><p>Personal information should be retained only for as long as necessary for the stated purpose or a legal retention requirement, then securely deleted or anonymized. Reasonable organizational, physical, and technical safeguards must be implemented. No website can promise absolute security.</p>
+   <h4>5. Your privacy rights</h4><p>Subject to applicable law, members may have rights to be informed, access, correct, object, erase or block, obtain data portability, and lodge a complaint with the National Privacy Commission. Requests may be sent to [Insert privacy contact and procedure].</p>
+   <h4>6. Cookies, analytics and children</h4><p>List any cookies, analytics, tracking, or third-party scripts actually used and explain their purposes. The operator must define an age policy and appropriate safeguards for minors before launch.</p>
+   <h4>7. Contact and updates</h4><p>For privacy questions or requests, contact [Insert privacy email and postal address]. State the policy's effective date and how material updates will be announced.</p>
+  </div></details>
+ </article>
+ <article class="gn-legal-card" id="legalRisk">
+  <h3>⚠️ Risk Disclosure</h3><p>Important information about deposits, digital features, referrals and possible loss.</p>
+  <details><summary>Read Risk Disclosure</summary><div class="gn-legal-copy">
+   <span class="gn-legal-draft">DRAFT — NOT A REGULATORY APPROVAL OR OFFERING DOCUMENT</span>
+   <h4>1. Risk of loss</h4><p>Any participation involving payment may result in partial or total loss of money. Members should not use borrowed funds or money needed for food, housing, education, health care, or other essential expenses.</p>
+   <h4>2. No guaranteed returns</h4><p>Past results, sample calculations, bot-day counts, dashboard figures, and promotional statements do not guarantee future results. A displayed balance or projection is not proof that cash is held, available, or withdrawable. Do not rely on a stated daily percentage or projected payout unless its legal basis, funding source, material risks, and operational evidence have been independently verified and lawfully disclosed.</p>
+   <h4>3. Technology and operational risks</h4><p>Services may be interrupted by outages, cyber incidents, software errors, third-party service failures, maintenance, or inaccurate data. Records and displayed rankings may require correction after investigation.</p>
+   <h4>4. Payment and withdrawal risks</h4><p>Transfers may be delayed, misdirected, disputed, reversed, or subject to provider limits and fees. A submitted request is not a completed payment or withdrawal. Members should verify recipient details and retain transaction records.</p>
+   <h4>5. Referral and prize risks</h4><p>Referral totals and leaderboard positions may change after duplicate or fraudulent activity is reviewed. A prize is not earned merely by viewing a ranking. The organizer must publish lawful, complete prize terms and comply with any applicable permit, tax, consumer, and promotional requirements.</p>
+   <h4>6. Regulatory status</h4><p>This disclosure does not establish that GrindNext, its operator, any bot, membership package, wallet, referral program, or reward arrangement is registered, licensed, approved, insured, or supervised by the Securities and Exchange Commission or another regulator. Do not accept public funds or offer investment-like returns until Philippine legal counsel has assessed the actual arrangement and all required authorizations have been confirmed.</p>
+   <h4>7. Independent decision</h4><p>Read all final documents, ask questions, and seek independent professional advice before paying. If the risks are not clear or affordable, do not participate.</p>
+  </div></details>
+ </article>
+ <div class="gn-legal-warning"><strong>Important:</strong> These are starter drafts, not lawyer-approved documents. Before accepting public deposits, offering bot packages, making payouts, or running prize/referral promotions, complete all placeholders and obtain Philippine legal and privacy review. A disclaimer or member checkbox does not replace required licenses, permits, or legal compliance.</div>
+ </section>`;
+ screens.profile.appendChild(legalPages);
+
  // Form submit handler is attached in the main application script after its function is defined.
  // Keep the dashboard focused on account overview/rewards, with its former profile cards removed.
  function activate(key,updateHash=true){if(!screens[key])key='home';Object.entries(screens).forEach(([k,el])=>el.classList.toggle('is-active',k===key));nav.querySelectorAll('.mobile-nav-item').forEach(a=>{const dest=(a.getAttribute('aria-label')||'').toLowerCase();const map={'home':'home','robots':'robots','dashboard':'dashboard','earnings':'earnings','active bots':'active','profile':'profile'};if(map[dest]===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(updateHash)history.replaceState(null,'','#'+key);window.scrollTo({top:0,behavior:'smooth'});}
