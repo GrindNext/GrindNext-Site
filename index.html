@@ -744,7 +744,7 @@ html, body {
   <p>New users can claim a one-time ₱30.00 welcome bonus in Wallet Credits. Join Telegram &amp; Follow us on Facebook to get more rewards!</p>
   <div class="bonus-value">₱30.00 <small>WALLET CREDITS</small></div>
   <div class="gn-welcome-socials"><button type="button" disabled aria-disabled="true">Telegram · Link coming soon</button><button type="button" disabled aria-disabled="true">Facebook · Link coming soon</button></div>
-  <button type="button" class="btn primary" style="width:100%" onclick="closeWelcomePromo();openModal('register')">REGISTER NOW</button>
+  <button type="button" class="btn primary" id="welcomePromoRegister" style="width:100%">REGISTER NOW</button>
   <p class="muted" style="font-size:11px;margin-top:12px">For eligible new accounts only. Terms apply.</p>
  </div>
 </div>
@@ -890,7 +890,17 @@ function showWelcomePromo(){
   el.style.setProperty("z-index","2147483000","important");
  }
 }
-function closeWelcomePromo(){const el=document.getElementById("welcomePromoModal");if(el){el.classList.remove("show");el.setAttribute("aria-hidden","true");}}
+function closeWelcomePromo(){
+ const el=document.getElementById("welcomePromoModal");
+ if(el){
+  el.classList.remove("show");
+  el.setAttribute("aria-hidden","true");
+  el.style.setProperty("display","none","important");
+  el.style.removeProperty("visibility");
+  el.style.removeProperty("opacity");
+  el.style.removeProperty("z-index");
+ }
+}
 function showRegistrationBonusModal(){
  const el=document.getElementById("registrationBonusModal");
  if(el){document.getElementById("registrationBonusFeedback").textContent="";document.getElementById("claimRegistrationBonusButton").disabled=false;document.getElementById("claimRegistrationBonusButton").textContent="Claim ₱30 Bonus";el.classList.add("show");}
@@ -1569,13 +1579,18 @@ updateHeaderAuthState(false);
   }, { once: true });
 
   document.addEventListener("click", function (event) {
-    if (event.target && event.target.closest("#welcomePromoClose")) {
-      var modal = document.getElementById("welcomePromoModal");
-      if (modal) {
-        modal.classList.remove("show");
-        modal.setAttribute("aria-hidden", "true");
-        modal.style.setProperty("display", "none", "important");
-      }
+    var closeButton = event.target && event.target.closest("#welcomePromoClose");
+    var registerButton = event.target && event.target.closest("#welcomePromoRegister");
+    if (closeButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeWelcomePromo();
+    }
+    if (registerButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeWelcomePromo();
+      openModal("register");
     }
   });
 })();
