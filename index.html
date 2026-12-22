@@ -900,7 +900,55 @@ async function loadReferralCenter(){
   if(window.QRCode){
    new QRCode(qrEl,{text:link,width:180,height:180,colorDark:"#07132b",colorLight:"#f7fbff",correctLevel:QRCode.CorrectLevel.H});
    const getQrDataUrl=()=>{const img=qrEl.querySelector("img");if(img&&img.src&&img.src.startsWith("data:"))return img.src;const canvas=qrEl.querySelector("canvas");return canvas?canvas.toDataURL("image/png"):null;};
-   const openQr=()=>{const data=getQrDataUrl();if(data){const w=window.open();if(w){w.document.write('<title>GrindNext Referral QR</title><body style="margin:0;background:#07132b;display:grid;place-items:center;min-height:100vh"><img alt="GrindNext referral QR code" src="'+data+'" style="width:min(90vw,520px);height:auto;background:white;padding:16px;border-radius:12px"></body>');w.document.close();}else if(feedback)feedback.textContent="Allow pop-ups to open the QR code.";}};
+   const openQr=()=>{const data=getQrDataUrl();if(data){const w=window.open();if(w){w.document.write('<title>GrindNext Referral QR</title><body style="margin:0;background:#07132b;display:grid;place-items:center;min-height:100vh"><img alt="GrindNext referral QR code" src="'+data+'" style="width:min(90vw,520px);height:auto;background:white;padding:16px;border-radius:12px">
+<style id="grindnext-branded-alert-style">
+#gnNoticeOverlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(2,6,20,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#gnNoticeOverlay.gn-show{display:flex;animation:gnFadeIn .18s ease-out}
+#gnNoticeCard{width:min(100%,410px);position:relative;overflow:hidden;border:1px solid rgba(64,213,255,.55);border-radius:25px;padding:27px 23px 22px;background:linear-gradient(145deg,#101c39 0%,#10112d 58%,#24103c 100%);box-shadow:0 0 0 1px rgba(151,80,255,.16),0 18px 65px rgba(0,0,0,.55),0 0 34px rgba(0,190,255,.18);color:#f5f8ff;text-align:center}
+#gnNoticeCard:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#10d9f5,#5365ff,#e33bd8)}
+#gnNoticeIcon{width:64px;height:64px;margin:0 auto 15px;border-radius:20px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(135deg,#05c9f4,#6654ff 60%,#e23bbd);box-shadow:0 0 25px rgba(22,196,255,.3)}
+#gnNoticeTitle{font-size:21px;font-weight:850;letter-spacing:.2px;margin:0 0 10px;color:#fff}
+#gnNoticeMessage{font-size:15px;line-height:1.65;color:#cbd6ee;overflow-wrap:anywhere;margin:0 0 23px}
+#gnNoticeOk{width:100%;min-height:50px;border:0;border-radius:14px;color:#071326;font-size:16px;font-weight:850;background:linear-gradient(100deg,#16d7f2,#5d73ff 55%,#e83dc2);box-shadow:0 7px 22px rgba(25,167,255,.22);cursor:pointer}
+#gnNoticeOk:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes gnFadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+</style>
+<div id="gnNoticeOverlay" role="presentation">
+ <section id="gnNoticeCard" role="alertdialog" aria-modal="true" aria-labelledby="gnNoticeTitle" aria-describedby="gnNoticeMessage">
+  <div id="gnNoticeIcon" aria-hidden="true">✓</div>
+  <h2 id="gnNoticeTitle">GrindNext</h2>
+  <p id="gnNoticeMessage"></p>
+  <button id="gnNoticeOk" type="button">CONTINUE</button>
+ </section>
+</div>
+<script id="grindnext-branded-alert-script">
+(function(){
+ const overlay=document.getElementById('gnNoticeOverlay');
+ const title=document.getElementById('gnNoticeTitle');
+ const message=document.getElementById('gnNoticeMessage');
+ const icon=document.getElementById('gnNoticeIcon');
+ const ok=document.getElementById('gnNoticeOk');
+ let previousFocus=null;
+ window.alert=function(value){
+  const text=String(value??'');
+  const failed=/failed|error|could not|unable|please enter/i.test(text);
+  title.textContent=failed?'Action needs attention':'GrindNext';
+  icon.textContent=failed?'!':'✓';
+  icon.style.background=failed?'linear-gradient(135deg,#ff9b62,#e33b83)':'linear-gradient(135deg,#05c9f4,#6654ff 60%,#e23bbd)';
+  message.textContent=text;
+  previousFocus=document.activeElement;
+  overlay.classList.add('gn-show');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>ok.focus(),20);
+ };
+ function close(){overlay.classList.remove('gn-show');document.body.style.overflow='';if(previousFocus&&previousFocus.focus)previousFocus.focus();}
+ ok.addEventListener('click',close);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('gn-show'))close();});
+})();
+</script>
+
+</body>');w.document.close();}else if(feedback)feedback.textContent="Allow pop-ups to open the QR code.";}};
    qrEl.onclick=openQr;qrEl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openQr();}};
    if(downloadBtn){downloadBtn.disabled=false;downloadBtn.onclick=()=>{const data=getQrDataUrl();if(!data){if(feedback)feedback.textContent="QR code is still preparing. Try again.";return;}const a=document.createElement("a");a.href=data;a.download="GrindNext-Referral-"+code+".png";document.body.appendChild(a);a.click();a.remove();if(feedback)feedback.textContent="Your referral QR code is downloading.";};}
   }else{qrEl.textContent="QR library unavailable";if(downloadBtn)downloadBtn.disabled=true;}
@@ -1273,4 +1321,52 @@ document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="
  if(!currentUser)showWelcomePromo();
 })();
 </script>
+
+<style id="grindnext-branded-alert-style">
+#gnNoticeOverlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(2,6,20,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#gnNoticeOverlay.gn-show{display:flex;animation:gnFadeIn .18s ease-out}
+#gnNoticeCard{width:min(100%,410px);position:relative;overflow:hidden;border:1px solid rgba(64,213,255,.55);border-radius:25px;padding:27px 23px 22px;background:linear-gradient(145deg,#101c39 0%,#10112d 58%,#24103c 100%);box-shadow:0 0 0 1px rgba(151,80,255,.16),0 18px 65px rgba(0,0,0,.55),0 0 34px rgba(0,190,255,.18);color:#f5f8ff;text-align:center}
+#gnNoticeCard:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#10d9f5,#5365ff,#e33bd8)}
+#gnNoticeIcon{width:64px;height:64px;margin:0 auto 15px;border-radius:20px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(135deg,#05c9f4,#6654ff 60%,#e23bbd);box-shadow:0 0 25px rgba(22,196,255,.3)}
+#gnNoticeTitle{font-size:21px;font-weight:850;letter-spacing:.2px;margin:0 0 10px;color:#fff}
+#gnNoticeMessage{font-size:15px;line-height:1.65;color:#cbd6ee;overflow-wrap:anywhere;margin:0 0 23px}
+#gnNoticeOk{width:100%;min-height:50px;border:0;border-radius:14px;color:#071326;font-size:16px;font-weight:850;background:linear-gradient(100deg,#16d7f2,#5d73ff 55%,#e83dc2);box-shadow:0 7px 22px rgba(25,167,255,.22);cursor:pointer}
+#gnNoticeOk:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes gnFadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+</style>
+<div id="gnNoticeOverlay" role="presentation">
+ <section id="gnNoticeCard" role="alertdialog" aria-modal="true" aria-labelledby="gnNoticeTitle" aria-describedby="gnNoticeMessage">
+  <div id="gnNoticeIcon" aria-hidden="true">✓</div>
+  <h2 id="gnNoticeTitle">GrindNext</h2>
+  <p id="gnNoticeMessage"></p>
+  <button id="gnNoticeOk" type="button">CONTINUE</button>
+ </section>
+</div>
+<script id="grindnext-branded-alert-script">
+(function(){
+ const overlay=document.getElementById('gnNoticeOverlay');
+ const title=document.getElementById('gnNoticeTitle');
+ const message=document.getElementById('gnNoticeMessage');
+ const icon=document.getElementById('gnNoticeIcon');
+ const ok=document.getElementById('gnNoticeOk');
+ let previousFocus=null;
+ window.alert=function(value){
+  const text=String(value??'');
+  const failed=/failed|error|could not|unable|please enter/i.test(text);
+  title.textContent=failed?'Action needs attention':'GrindNext';
+  icon.textContent=failed?'!':'✓';
+  icon.style.background=failed?'linear-gradient(135deg,#ff9b62,#e33b83)':'linear-gradient(135deg,#05c9f4,#6654ff 60%,#e23bbd)';
+  message.textContent=text;
+  previousFocus=document.activeElement;
+  overlay.classList.add('gn-show');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>ok.focus(),20);
+ };
+ function close(){overlay.classList.remove('gn-show');document.body.style.overflow='';if(previousFocus&&previousFocus.focus)previousFocus.focus();}
+ ok.addEventListener('click',close);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('gn-show'))close();});
+})();
+</script>
+
 </body></html>
