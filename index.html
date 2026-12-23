@@ -396,6 +396,15 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 @media(max-width:520px){#gnLogoutCard{padding:25px 19px}.gn-logout-actions{flex-direction:column-reverse}}
 
 .gn-welcome-socials{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gn-welcome-socials button{border:1px solid #465575;background:#18233d;color:#aebbd4;border-radius:10px;padding:10px 6px;font-size:11px;font-weight:800;cursor:not-allowed;opacity:.85}
+
+/* V92 profile social links */
+.gn-profile-socials{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.gn-profile-socials .gn-social-heading{font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--cyan);margin:0 0 2px}
+.gn-profile-socials a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 14px;border-radius:12px;text-decoration:none;font-weight:850;font-size:13px;color:#fff}
+.gn-profile-socials a.gn-facebook{background:#1877f2}
+.gn-profile-socials a.gn-telegram{background:#229ed9}
+.gn-profile-socials a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
 </style>
 
 <style id="gn-branded-alert-style">
@@ -524,7 +533,12 @@ html, body {
  <p class="note">New eligible accounts may receive a one-time ₱30 registration bonus. Rewards are subject to server-side eligibility checks and are credited to Wallet Credits only once.</p>
 </div>
 <div class="features" style="margin-top:15px">
-<article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="openLogoutConfirm()">↪ Log Out</button></div></article>
+<article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="openLogoutConfirm()">↪ Log Out</button></div>
+<div class="gn-profile-socials" aria-label="GrindNext social links">
+ <p class="gn-social-heading">FOLLOW &amp; JOIN GRINDNEXT</p>
+ <a class="gn-facebook" href="https://www.facebook.com/profile.php?id=61597631532549" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span> FOLLOW FACEBOOK PAGE</a>
+ <a class="gn-telegram" href="https://t.me/GrindNextOfficial" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">➤</span> JOIN TELEGRAM</a>
+</div></article>
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
 <article class="feature" id="activeBots"><div>🤖</div><h3>My Bots</h3><div id="activeBotList">No active bots yet. Purchase a bot to see it here.</div></article>
 </div>
