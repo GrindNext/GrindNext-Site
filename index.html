@@ -481,7 +481,7 @@ html, body {
 .active-bot-card{margin:12px 0;padding:16px;border:1px solid #35ddff55;border-radius:18px;background:linear-gradient(145deg,#101d39,#101329 70%,#21143b);box-shadow:0 10px 30px #0003;text-align:left}
 .active-bot-top,.active-bot-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .active-bot-top strong{font-size:1.12rem;color:#8deeff}.active-bot-status{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#8df5bd;border:1px solid #58dca477;border-radius:99px;padding:5px 9px}
-.active-bot-price{font-size:1.35rem;font-weight:850;margin:8px 0 14px}.active-bot-line{font-size:.9rem;margin:8px 0}.active-bot-line span,.active-bot-date{color:#aab9d5}.active-bot-line strong{font-variant-numeric:tabular-nums}.active-bot-progress{height:7px;background:#ffffff18;border-radius:99px;overflow:hidden;margin:9px 0}.active-bot-progress span{display:block;height:100%;background:linear-gradient(90deg,#24d7f5,#bd55ed);border-radius:99px}.active-bot-date{font-size:.76rem;margin-top:10px}.active-bot-disclaimer{font-size:.72rem;color:#b8bfd0;margin-top:9px;line-height:1.4}
+.active-bot-price{font-size:1.35rem;font-weight:850;margin:8px 0 14px}.active-bot-line{font-size:.9rem;margin:8px 0}.active-bot-line span,.active-bot-date{color:#aab9d5}.active-bot-line strong{font-variant-numeric:tabular-nums}.active-bot-progress{height:7px;background:#ffffff18;border-radius:99px;overflow:hidden;margin:9px 0}.active-bot-progress span{display:block;height:100%;background:linear-gradient(90deg,#24d7f5,#bd55ed);border-radius:99px}.active-bot-cycle-progress-wrap{margin:12px 0 5px}.active-bot-cycle-progress-label{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;color:#b9c9df;margin-bottom:7px}.active-bot-cycle-progress{height:9px;background:#ffffff18;border:1px solid #28496a;border-radius:99px;overflow:hidden}.active-bot-cycle-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#20d978,#65f5a4);border-radius:99px;box-shadow:0 0 12px #24e78a99;transition:width .8s linear}.active-bot-date{font-size:.76rem;margin-top:10px}.active-bot-disclaimer{font-size:.72rem;color:#b8bfd0;margin-top:9px;line-height:1.4}
 
 .gcash-qr-payment-card{margin:16px 0;padding:16px;border:1px solid #2477ff88;border-radius:18px;background:linear-gradient(145deg,#071c43,#101a36);display:block}
 .gcash-qr-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#fff}
@@ -1373,6 +1373,10 @@ function renderActiveBotCards(rows){
       </div>
       <div class="active-bot-output-note">*Illustrative projection using the configured 30% daily example over ${duration} days; not guaranteed earnings or a confirmed payout.</div>
       <div class="active-bot-line"><span>Next ${cycleHours}-hour cycle</span><strong class="bot-cycle-countdown">${done?"COMPLETED":formatBotDuration(cycleRemaining)}</strong></div>
+      <div class="active-bot-cycle-progress-wrap">
+       <div class="active-bot-cycle-progress-label"><span>24-hour cycle progress</span><strong class="bot-cycle-elapsed-label">0.0% elapsed</strong></div>
+       <div class="active-bot-cycle-progress"><span style="width:0%"></span></div>
+      </div>
       <div class="active-bot-days"><strong class="bot-cycle-progress">Day ${day} / ${duration}</strong><span>${pct.toFixed(1)}% complete</span></div>
       <div class="active-bot-progress"><span style="width:${pct}%"></span></div>
       <div class="active-bot-remaining">${done?"Duration completed":"Days remaining: "+remainingDays}</div>
@@ -1392,9 +1396,13 @@ function tickActiveBotCountdowns(){
     const completed=Math.floor(elapsed/cycle);
     const done=completed>=duration;
     const day=done?duration:Math.min(duration,completed+1);
-    const remaining=done?0:cycle-(elapsed%cycle);
+    const cycleElapsed=done?cycle:(elapsed%cycle);
+    const remaining=done?0:cycle-cycleElapsed;
+    const cyclePct=done?100:Math.min(100,(cycleElapsed/cycle)*100);
     const pct=Math.min(100,(completed/duration)*100);
     const timer=card.querySelector(".bot-cycle-countdown");if(timer)timer.textContent=done?"COMPLETED":formatBotDuration(remaining);
+    const cycleBar=card.querySelector(".active-bot-cycle-progress span");if(cycleBar)cycleBar.style.width=cyclePct+"%";
+    const cycleLabel=card.querySelector(".bot-cycle-elapsed-label");if(cycleLabel)cycleLabel.textContent=cyclePct.toFixed(1)+"% elapsed";
     const progress=card.querySelector(".bot-cycle-progress");if(progress)progress.textContent=`Day ${day} / ${duration}`;
     const bar=card.querySelector(".active-bot-progress span");if(bar)bar.style.width=pct+"%";
     const pctLabel=card.querySelector(".active-bot-days span");if(pctLabel)pctLabel.textContent=pct.toFixed(1)+"% complete";
