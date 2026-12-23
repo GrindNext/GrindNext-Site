@@ -809,17 +809,15 @@ html, body {
  </div>
 </div>
 <div class="modal" id="topupSuccessModal" aria-hidden="true">
- <div class="modalbox confirm-card" role="dialog" aria-modal="true" aria-labelledby="topupSuccessTitle">
+ <div class="modalbox confirm-card" role="dialog" aria-modal="true" aria-labelledby="topupSuccessTitle" style="position:relative">
+  <button type="button" class="close" aria-label="Close submission confirmation" onclick="closeTopupSuccessModal()" style="position:absolute;top:14px;right:14px;z-index:2">×</button>
   <div class="confirm-head">
    <div class="confirm-icon">✓</div>
    <h2 id="topupSuccessTitle">Successfully Submitted!</h2>
    <p>Your top-up request has been received.</p>
   </div>
   <div class="confirm-body">
-   <div class="confirm-warning">Please wait while the administrator verifies your payment. Your wallet will be credited after approval.</div>
-   <div class="confirm-actions">
-    <button class="btn primary" type="button" onclick="closeTopupSuccessModal()">Okay</button>
-   </div>
+   <div class="confirm-warning">Please wait a few minutes for admin approval. Your wallet will be credited only after your payment is reviewed and approved.</div>
   </div>
  </div>
 </div>
@@ -851,7 +849,7 @@ html, body {
    </div>
    <div class="confirm-actions">
     <button class="btn" type="button" onclick="resolveTopupConfirmation(false)">Cancel</button>
-    <button class="btn primary" type="button" id="confirmTopupButton" onclick="continueToGcashPayment()">GO TO GCASH</button>
+    <button class="btn primary" type="button" id="confirmTopupButton" onclick="continueToGcashPayment()">PROCEED</button>
    </div>
   </div>
  </div>
@@ -1582,17 +1580,9 @@ function continueToGcashPayment(){
   note.textContent="Maya payment instructions are not configured yet. Please choose GCash or contact the administrator.";
   return;
  }
- const stage=document.getElementById("gcashPaymentStage");
- const warning=document.getElementById("topupConfirmWarning");
- const go=document.getElementById("confirmTopupButton");
- const sourceQr=document.getElementById("grindnextGcashQrImage");
- const modalQr=document.getElementById("gcashModalQrImage");
- const modalAmount=document.getElementById("gcashModalAmount");
- if(sourceQr&&modalQr)modalQr.src=sourceQr.src;
- if(modalAmount)modalAmount.textContent="Amount to send: "+(document.getElementById("confirmAmount")?.textContent||"");
- if(stage)stage.hidden=false;
- if(warning)warning.hidden=true;
- if(go)go.hidden=true;
+ // The QR is already displayed in the main Top Up panel. Proceed directly to upload
+ // the member's attached receipt and create the pending admin review request.
+ resolveTopupConfirmation(true);
 }
 function backToTopupReview(){
  const stage=document.getElementById("gcashPaymentStage");
@@ -1720,7 +1710,7 @@ async function loadAdminTopups(){
   let receiptLink='';
   if(r.receipt_path){
    const {data:signed,error:signedError}=await supabaseClient.storage.from('topup-receipts').createSignedUrl(r.receipt_path,300);
-   receiptLink=signedError?'<p class="muted">Receipt preview unavailable: '+safeText(signedError.message)+'</p>':`<a class="receipt-admin-link" href="${safeText(signed.signedUrl)}" target="_blank" rel="noopener noreferrer">View submitted receipt</a>`;
+   receiptLink=signedError?'<p class="muted">Receipt preview unavailable: '+safeText(signedError.message)+'</p>':`<a class="receipt-admin-link" href="${safeText(signed.signedUrl)}" target="_blank" rel="noopener noreferrer">View payment receipt</a>`;
   }else{receiptLink='<p class="muted">No receipt image attached to this request.</p>';}
   return `<div class="wallet-row">
    <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
