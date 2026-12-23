@@ -1567,7 +1567,7 @@ function showTopupConfirmation(amount, method){
  const go=document.getElementById("confirmTopupButton");
  if(stage)stage.hidden=true;
  if(warning)warning.hidden=false;
- if(go){go.hidden=false;go.textContent=method==="GCash"?"GO TO GCASH":"CONTINUE";}
+ if(go){go.hidden=false;go.textContent="PROCEED";}
  const modal=document.getElementById("topupConfirmModal");
  modal.classList.add("show");
  modal.setAttribute("aria-hidden","false");
