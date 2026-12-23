@@ -528,6 +528,15 @@ html, body {
 <meta name="apple-mobile-web-app-title" content="GrindNext">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+
+<style id="gn-social-icon-style">
+.gn-welcome-socials{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px auto 20px}
+.gn-welcome-socials .gn-social-icon{width:48px;height:48px;min-width:48px;padding:10px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;opacity:1;cursor:default}
+.gn-welcome-socials .gn-social-icon svg{width:27px;height:27px;display:block}
+.gn-welcome-socials .gn-social-icon.telegram{color:#fff;background:#229ED9;border:1px solid #229ED9}
+.gn-welcome-socials .gn-social-icon.facebook{color:#fff;background:#1877F2;border:1px solid #1877F2}
+.gn-welcome-socials .gn-social-icon:disabled{opacity:1}
+</style>
 </head>
 <body>
 <div id="gnSplash" role="status" aria-label="Loading GrindNext">
@@ -908,14 +917,21 @@ html, body {
 </div></div>
 <div id="welcomePromoModal" class="bonus-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomePromoTitle">
  <div class="bonus-dialog">
-  <button type="button" id="welcomePromoClose" class="close bonus-close" aria-label="Close welcome popup" style="float:right;position:relative;z-index:5;cursor:pointer;padding:4px 10px;line-height:1">×</button>
+  <button type="button" id="welcomePromoClose" class="close bonus-close" aria-label="Close welcome popup" onclick="closeWelcomePromo();return false;" style="float:right;position:relative;z-index:2147483647;cursor:pointer;pointer-events:auto;touch-action:manipulation;padding:4px 10px;line-height:1">×</button>
   <div class="bonus-gift">🎁</div>
   <div class="bonus-kicker">NEW USER REWARD</div>
   <h2 id="welcomePromoTitle">GET ₱30.00!</h2>
   <p>New users can claim a one-time ₱30.00 welcome bonus in Wallet Credits. Join Telegram &amp; Follow us on Facebook to get more rewards!</p>
   <div class="bonus-value">₱30.00 <small>WALLET CREDITS</small></div>
-  <div class="gn-welcome-socials"><button type="button" disabled aria-disabled="true">Telegram · Link coming soon</button><button type="button" disabled aria-disabled="true">Facebook · Link coming soon</button></div>
-  <button type="button" class="btn primary" id="welcomePromoRegister" style="width:100%">REGISTER NOW</button>
+  <div class="gn-welcome-socials" aria-label="Social media">
+  <button type="button" class="gn-social-icon telegram" disabled aria-disabled="true" aria-label="Telegram" title="Telegram">
+    <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path fill="currentColor" d="M21.6 4.2 18.4 19c-.24 1.05-.86 1.3-1.74.81l-4.8-3.54-2.32 2.23c-.26.26-.48.48-.98.48l.35-4.9 8.92-8.06c.39-.35-.09-.55-.6-.2L6.2 12.75l-4.72-1.48c-1.03-.32-1.05-1.03.22-1.53L20.15 2.6c.86-.32 1.61.2 1.45 1.6Z"/></svg>
+  </button>
+  <button type="button" class="gn-social-icon facebook" disabled aria-disabled="true" aria-label="Facebook" title="Facebook">
+    <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.76l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.3-.04-1.34-.14-2.55-.14-2.53 0-4.26 1.54-4.26 4.37V9.6H7.12v3.2h2.86V21h3.52Z"/></svg>
+  </button>
+</div>
+  <button type="button" class="btn primary" id="welcomePromoRegister" onclick="closeWelcomePromo();openModal(&quot;register&quot;);return false;" style="width:100%;position:relative;z-index:2147483647;pointer-events:auto;touch-action:manipulation">REGISTER NOW</button>
   <p class="muted" style="font-size:11px;margin-top:12px">For eligible new accounts only. Terms apply.</p>
  </div>
 </div>
@@ -1172,6 +1188,19 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.warn("GrindNext offline support registration failed:", error));
   });
 }
+</script>
+
+<script id="gn-welcome-promo-click-fix">
+(function(){
+ function bind(){
+  var c=document.getElementById("welcomePromoClose");
+  var r=document.getElementById("welcomePromoRegister");
+  if(c&&!c.dataset.gnBound){c.dataset.gnBound="1";c.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();closeWelcomePromo();});}
+  if(r&&!r.dataset.gnBound){r.dataset.gnBound="1";r.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();closeWelcomePromo();openModal("register");});}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
+ window.addEventListener("load",bind,{once:true});
+})();
 </script>
 </body>');w.document.close();}else if(feedback)feedback.textContent="Allow pop-ups to open the QR code.";}};
    qrEl.onclick=openQr;qrEl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openQr();}};
