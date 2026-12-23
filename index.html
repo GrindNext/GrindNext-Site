@@ -520,6 +520,14 @@ html, body {
 .gn-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important}.gn-upload-box{min-height:58px;padding:10px 11px;display:flex;align-items:center;gap:10px;border:1px dashed rgba(68,214,246,.55);border-radius:12px;background:rgba(14,48,83,.55);cursor:pointer;box-sizing:border-box}.gn-upload-symbol{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(39,217,255,.14);color:#73e9ff;font-size:20px;font-weight:700}.gn-upload-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:2px}.gn-upload-copy strong{color:#eaf8ff;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gn-upload-copy small{color:#9fb1ce;font-size:10px}.gn-upload-action{padding:6px 9px;border-radius:8px;background:rgba(39,217,255,.13);color:#8cecff;font-size:11px;font-weight:800}.gn-receipt-preview[hidden]{display:none!important}.gn-receipt-preview{display:block;width:auto;max-width:100%;max-height:170px;object-fit:contain;margin:5px auto 2px;border:1px solid rgba(145,174,215,.25);border-radius:10px;background:#fff}.gn-receipt-submit{min-height:46px!important;margin-top:14px!important;border-radius:12px!important;font-size:14px!important;letter-spacing:.35px;box-shadow:0 6px 18px rgba(26,183,231,.15)}.gn-receipt-feedback{margin:9px 2px 0!important;font-size:11px!important;line-height:1.45}.gn-upload-box:focus-within{outline:2px solid #36d7f5;outline-offset:2px}
 @media(max-width:420px){.gn-receipt-card{padding:13px;border-radius:15px}.gn-receipt-heading h4{font-size:15px}.gn-receipt-fields input:not([type=file]){min-height:41px;font-size:13px}}
 </style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#070b19">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GrindNext">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 </head>
 <body>
 <div id="gnSplash" role="status" aria-label="Loading GrindNext">
@@ -1156,7 +1164,16 @@ async function loadReferralCenter(){
   if(window.QRCode){
    new QRCode(qrEl,{text:link,width:180,height:180,colorDark:"#07132b",colorLight:"#f7fbff",correctLevel:QRCode.CorrectLevel.H});
    const getQrDataUrl=()=>{const img=qrEl.querySelector("img");if(img&&img.src&&img.src.startsWith("data:"))return img.src;const canvas=qrEl.querySelector("canvas");return canvas?canvas.toDataURL("image/png"):null;};
-   const openQr=()=>{const data=getQrDataUrl();if(data){const w=window.open();if(w){w.document.write('<title>GrindNext Referral QR</title><body style="margin:0;background:#07132b;display:grid;place-items:center;min-height:100vh"><img alt="GrindNext referral QR code" src="'+data+'" style="width:min(90vw,520px);height:auto;background:white;padding:16px;border-radius:12px"></body>');w.document.close();}else if(feedback)feedback.textContent="Allow pop-ups to open the QR code.";}};
+   const openQr=()=>{const data=getQrDataUrl();if(data){const w=window.open();if(w){w.document.write('<title>GrindNext Referral QR</title><body style="margin:0;background:#07132b;display:grid;place-items:center;min-height:100vh"><img alt="GrindNext referral QR code" src="'+data+'" style="width:min(90vw,520px);height:auto;background:white;padding:16px;border-radius:12px">
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" })
+      .catch(error => console.warn("GrindNext offline support registration failed:", error));
+  });
+}
+</script>
+</body>');w.document.close();}else if(feedback)feedback.textContent="Allow pop-ups to open the QR code.";}};
    qrEl.onclick=openQr;qrEl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openQr();}};
    if(downloadBtn){downloadBtn.disabled=false;downloadBtn.onclick=()=>{const data=getQrDataUrl();if(!data){if(feedback)feedback.textContent="QR code is still preparing. Try again.";return;}const a=document.createElement("a");a.href=data;a.download="GrindNext-Referral-"+code+".png";document.body.appendChild(a);a.click();a.remove();if(feedback)feedback.textContent="Your referral QR code is downloading.";};}
   }else{qrEl.textContent="QR library unavailable";if(downloadBtn)downloadBtn.disabled=true;}
