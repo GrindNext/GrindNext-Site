@@ -1567,22 +1567,21 @@ function showTopupConfirmation(amount, method){
  const go=document.getElementById("confirmTopupButton");
  if(stage)stage.hidden=true;
  if(warning)warning.hidden=false;
- if(go){go.hidden=false;go.textContent="PROCEED";}
+ if(go){go.hidden=false;go.textContent=method==="GCash"?"GO TO GCASH":"CONTINUE";}
  const modal=document.getElementById("topupConfirmModal");
  modal.classList.add("show");
  modal.setAttribute("aria-hidden","false");
  return new Promise(resolve=>{topupConfirmationResolver=resolve;});
 }
 function continueToGcashPayment(){
- const method=document.getElementById("confirmMethod").textContent;
- if(method!=="GCash"){
-  const note=document.getElementById("topupConfirmWarning");
-  note.textContent="Maya payment instructions are not configured yet. Please choose GCash or contact the administrator.";
-  return;
+ const modal=document.getElementById("topupConfirmModal");
+ if(modal){modal.classList.remove("show");modal.setAttribute("aria-hidden","true");}
+ const receiptBox=document.getElementById("topupReceiptBox");
+ if(receiptBox){
+  receiptBox.scrollIntoView({behavior:"smooth",block:"center"});
+  const nameInput=document.getElementById("topupAccountName");
+  if(nameInput)setTimeout(()=>nameInput.focus({preventScroll:true}),350);
  }
- // The QR is already displayed in the main Top Up panel. Proceed directly to upload
- // the member's attached receipt and create the pending admin review request.
- resolveTopupConfirmation(true);
 }
 function backToTopupReview(){
  const stage=document.getElementById("gcashPaymentStage");
@@ -1667,9 +1666,8 @@ async function submitTopup(){
  if(!receiptFile){walletMessage("Please attach your payment receipt photo.",true);return;}
  const allowedTypes=["image/jpeg","image/png","image/webp"];
  if(!allowedTypes.includes(receiptFile.type)||receiptFile.size>5*1024*1024){walletMessage("Receipt must be JPG, PNG or WEBP and no larger than 5 MB.",true);return;}
- const confirmed = await showTopupConfirmation(amount, method);
- if(!confirmed)return;
- const button=document.querySelector('#wallet button[onclick="submitTopup()"]');
+ const button=document.querySelector('#wallet button[onclick="submitTopup()"]') || document.querySelector('button[onclick="submitTopup()"]');
+ if(!button){walletMessage("Submit button could not be found. Please reload the page and try again.",true);return;}
  button.disabled=true;button.textContent="Uploading receipt...";
  let uploadedPath=null;
  try{
