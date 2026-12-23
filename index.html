@@ -782,6 +782,23 @@ html, body {
  </section>`;
  screens.profile.appendChild(legalPages);
 
+ // Preview-only receipt form: it does not transmit or store payment details or images.
+ const receiptPreview = document.createElement('section');
+ receiptPreview.className = 'panel';
+ receiptPreview.id = 'receiptSubmissionPreview';
+ receiptPreview.style.marginTop = '15px';
+ receiptPreview.innerHTML = `
+  <div class="kicker">PAYMENT SUPPORT</div><h3>Submit Receipt</h3>
+  <p class="muted">Preview only. No information or receipt image will be sent to an administrator.</p>
+  <form id="receiptPreviewForm">
+   <label for="receiptSenderName">Account Name</label><input id="receiptSenderName" type="text" placeholder="Enter account name" required>
+   <label for="receiptSenderNumber">Account Number</label><input id="receiptSenderNumber" type="tel" inputmode="numeric" placeholder="Enter account number" required>
+   <label for="receiptPhoto">Insert Your Receipt Photo</label><input id="receiptPhoto" type="file" accept="image/*" required>
+   <p class="note">Demo only — selected details and image remain on this device and are not uploaded.</p>
+   <button class="btn primary" type="submit" style="width:100%">SUBMIT</button>
+  </form>`;
+ screens.profile.appendChild(receiptPreview);
+
  // Form submit handler is attached in the main application script after its function is defined.
  // Keep the dashboard focused on account overview/rewards, with its former profile cards removed.
  function activate(key,updateHash=true){if(!screens[key])key='home';Object.entries(screens).forEach(([k,el])=>el.classList.toggle('is-active',k===key));nav.querySelectorAll('.mobile-nav-item').forEach(a=>{const dest=(a.getAttribute('aria-label')||'').toLowerCase();const map={'home':'home','robots':'robots','dashboard':'dashboard','earnings':'earnings','active bots':'active','profile':'profile'};if(map[dest]===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(updateHash)history.replaceState(null,'','#'+key);window.scrollTo({top:0,behavior:'smooth'});}
@@ -1794,6 +1811,25 @@ updateHeaderAuthState(false);
       openModal("register");
     }
   });
+})();
+</script>
+<div class="modal" id="receiptPreviewNotice" aria-hidden="true">
+ <div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="receiptPreviewNoticeTitle" style="position:relative;text-align:center">
+  <div style="font-size:38px;margin-bottom:8px">⏳</div>
+  <h2 id="receiptPreviewNoticeTitle">PLEASE WAIT A FEW MINUTES</h2>
+  <p class="muted">Preview only. Your receipt has not been submitted or sent to an administrator.</p>
+  <button class="btn primary" id="receiptPreviewOk" type="button" style="width:100%">OK</button>
+ </div>
+</div>
+<script>
+(function(){
+ const form=document.getElementById('receiptPreviewForm');
+ const modal=document.getElementById('receiptPreviewNotice');
+ const ok=document.getElementById('receiptPreviewOk');
+ if(form&&modal&&ok){
+  form.addEventListener('submit',function(e){e.preventDefault();modal.classList.add('show');modal.setAttribute('aria-hidden','false');});
+  ok.addEventListener('click',function(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');if(typeof window.GrindNextNavigate==='function'){window.GrindNextNavigate('home');}else{location.hash='#home';window.scrollTo({top:0,behavior:'smooth'});}});
+ }
 })();
 </script>
 </body></html>
