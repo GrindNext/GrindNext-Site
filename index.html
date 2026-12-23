@@ -485,6 +485,12 @@ html, body {
 @keyframes gnAnnounceIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:540px){#gnFloatingAnnouncement{right:12px;bottom:82px;width:calc(100vw - 24px);padding:16px}}
 </style>
+<style id="gn-v94-restored-dashboard-styles">
+.gn-leaderboard-panel{margin:16px 0;padding:18px;border:1px solid rgba(178,91,255,.85);border-radius:20px;background:linear-gradient(145deg,rgba(12,22,55,.98),rgba(30,13,58,.96));box-shadow:0 0 22px rgba(154,70,255,.18)}
+.gn-leaderboard-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px}.gn-leaderboard-trophy{font-size:32px}.gn-leaderboard-kicker{font-size:11px;letter-spacing:2px;color:#67e8ff;font-weight:800}.gn-leaderboard-heading h3{margin:3px 0;font-size:21px;color:#fff}.gn-leaderboard-heading p,.gn-leaderboard-status{margin:3px 0;color:#b8c7e8;font-size:13px}.gn-leaderboard-table-wrap{overflow-x:auto}.gn-leaderboard-table{width:100%;border-collapse:collapse;color:#f7f8ff;font-size:14px}.gn-leaderboard-table th,.gn-leaderboard-table td{padding:10px 8px;border-bottom:1px solid rgba(149,169,220,.2);text-align:left}.gn-leaderboard-table th{color:#9ceeff;font-size:12px}.gn-leaderboard-table td:first-child,.gn-leaderboard-table th:first-child{width:58px}.gn-leaderboard-table td:last-child,.gn-leaderboard-table th:last-child{text-align:right}.gn-leaderboard-empty{text-align:center!important;color:#aebbd5!important;padding:18px!important}
+.active-bot-days{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:9px 0 6px;color:#dbe8ff;font-size:13px}.active-bot-days strong{color:#78edff}.active-bot-remaining{color:#aab9d8;font-size:12px;margin-top:5px}
+@media(max-width:600px){.gn-leaderboard-panel{padding:14px}.gn-leaderboard-heading h3{font-size:18px}.gn-leaderboard-table{font-size:13px}.gn-leaderboard-table th,.gn-leaderboard-table td{padding:9px 6px}}
+</style>
 </head>
 <body>
 <div id="gnSplash" role="status" aria-label="Loading GrindNext">
@@ -543,6 +549,11 @@ html, body {
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
 <article class="feature" id="activeBots"><div>🤖</div><h3>My Bots</h3><div id="activeBotList">No active bots yet. Purchase a bot to see it here.</div></article>
 </div>
+<section class="gn-leaderboard-panel" id="gnTopInviterLeaderboard" aria-live="polite">
+  <div class="gn-leaderboard-heading"><span class="gn-leaderboard-trophy" aria-hidden="true">🏆</span><div><div class="gn-leaderboard-kicker">GRINDNEXT COMMUNITY</div><h3>Top 10 Inviter Leaderboard</h3><p>Confirmed direct invites · masked member names</p></div></div>
+  <div id="gnLeaderboardStatus" class="gn-leaderboard-status">Log in to view the current leaderboard.</div>
+  <div class="gn-leaderboard-table-wrap"><table class="gn-leaderboard-table"><thead><tr><th>Rank</th><th>Member</th><th>Direct Invites</th></tr></thead><tbody id="gnLeaderboardRows"><tr><td colspan="3">Leaderboard will appear here.</td></tr></tbody></table></div>
+</section>
 <div class="panel gn-notices-panel" id="grindnextNotices" style="margin-top:15px">
  <details class="gn-notices-accordion">
   <summary class="gn-notices-toggle">
@@ -1155,7 +1166,7 @@ async function refreshAccount(){
  if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
  if(signedIn){
   await sendMemberHeartbeat();
-  await Promise.allSettled([loadMemberDetails(),loadActivations(),loadWallet(),loadRewardHistory(),loadReferralCenter()]);
+  await Promise.allSettled([loadMemberDetails(),loadActivations(),loadWallet(),loadRewardHistory(),loadReferralCenter(),loadTopInviterLeaderboard()]);
  }else{
   refreshOnlineMemberCount();
   await Promise.allSettled([loadReferralCenter()]);
@@ -1267,25 +1278,53 @@ function formatBotDuration(ms){
  return [h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
 }
 function renderActiveBotCards(rows){
- const host=document.getElementById("activeBotList");
- if(!rows.length){host.textContent="No active bots yet. Purchase a bot to see it here.";return;}
- host.innerHTML=rows.map((b)=>{
-  const start=new Date(b.activated_at||b.created_at).getTime();
-  const elapsed=Math.max(0,Date.now()-start);
-  const cycle=Number(b.cycle_hours||24)*3600000;
-  const cycleRemaining=cycle-(elapsed%cycle);
-  const day=Math.min(Number(b.duration_days||200),Math.floor(elapsed/86400000));
-  const pct=Math.min(100,(day/Number(b.duration_days||200))*100);
-  const done=elapsed>=Number(b.duration_days||200)*86400000;
-  return `<article class="active-bot-card" data-activated-at="${start}" data-cycle-hours="${Number(b.cycle_hours||24)}" data-duration-days="${Number(b.duration_days||200)}"><div class="active-bot-top"><strong>${safeText(b.bot_name)}</strong><span class="active-bot-status">${done?"COMPLETED":"ACTIVE"}</span></div><div class="active-bot-price">${money(Number(b.package_price))}</div><div class="active-bot-line"><span>Next 24-hour cycle</span><strong class="bot-cycle-countdown">${formatBotDuration(cycleRemaining)}</strong></div><div class="active-bot-line"><span>Duration progress</span><strong>${done?Number(b.duration_days):day} / ${Number(b.duration_days)} days</strong></div><div class="active-bot-progress"><span style="width:${pct}%"></span></div><div class="active-bot-date">Activated: ${new Date(start).toLocaleString("en-PH",{timeZone:"Asia/Manila"})}</div><div class="active-bot-disclaimer">Cycle and duration tracking only. No daily earnings or payout is generated by this timer.</div></article>`;
- }).join("");
+  const host=document.getElementById("activeBotList");
+  if(!host)return;
+  if(!rows.length){host.textContent="No active bots yet. Purchase a bot to see it here.";return;}
+  host.innerHTML=rows.map((b)=>{
+    const start=new Date(b.activated_at||b.created_at).getTime();
+    const duration=Math.max(1,Number(b.duration_days||200));
+    const cycleHours=Math.max(1,Number(b.cycle_hours||24));
+    const cycle=cycleHours*3600000;
+    const elapsed=Math.max(0,Date.now()-start);
+    const completedCycles=Math.floor(elapsed/cycle);
+    const done=completedCycles>=duration;
+    const day=done?duration:Math.min(duration,completedCycles+1);
+    const remainingDays=Math.max(0,duration-completedCycles);
+    const cycleRemaining=done?0:cycle-(elapsed%cycle);
+    const pct=Math.min(100,(completedCycles/duration)*100);
+    return `<article class="active-bot-card" data-activated-at="${start}" data-cycle-hours="${cycleHours}" data-duration-days="${duration}">
+      <div class="active-bot-top"><strong>${safeText(b.bot_name)}</strong><span class="active-bot-status">${done?"COMPLETED":"ACTIVE"}</span></div>
+      <div class="active-bot-price">${money(Number(b.package_price))}</div>
+      <div class="active-bot-line"><span>Next ${cycleHours}-hour cycle</span><strong class="bot-cycle-countdown">${done?"COMPLETED":formatBotDuration(cycleRemaining)}</strong></div>
+      <div class="active-bot-days"><strong class="bot-cycle-progress">Day ${day} / ${duration}</strong><span>${pct.toFixed(1)}% complete</span></div>
+      <div class="active-bot-progress"><span style="width:${pct}%"></span></div>
+      <div class="active-bot-remaining">${done?"Duration completed":"Days remaining: "+remainingDays}</div>
+      <div class="active-bot-date">Activated: ${new Date(start).toLocaleString("en-PH",{timeZone:"Asia/Manila"})}</div>
+      <div class="active-bot-disclaimer">Cycle and duration tracking only. No daily earnings or payout is generated by this timer.</div>
+    </article>`;
+  }).join("");
+  tickActiveBotCountdowns();
 }
 function tickActiveBotCountdowns(){
- document.querySelectorAll(".active-bot-card").forEach(card=>{
-  const start=Number(card.dataset.activatedAt),cycle=Number(card.dataset.cycleHours||24)*3600000;
-  const remaining=cycle-((Date.now()-start)%cycle);
-  const el=card.querySelector(".bot-cycle-countdown");if(el)el.textContent=formatBotDuration(remaining);
- });
+  document.querySelectorAll(".active-bot-card").forEach(card=>{
+    const start=Number(card.dataset.activatedAt);
+    const cycleHours=Math.max(1,Number(card.dataset.cycleHours||24));
+    const duration=Math.max(1,Number(card.dataset.durationDays||200));
+    const cycle=cycleHours*3600000;
+    const elapsed=Math.max(0,Date.now()-start);
+    const completed=Math.floor(elapsed/cycle);
+    const done=completed>=duration;
+    const day=done?duration:Math.min(duration,completed+1);
+    const remaining=done?0:cycle-(elapsed%cycle);
+    const pct=Math.min(100,(completed/duration)*100);
+    const timer=card.querySelector(".bot-cycle-countdown");if(timer)timer.textContent=done?"COMPLETED":formatBotDuration(remaining);
+    const progress=card.querySelector(".bot-cycle-progress");if(progress)progress.textContent=`Day ${day} / ${duration}`;
+    const bar=card.querySelector(".active-bot-progress span");if(bar)bar.style.width=pct+"%";
+    const pctLabel=card.querySelector(".active-bot-days span");if(pctLabel)pctLabel.textContent=pct.toFixed(1)+"% complete";
+    const daysLabel=card.querySelector(".active-bot-remaining");if(daysLabel)daysLabel.textContent=done?"Duration completed":"Days remaining: "+Math.max(0,duration-completed);
+    const status=card.querySelector(".active-bot-status");if(status&&done)status.textContent="COMPLETED";
+  });
 }
 setInterval(tickActiveBotCountdowns,1000);
 async function loadActivations(){
@@ -1303,6 +1342,28 @@ async function loadActivations(){
  renderActiveBotCards(active);
 }
 
+
+async function loadTopInviterLeaderboard(){
+  const status=document.getElementById("gnLeaderboardStatus");
+  const body=document.getElementById("gnLeaderboardRows");
+  if(!status||!body)return;
+  if(!currentUser){status.textContent="Log in to view the current leaderboard.";body.innerHTML='<tr><td colspan="3" class="gn-leaderboard-empty">Sign in to view ranked direct inviters.</td></tr>';return;}
+  status.textContent="Loading leaderboard…";
+  const {data,error}=await supabaseClient.rpc("get_top_inviter_leaderboard");
+  if(error){
+    console.warn("Top inviter leaderboard unavailable:",error);
+    status.textContent="Leaderboard could not be loaded. Check that the existing V89 leaderboard RPC is available.";
+    body.innerHTML='<tr><td colspan="3" class="gn-leaderboard-empty">Leaderboard temporarily unavailable.</td></tr>';
+    return;
+  }
+  const rows=Array.isArray(data)?data:[];
+  status.textContent=rows.length?"Top 10 confirmed direct inviters":"No confirmed direct invites yet.";
+  body.innerHTML=rows.length?rows.map(row=>{
+    const rank=Number(row.rank)||0;
+    const medal=rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":String(rank);
+    return `<tr><td>${medal}</td><td>${safeText(row.display_name||"GrindNext Member")}</td><td>${Number(row.invite_count||0).toLocaleString("en-PH")}</td></tr>`;
+  }).join(""):'<tr><td colspan="3" class="gn-leaderboard-empty">No leaderboard entries yet.</td></tr>';
+}
 function walletMessage(message,isError=false){
  const el=document.getElementById("topupFeedback");
  if(el){el.textContent=message;el.style.color=isError?"#ff9b9b":"#9ce8c5";}
