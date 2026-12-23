@@ -426,14 +426,15 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .gn-legal-warning{padding:11px 12px;border-radius:11px;background:rgba(255,174,64,.09);border:1px solid rgba(255,174,64,.25);color:#ffd18a;font-size:11px;line-height:1.55;margin-top:12px}
 
 
-/* V89 premium, larger receipt submission card */
-#receiptSubmissionPreview{position:relative;overflow:hidden;margin:24px 0 30px!important;padding:26px 22px 28px!important;border:1px solid rgba(50,210,255,.58)!important;border-radius:26px!important;background:radial-gradient(ellipse at 90% 0%,rgba(155,62,255,.24),transparent 42%),linear-gradient(155deg,#101f43 0%,#0a142d 58%,#10102b 100%)!important;box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)!important}
-#receiptSubmissionPreview:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#20dfff,#7865ff,#ee4ec8)}
-.receipt-visual-head{display:flex;align-items:center;gap:17px;margin-bottom:22px}.receipt-visual-icon{width:66px;height:66px;flex:0 0 66px;display:grid;place-items:center;border-radius:21px;background:linear-gradient(135deg,#20dfff,#7659f5 65%,#d94ed0);color:#071329;font-size:35px;font-weight:1000;box-shadow:0 8px 28px #20dfff35}.receipt-visual-head .kicker{font-size:11px;letter-spacing:2px}.receipt-visual-head h3{font-size:clamp(23px,6vw,30px)!important;line-height:1.15;margin:5px 0 7px!important;color:#fff}.receipt-visual-head p{margin:0;color:#b9c8e6;font-size:14px;line-height:1.55}
-.receipt-preview-alert{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;margin:0 0 23px;border:1px solid rgba(255,211,107,.32);border-radius:16px;background:linear-gradient(110deg,rgba(255,211,107,.10),rgba(255,255,255,.025));color:#ffe4a5}.receipt-preview-alert>span{font-size:22px;line-height:1.2}.receipt-preview-alert strong,.receipt-preview-alert small{display:block}.receipt-preview-alert strong{font-size:14px;margin-bottom:3px}.receipt-preview-alert small{font-size:12px;line-height:1.55;color:#d5c9a8}
-.receipt-premium-form{display:grid;gap:19px}.receipt-field label{display:block;margin:0 0 9px!important;color:#eaf3ff!important;font-size:15px!important;font-weight:800;letter-spacing:.1px}.receipt-field input:not([type=file]){width:100%!important;min-height:58px!important;padding:15px 16px!important;border:1px solid #46628f!important;border-radius:15px!important;background:#070f25!important;color:#fff!important;font-size:16px!important;outline:none;box-shadow:inset 0 2px 8px #0004}.receipt-field input:focus{border-color:#2bdfff!important;box-shadow:0 0 0 3px #20dfff20,0 0 20px #20dfff12}.receipt-field input::placeholder{color:#8293b4}.receipt-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none}.receipt-upload{min-height:155px;padding:20px 14px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #5275b4;border-radius:19px;background:linear-gradient(145deg,rgba(25,54,99,.72),rgba(17,25,55,.88));text-align:center;cursor:pointer;transition:.2s}.receipt-upload:active{transform:scale(.99);border-color:#29ddff}.receipt-upload-icon{width:47px;height:47px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#22dfff,#8661ff);color:#071329;font-size:30px;font-weight:900}.receipt-upload strong{font-size:16px;color:#fff}.receipt-upload small{font-size:12px;line-height:1.4;color:#aebfe0}.receipt-file-name{max-width:100%;overflow-wrap:anywhere;color:#53e4ff;font-size:12px;font-weight:750}.receipt-preview-local{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid #3d5682;border-radius:15px;background:#070f25;color:#aebfe0;font-size:12px;line-height:1.55}.receipt-preview-local span:first-child{font-size:19px}.receipt-submit-btn{width:100%;min-height:62px!important;padding:15px 19px!important;border-radius:17px!important;display:flex!important;justify-content:space-between!important;font-size:17px!important;font-weight:950!important;letter-spacing:.7px;box-shadow:0 9px 28px #7857ff40,0 0 20px #20dfff25}.receipt-submit-btn b{font-size:24px}.receipt-submit-btn span{flex:1;text-align:center}
-@media(min-width:700px){#receiptSubmissionPreview{padding:32px!important}.receipt-premium-form{gap:22px}.receipt-upload{min-height:175px}}
-@media(max-width:390px){#receiptSubmissionPreview{padding:21px 16px!important;border-radius:21px!important}.receipt-visual-icon{width:56px;height:56px;flex-basis:56px;border-radius:17px}.receipt-visual-head{gap:13px}.receipt-field input:not([type=file]){min-height:56px!important}.receipt-upload{min-height:145px}}
+/* Premium member rewards dashboard */
+.gn-registration-card,.gn-daily-card{position:relative;overflow:hidden;margin-top:18px;border-radius:24px;background:linear-gradient(135deg,#071a38 0%,#130c36 58%,#220b3e 100%);border:1px solid #1acfff88;box-shadow:0 0 24px #00cfff20, inset 0 0 24px #6d28d922;color:#f7fbff}
+.gn-registration-card{display:grid;grid-template-columns:minmax(112px, .72fr) 1.8fr;align-items:center;gap:12px;padding:22px 20px;border-color:#c13dff99;background:linear-gradient(110deg,#071a39 0%,#170b3b 55%,#310b45 100%)}
+.gn-registration-card:before,.gn-daily-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#00d9ff12,transparent 42%,#e52bff12)}
+.gn-reg-art{position:relative;display:grid;place-items:center;min-height:150px}.gn-reg-orbit{position:absolute;width:128px;height:128px;border:2px solid #b43cff88;border-radius:50%;box-shadow:0 0 22px #bd36ff55,inset 0 0 22px #bd36ff33}.gn-reg-gift{position:relative;font-size:76px;filter:drop-shadow(0 0 16px #ff5acb99);animation:gnGiftFloat 3.4s ease-in-out infinite}.gn-reg-spark{position:absolute;color:#ffdc72;text-shadow:0 0 12px #ff9e37;font-size:25px}.gn-spark-one{top:14px;right:12px}.gn-spark-two{bottom:14px;left:12px}@keyframes gnGiftFloat{50%{transform:translateY(-6px) rotate(-3deg)}}
+.gn-reg-copy,.gn-daily-top>div:first-child,.gn-daily-history,.gn-calendar-wrap,.gn-daily-claim-row{position:relative;z-index:1}.gn-reg-kicker,.gn-daily-kicker{font-size:11px;letter-spacing:2px;font-weight:950;color:#e58cff}.gn-reg-copy h3,.gn-daily-top h3{font-size:clamp(22px,5vw,29px);line-height:1.15;margin:7px 0}.gn-reg-copy p,.gn-daily-top p{margin:0;color:#bdcbe6;line-height:1.55;font-size:14px}.gn-reg-amount{font-size:clamp(40px,9vw,54px);font-weight:1000;line-height:1.1;margin:13px 0 8px;color:#f18cff;text-shadow:0 0 18px #d72cff99}.gn-reg-amount small{display:block;font-size:11px;letter-spacing:2px;color:#d8c8f3;text-shadow:none}.gn-reg-status{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#101d3d;border:1px solid #a64bff77;color:#d9c8ff;font-size:12px;font-weight:800}.gn-status-dot{width:8px;height:8px;border-radius:50%;background:#c084fc;box-shadow:0 0 10px #c084fc}.gn-reg-status.is-claimed{background:#063c2c;border-color:#16d889;color:#baffdf}.gn-reg-status.is-claimed .gn-status-dot{background:#20e58d;box-shadow:0 0 10px #20e58d}.gn-reg-history{font-size:12px;color:#9eafd0;margin-top:9px;line-height:1.5}
+.gn-daily-card{padding:20px;border-color:#12d7ff99;background:linear-gradient(135deg,#071a38 0%,#10103a 55%,#260b43 100%)}.gn-daily-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.gn-daily-kicker{color:#35e6ff}.gn-daily-art{position:relative;flex:0 0 76px;height:76px;display:grid;place-items:center;font-size:54px;filter:drop-shadow(0 0 14px #b83dff88)}.gn-daily-art span{position:absolute;font-size:18px;font-weight:1000;color:#fff;background:#8b35ff;border:2px solid #f3b7ff;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;right:0;bottom:0}.gn-daily-value-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 14px;padding:13px 15px;border-radius:17px;border:1px solid #a13cff;background:linear-gradient(100deg,#0b2045,#251044);box-shadow:0 0 18px #7d2dff33}.gn-daily-value{font-size:clamp(36px,8vw,48px);font-weight:1000;color:#e18bff;text-shadow:0 0 17px #a52cff88}.gn-daily-value small{font-size:14px;color:#d7c6ef}.gn-today-status{font-size:10px;font-weight:950;letter-spacing:1px;padding:8px 10px;border-radius:999px;background:#075638;border:1px solid #18e58b;color:#aaffd5;text-align:center}.gn-today-status.is-claimed{background:#075638;color:#aaffd5}.gn-calendar-wrap{padding:14px;border-radius:20px;border:1px solid #15cfff99;background:#07152fbb;box-shadow:inset 0 0 20px #00cfff0c}.gn-calendar-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:13px;font-size:17px}.gn-calendar-icon{font-size:24px;color:#35eaff}.gn-calendar-weekdays,.gn-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.gn-calendar-weekdays{margin-bottom:7px;text-align:center;color:#9eb4d8;font-size:10px;font-weight:900}.gn-calendar-day{min-height:45px;border-radius:10px;border:1px solid #465a8b;background:#101a3a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#e9f1ff;font-size:11px;font-weight:850}.gn-calendar-day .gn-day-mark{font-size:15px;line-height:1;color:#7d8cab}.gn-calendar-day.claimed{background:linear-gradient(145deg,#064d38,#063b36);border-color:#19e18d;color:#c8ffe4}.gn-calendar-day.claimed .gn-day-mark{color:#39f5a0;font-size:17px}.gn-calendar-day.today{border:2px solid #d34dff;background:linear-gradient(145deg,#40128b,#142a66);box-shadow:0 0 13px #c13cff99}.gn-calendar-day.today .gn-day-mark{color:#55edff}.gn-calendar-day.upcoming{opacity:.65}.gn-calendar-day.empty{border:0;background:transparent}.gn-calendar-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:12px;color:#aebddd;font-size:10px}.gn-calendar-legend span{display:flex;align-items:center;gap:5px}.gn-legend-check{font-style:normal;color:#39f5a0;font-weight:1000}.gn-legend-today{width:9px;height:9px;border:2px solid #d34dff;border-radius:3px}.gn-legend-lock{font-style:normal;color:#8797b9}.gn-daily-claim-row{display:flex;flex-direction:column;gap:9px;margin:15px 0}.gn-claim-daily{width:100%;min-height:54px;font-size:15px;font-weight:950;letter-spacing:.4px}.gn-daily-claim-row #dailyRewardStatus{font-size:12px;color:#b8c8e5;line-height:1.5}.gn-daily-history{border:1px solid #a43cff99;border-radius:18px;padding:14px;background:#0a1230d9;box-shadow:0 0 18px #a32dff20}.gn-history-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.gn-history-heading>div{display:flex;align-items:center;gap:8px;font-size:14px}.gn-history-icon{font-size:23px;color:#32eaff}.gn-view-all{border:0;background:transparent;color:#31eaff;font-size:12px;font-weight:950;letter-spacing:.5px;padding:8px;cursor:pointer}.gn-history-list{display:flex;flex-direction:column;gap:0;max-height:245px;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#a34dff #111b3b;scrollbar-width:thin}.gn-history-list.is-expanded{max-height:440px}.gn-history-item{display:flex;align-items:center;gap:11px;padding:11px 3px;border-bottom:1px solid #ffffff20}.gn-history-item:last-child{border-bottom:0}.gn-history-item-icon{width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center;background:#102e58;border:1px solid #26d9ff88;color:#4beaff;font-size:20px}.gn-history-item strong{display:block;color:#83f3b4;font-size:14px}.gn-history-item small{display:block;color:#c0cce3;font-size:11px;line-height:1.5;margin-top:3px}.gn-history-empty{color:#aebddd;font-size:13px;padding:15px 4px}.gn-calendar-empty{grid-column:1/-1;color:#aebddd;text-align:center;padding:20px}
+@media(max-width:480px){.gn-registration-card{grid-template-columns:88px 1fr;padding:17px 13px;gap:9px}.gn-reg-art{min-height:120px}.gn-reg-orbit{width:88px;height:88px}.gn-reg-gift{font-size:57px}.gn-reg-copy h3{font-size:21px}.gn-daily-card{padding:15px}.gn-calendar-wrap{padding:10px}.gn-calendar-weekdays,.gn-calendar-grid{gap:4px}.gn-calendar-day{min-height:40px;font-size:10px;border-radius:8px}.gn-daily-art{flex-basis:60px;height:60px;font-size:43px}.gn-daily-value-row{padding:10px}.gn-today-status{font-size:9px;padding:7px}}
+
 </style>
 
 <style id="gn-branded-alert-style">
@@ -552,12 +553,17 @@ html, body {
  <article class="metric-card withdraw-metric"><div class="metric-label">Total Withdrawn</div><div class="metric-value" id="dashTotalWithdrawn">₱0.00</div><div class="metric-hint">Cumulative withdrawals marked Paid.</div></article>
  <article class="metric-card"><div class="metric-label">Bot Requests</div><div class="metric-value" id="activeBotCount">0</div><div class="metric-hint">Activation requests submitted.</div></article>
 </div>
-<div class="panel rewards-panel" style="margin-top:15px">
- <div class="reward-heading"><div><div class="kicker">MEMBER REWARDS</div><h3>Daily Login Rewards</h3><p class="muted">Claim ₱5 once per Philippine calendar day.</p></div><div class="reward-amount">₱5 <small>/ day</small></div></div>
- <div class="reward-actions"><button class="btn primary" id="claimDailyReward" onclick="claimDailyReward()">Claim ₱5 Daily Reward</button><span id="dailyRewardStatus" class="muted" role="status">Log in to check today's reward.</span></div>
- <div class="reward-history"><strong>Reward History</strong><div id="rewardHistory" class="muted">Log in to view your reward claims.</div></div>
- <p class="note">New eligible accounts may receive a one-time ₱30 registration bonus. Rewards are subject to server-side eligibility checks and are credited to Wallet Credits only once.</p>
-</div>
+<section class="gn-registration-card" id="registrationRewardCard" aria-labelledby="registrationRewardTitle">
+ <div class="gn-reg-art" aria-hidden="true"><div class="gn-reg-orbit"></div><div class="gn-reg-gift">🎁</div><div class="gn-reg-spark gn-spark-one">✦</div><div class="gn-reg-spark gn-spark-two">✧</div></div>
+ <div class="gn-reg-copy"><div class="gn-reg-kicker">A LITTLE SOMETHING TO START</div><h3 id="registrationRewardTitle">Registration Bonus</h3><p>One-time welcome reward for eligible new members.</p><div class="gn-reg-amount">₱30 <small>WALLET CREDITS</small></div><div class="gn-reg-status" id="registrationRewardStatus"><span class="gn-status-dot"></span> Check your reward status after signing in</div><div class="gn-reg-history" id="registrationRewardHistory">Your one-time registration reward will appear here when claimed.</div></div>
+</section>
+<section class="gn-daily-card" id="dailyLoginRewardCard" aria-labelledby="dailyRewardTitle">
+ <div class="gn-daily-top"><div><div class="gn-daily-kicker">MEMBER REWARDS</div><h3 id="dailyRewardTitle">Daily Login Rewards</h3><p>Claim ₱5 once per Philippine calendar day.</p></div><div class="gn-daily-art" aria-hidden="true">🎁<span>₱</span></div></div>
+ <div class="gn-daily-value-row"><div class="gn-daily-value">₱5 <small>/ day</small></div><div class="gn-today-status" id="dailyTodayBadge">READY TO CLAIM</div></div>
+ <div class="gn-calendar-wrap"><div class="gn-calendar-heading"><span class="gn-calendar-icon">▦</span><strong id="rewardCalendarMonth">Current Month</strong></div><div class="gn-calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="gn-calendar-grid" id="rewardCalendarGrid"><div class="gn-calendar-empty">Sign in to view your reward calendar.</div></div><div class="gn-calendar-legend"><span><i class="gn-legend-check">✓</i> Claimed</span><span><i class="gn-legend-today"></i> Today</span><span><i class="gn-legend-lock">•</i> Upcoming</span></div></div>
+ <div class="gn-daily-claim-row"><button class="btn primary gn-claim-daily" id="claimDailyReward" onclick="claimDailyReward()">CLAIM ₱5 DAILY REWARD</button><span id="dailyRewardStatus" role="status">Log in to check today's reward.</span></div>
+ <div class="gn-daily-history"><div class="gn-history-heading"><div><span class="gn-history-icon">◷</span><strong>Daily Login Reward History</strong></div><button type="button" class="gn-view-all" id="dailyHistoryToggle" onclick="toggleDailyRewardHistory()">VIEW ALL ›</button></div><div id="rewardHistory" class="gn-history-list">Log in to view your daily login claims.</div></div>
+</section>
 <div class="features" style="margin-top:15px">
 <article class="feature" id="profileCard"><div>👤</div><h3>My Account / Profile</h3><p id="accountSummary">Log in to see your account details.</p><div class="profile-actions" id="profileLogoutArea" hidden><button class="btn" type="button" onclick="openLogoutConfirm()">↪ Log Out</button></div></article>
 <article class="feature"><div>📋</div><h3>My Activation Requests</h3><p>Requests are stored with a pending status. No returns or earnings are promised.</p></article>
@@ -609,10 +615,11 @@ html, body {
     <button type="button" class="topup-amount-option" data-amount="100000" aria-pressed="false"><span>₱100,000</span><i>✓</i></button>
    </div>
    <label>Payment Method</label>
-   <div class="payment-method-cards" role="group" aria-label="Payment method">
+   <div class="payment-method-cards" role="group" aria-label="Choose payment method">
     <button type="button" class="payment-method-card is-selected" data-method="GCash" aria-pressed="true"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong><i>✓</i></button>
+    <button type="button" class="payment-method-card" data-method="Maya" aria-pressed="false"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong><i>✓</i></button>
    </div>
-   <select id="topupMethod" aria-label="Payment method" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1"><option value="GCash" selected>GCash</option></select>
+   <select id="topupMethod" aria-label="Payment method" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1"><option value="GCash">GCash</option><option value="Maya">Maya</option></select>
    <div id="gcashQrPaymentCard" class="gcash-qr-payment-card">
     <div class="gcash-qr-heading"><strong>Pay via GCash QR</strong><span>Recipient: GrindNext</span></div>
     <p>Scan this QR code using your GCash app and send the exact amount you selected above.</p>
@@ -622,7 +629,7 @@ html, body {
    </div>
    <button class="btn primary wallet-submit-btn" style="width:100%" onclick="submitTopup()"><span aria-hidden="true">⇧</span> Submit Top Up</button>
    <p class="muted" id="topupFeedback" role="status" style="font-size:13px"></p>
-   <div class="note">Submit only after you have sent the payment. Keep your GCash receipt. The administrator must independently verify the payment before credits are added.</div>
+   <div class="note">Submit only after you have sent the payment. Keep your GCash/Maya receipt. The administrator must independently verify the payment before credits are added.</div>
   </div>
   <div id="withdrawPanel" class="wallet-action-panel" hidden>
    <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw</h3><p class="muted">Request a manual GCash or Maya payout.</p></div></div>
@@ -791,26 +798,6 @@ html, body {
  </section>`;
  screens.profile.appendChild(legalPages);
 
- // Preview-only receipt form: it does not transmit or store payment details or images.
- const receiptPreview = document.createElement('section');
- receiptPreview.className = 'panel';
- receiptPreview.id = 'receiptSubmissionPreview';
- receiptPreview.style.marginTop = '15px';
- receiptPreview.innerHTML = `
-  <div class="receipt-visual-head">
-   <div class="receipt-visual-icon" aria-hidden="true">▣</div>
-   <div><div class="kicker">PAYMENT SUPPORT</div><h3>Submit Payment Receipt</h3><p>Provide your sender details and attach a clear payment receipt.</p></div>
-  </div>
-  <div class="receipt-preview-alert"><span>ⓘ</span><div><strong>Preview mode</strong><small>This form is for interface preview only. Details and receipt images are not transmitted to an administrator.</small></div></div>
-  <form id="receiptPreviewForm" class="receipt-premium-form">
-   <div class="receipt-field"><label for="receiptSenderName">GCash Account Name</label><input id="receiptSenderName" type="text" placeholder="Enter the sender's full name" autocomplete="name" required></div>
-   <div class="receipt-field"><label for="receiptSenderNumber">GCash Account Number</label><input id="receiptSenderNumber" type="tel" inputmode="numeric" placeholder="09XXXXXXXXX" autocomplete="tel" required></div>
-   <div class="receipt-field"><label for="receiptPhoto">Payment Receipt Image</label><label class="receipt-upload" for="receiptPhoto"><span class="receipt-upload-icon">↑</span><strong>Choose Receipt Photo</strong><small>JPG or PNG · Select a clear screenshot of your payment</small><span class="receipt-file-name" id="receiptFileName">No file selected</span></label><input class="receipt-file-input" id="receiptPhoto" type="file" accept="image/*" required></div>
-   <div class="receipt-preview-local"><span>🔒</span><span>Your selected information stays on this device in this preview. Nothing is uploaded or sent.</span></div>
-   <button class="btn primary receipt-submit-btn" type="submit"><span>SUBMIT RECEIPT</span><b>→</b></button>
-  </form>`;
- screens.profile.appendChild(receiptPreview);
-
  // Form submit handler is attached in the main application script after its function is defined.
  // Keep the dashboard focused on account overview/rewards, with its former profile cards removed.
  function activate(key,updateHash=true){if(!screens[key])key='home';Object.entries(screens).forEach(([k,el])=>el.classList.toggle('is-active',k===key));nav.querySelectorAll('.mobile-nav-item').forEach(a=>{const dest=(a.getAttribute('aria-label')||'').toLowerCase();const map={'home':'home','robots':'robots','dashboard':'dashboard','earnings':'earnings','active bots':'active','profile':'profile'};if(map[dest]===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(updateHash)history.replaceState(null,'','#'+key);window.scrollTo({top:0,behavior:'smooth'});}
@@ -869,8 +856,9 @@ html, body {
      <button type="button" class="btn" id="copyGcashNumberButton" onclick="copyGcashPaymentNumber()">COPY NUMBER</button>
     </div>
     <p class="gcash-payment-instruction">Open your GCash app, choose Send Money, enter the number above, and send the exact top-up amount shown here. You can also scan the GrindNext QR code in the Top Up panel.</p>
-    <div class="confirm-actions gcash-payment-actions" style="grid-template-columns:1fr">
+    <div class="confirm-actions gcash-payment-actions">
      <button class="btn" type="button" onclick="backToTopupReview()">BACK</button>
+     <button class="btn primary" type="button" id="gcashPaidSubmitButton" onclick="confirmGcashPaymentSent()">I'VE PAID — SUBMIT REQUEST</button>
     </div>
    </div>
    <div class="confirm-actions">
@@ -1399,22 +1387,70 @@ function walletMessage(message,isError=false){
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function manilaDateKey(value){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));}
+function formatManilaDate(value){return new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(value));}
+let dailyRewardHistoryExpanded=false;
+let cachedRewardRows=[];
+function toggleDailyRewardHistory(){
+ dailyRewardHistoryExpanded=!dailyRewardHistoryExpanded;
+ const list=document.getElementById("rewardHistory");
+ const toggle=document.getElementById("dailyHistoryToggle");
+ if(list)list.classList.toggle("is-expanded",dailyRewardHistoryExpanded);
+ if(toggle)toggle.textContent=dailyRewardHistoryExpanded?"SHOW LESS ‹":"VIEW ALL ›";
+ renderDailyRewardHistory(cachedRewardRows);
+}
+function renderDailyRewardHistory(rows){
+ const history=document.getElementById("rewardHistory");if(!history)return;
+ const daily=(rows||[]).filter(x=>x.reward_type==="daily_login");
+ const visible=dailyRewardHistoryExpanded?daily:daily.slice(0,3);
+ history.innerHTML=visible.length?visible.map(x=>`<div class="gn-history-item"><div class="gn-history-item-icon">✓</div><div><strong>+₱${Number(x.credits).toLocaleString("en-PH")} Wallet Credits</strong><small>Daily Login Reward · ${safeText(formatManilaDate(x.created_at))}</small></div></div>`).join(""):`<div class="gn-history-empty">No daily login rewards claimed yet.</div>`;
+ const toggle=document.getElementById("dailyHistoryToggle");if(toggle){toggle.style.display=daily.length>3||dailyRewardHistoryExpanded?"inline-block":"none";toggle.textContent=dailyRewardHistoryExpanded?"SHOW LESS ‹":"VIEW ALL ›";}
+}
+function renderRegistrationReward(rows){
+ const registration=(rows||[]).find(x=>x.reward_type==="registration");
+ const status=document.getElementById("registrationRewardStatus");
+ const history=document.getElementById("registrationRewardHistory");
+ if(!status||!history)return;
+ if(registration){status.classList.add("is-claimed");status.innerHTML='<span class="gn-status-dot"></span> CLAIMED · ONE-TIME REWARD';history.textContent=`+₱${Number(registration.credits).toLocaleString("en-PH")} credited · ${formatManilaDate(registration.created_at)}`;}
+ else{status.classList.remove("is-claimed");status.innerHTML='<span class="gn-status-dot"></span> ONE-TIME REWARD · ELIGIBILITY CHECK APPLIES';history.textContent="Eligible new members can claim this one-time reward after registration.";}
+}
+function renderRewardCalendar(rows){
+ const grid=document.getElementById("rewardCalendarGrid");const monthLabel=document.getElementById("rewardCalendarMonth");if(!grid)return;
+ const nowParts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Manila",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date());
+ const part=k=>Number(nowParts.find(x=>x.type===k)?.value||0);
+ const year=part("year"),month=part("month"),today=part("day");
+ const firstWeekday=new Date(Date.UTC(year,month-1,1)).getUTCDay();
+ const daysInMonth=new Date(Date.UTC(year,month,0)).getUTCDate();
+ if(monthLabel)monthLabel.textContent=new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",month:"long",year:"numeric"}).format(new Date(Date.UTC(year,month-1,1,12)));
+ const claimedDays=new Set((rows||[]).filter(x=>x.reward_type==="daily_login").map(x=>Number(manilaDateKey(x.created_at).slice(-2))));
+ let html="";for(let i=0;i<firstWeekday;i++)html+='<div class="gn-calendar-day empty" aria-hidden="true"></div>';
+ for(let day=1;day<=daysInMonth;day++){
+  const claimed=claimedDays.has(day),isToday=day===today;
+  const cls=claimed?"claimed":(isToday?"today":(day>today?"upcoming":""));
+  const mark=claimed?"✓":(day>today?"•":(isToday?"★":""));
+  html+=`<div class="gn-calendar-day ${cls}" aria-label="Day ${day}${claimed?", claimed":""}${isToday?", today":""}"><span>Day ${day}</span><span class="gn-day-mark">${mark}</span></div>`;
+ }
+ grid.innerHTML=html;
+ const todayClaimed=claimedDays.has(today);
+ const badge=document.getElementById("dailyTodayBadge");if(badge){badge.textContent=todayClaimed?"✓ CLAIMED TODAY":"TODAY · DAY "+today;badge.classList.toggle("is-claimed",todayClaimed);}
+}
 async function loadRewardHistory(){
  const status=document.getElementById("dailyRewardStatus");
- const history=document.getElementById("rewardHistory");
  const button=document.getElementById("claimDailyReward");
- if(!currentUser){status.textContent="Log in to claim your daily reward.";button.disabled=true;return;}
+ if(!currentUser){status.textContent="Log in to claim your daily reward.";button.disabled=true;renderRewardCalendar([]);renderDailyRewardHistory([]);renderRegistrationReward([]);return;}
  button.disabled=false;
  const {data,error}=await supabaseClient.from("wallet_reward_claims")
   .select("reward_type,credits,created_at").eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false}).limit(10);
- if(error){status.textContent="Reward service needs database setup.";history.textContent=error.message;return;}
- const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});
- const claimed=(data||[]).some(x=>x.reward_type==="daily_login" && new Date(x.created_at).toLocaleDateString("en-CA",{timeZone:"Asia/Manila"})===today);
+  .order("created_at",{ascending:false});
+ if(error){status.textContent="Reward service needs database setup.";document.getElementById("rewardHistory").textContent=error.message;return;}
+ cachedRewardRows=data||[];
+ const today=manilaDateKey(new Date());
+ const claimed=cachedRewardRows.some(x=>x.reward_type==="daily_login"&&manilaDateKey(x.created_at)===today);
  status.textContent=claimed?"Today's ₱5 reward has already been claimed.":"Your ₱5 daily reward is ready to claim.";
- button.disabled=claimed;
- history.innerHTML=(data||[]).length?(data||[]).map(x=>`<div class="wallet-row"><strong>+₱${Number(x.credits).toLocaleString("en-PH")} Wallet Credits</strong><br>${safeText(x.reward_type==="registration"?"Registration Bonus":"Daily Login Reward")} · ${new Date(x.created_at).toLocaleString()}</div>`).join(""):"No reward claims yet.";
+ button.disabled=claimed;button.textContent=claimed?"CLAIMED TODAY":"CLAIM ₱5 DAILY REWARD";
+ renderRewardCalendar(cachedRewardRows);renderDailyRewardHistory(cachedRewardRows);renderRegistrationReward(cachedRewardRows);
 }
+
 async function claimDailyReward(){
  if(!currentUser){openModal("login");return;}
  const button=document.getElementById("claimDailyReward");
@@ -1422,7 +1458,7 @@ async function claimDailyReward(){
  const {data,error}=await supabaseClient.rpc("claim_daily_login_reward");
  if(error){document.getElementById("dailyRewardStatus").textContent="Claim failed: "+error.message;button.textContent="Claim ₱5 Daily Reward";button.disabled=false;return;}
  document.getElementById("dailyRewardStatus").textContent=data?.message||"Daily reward processed.";
- button.textContent="Claimed Today";
+ button.textContent="CLAIMED TODAY";
  await loadRewardHistory();await loadWallet();
 }
 
@@ -1822,28 +1858,6 @@ updateHeaderAuthState(false);
       openModal("register");
     }
   });
-})();
-</script>
-<div class="modal" id="receiptPreviewNotice" aria-hidden="true">
- <div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="receiptPreviewNoticeTitle" style="position:relative;text-align:center">
-  <div style="font-size:38px;margin-bottom:8px">⏳</div>
-  <h2 id="receiptPreviewNoticeTitle">PLEASE WAIT A FEW MINUTES</h2>
-  <p class="muted">Preview only. Your receipt has not been submitted or sent to an administrator.</p>
-  <button class="btn primary" id="receiptPreviewOk" type="button" style="width:100%">OK</button>
- </div>
-</div>
-<script>
-(function(){
- const form=document.getElementById('receiptPreviewForm');
- const modal=document.getElementById('receiptPreviewNotice');
- const ok=document.getElementById('receiptPreviewOk');
- if(form&&modal&&ok){
-  const photo=document.getElementById('receiptPhoto');
-  const fileName=document.getElementById('receiptFileName');
-  if(photo&&fileName){photo.addEventListener('change',function(){fileName.textContent=this.files&&this.files[0]?this.files[0].name:'No file selected';});}
-  form.addEventListener('submit',function(e){e.preventDefault();modal.classList.add('show');modal.setAttribute('aria-hidden','false');});
-  ok.addEventListener('click',function(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');if(typeof window.GrindNextNavigate==='function'){window.GrindNextNavigate('home');}else{location.hash='#home';window.scrollTo({top:0,behavior:'smooth'});}});
- }
 })();
 </script>
 </body></html>
