@@ -1522,7 +1522,7 @@ async function loadWallet(){
   .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
  document.getElementById("myTopups").innerHTML=reqError
   ? "Could not load requests: "+safeText(reqError.message)
-  : (requests.length?requests.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_php))}</strong> — ${safeText(r.payment_method)}<br>Payment reference: ${safeText(r.reference_number||"Not provided")}<br><span class="status-${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}</div>`).join(""):"No top-up requests yet.");
+  : (requests.length?requests.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_php))}</strong> — ${safeText(r.payment_method)}<br>Submission reference: ${safeText(r.reference_number||"Not provided")}<br><span class="status-${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}</div>`).join(""):"No top-up requests yet.");
  const {data:ledger,error:ledgerError}=await supabaseClient.from("wallet_ledger")
   .select("transaction_type,credits_change,balance_after,description,created_at")
   .eq("user_id",currentUser.id).order("created_at",{ascending:false});
@@ -1677,7 +1677,7 @@ async function submitTopup(){
   if(uploadError)throw uploadError;
   const {error:insertError}=await supabaseClient.from("topup_requests").insert({
    user_id:currentUser.id,amount_php:amount,credits_requested:amount,
-   payment_method:method,reference_number:"Receipt attached",account_name:accountName,
+   payment_method:method,reference_number:`GN-${crypto.randomUUID()}`,account_name:accountName,
    account_number:accountNumber,receipt_path:uploadedPath,status:"pending"
   });
   if(insertError)throw insertError;
@@ -1708,7 +1708,7 @@ async function loadAdminTopups(){
   let receiptLink='';
   if(r.receipt_path){
    const {data:signed,error:signedError}=await supabaseClient.storage.from('topup-receipts').createSignedUrl(r.receipt_path,300);
-   receiptLink=signedError?'<p class="muted">Receipt preview unavailable: '+safeText(signedError.message)+'</p>':`<a class="receipt-admin-link" href="${safeText(signed.signedUrl)}" target="_blank" rel="noopener noreferrer">View payment receipt</a>`;
+   receiptLink=signedError?'<p class="muted">Receipt preview unavailable: '+safeText(signedError.message)+'</p>':`<a class="receipt-admin-link" href="${safeText(signed.signedUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block"><img src="${safeText(signed.signedUrl)}" alt="Receipt for this ${money(Number(r.amount_php))} top-up request" loading="lazy" style="display:block;max-width:220px;max-height:300px;object-fit:contain;border-radius:10px;margin-bottom:8px">Open full receipt</a>`;
   }else{receiptLink='<p class="muted">No receipt image attached to this request.</p>';}
   return `<div class="wallet-row">
    <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
