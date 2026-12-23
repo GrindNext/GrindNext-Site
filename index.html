@@ -1741,7 +1741,7 @@ if(gnTestReceiptInput){gnTestReceiptInput.addEventListener("change",()=>{
 });}
 async function loadReceiptDuplicateTestHistory(){
  const target=document.getElementById("gnReceiptTestHistory");if(!target||!supabaseClient)return;
- const {data,error}=await supabaseClient.from("topup_receipt_test_codes").select("reference_code,created_at").order("created_at",{ascending:false}).limit(20);
+ const {data,error}=await supabaseClient.from("receipt_reference_tests").select("reference_code,created_at").order("created_at",{ascending:false}).limit(20);
  if(error){target.textContent="Test history unavailable: "+safeText(error.message);return;}
  target.innerHTML=data?.length?data.map(x=>`<div class="wallet-row"><strong>${safeText(x.reference_code)}</strong><br><small>${new Date(x.created_at).toLocaleString()}</small></div>`).join(""):"No test references recorded yet.";
 }
@@ -1755,7 +1755,7 @@ async function runReceiptDuplicateTest(){
  try{
   const {data:isAdmin,error:adminError}=await supabaseClient.rpc("is_wallet_admin");
   if(adminError||!isAdmin)throw new Error("Admin access is required for this test.");
-  const {error}=await supabaseClient.from("topup_receipt_test_codes").insert({reference_code:code});
+  const {error}=await supabaseClient.from("receipt_reference_tests").insert({reference_code:code});
   if(error){
    if(error.code==="23505")status.textContent="🚫 DUPLICATE DETECTED — this test Reference Code was already recorded. No wallet was credited and no real top-up was created.";
    else throw error;
