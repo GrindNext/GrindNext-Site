@@ -425,6 +425,15 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .gn-legal-draft{display:inline-block;margin-bottom:8px;padding:4px 8px;border-radius:20px;border:1px solid rgba(255,190,90,.4);color:#ffd18a;font-size:10px;font-weight:800;letter-spacing:.04em}
 .gn-legal-warning{padding:11px 12px;border-radius:11px;background:rgba(255,174,64,.09);border:1px solid rgba(255,174,64,.25);color:#ffd18a;font-size:11px;line-height:1.55;margin-top:12px}
 
+
+/* V89 premium, larger receipt submission card */
+#receiptSubmissionPreview{position:relative;overflow:hidden;margin:24px 0 30px!important;padding:26px 22px 28px!important;border:1px solid rgba(50,210,255,.58)!important;border-radius:26px!important;background:radial-gradient(ellipse at 90% 0%,rgba(155,62,255,.24),transparent 42%),linear-gradient(155deg,#101f43 0%,#0a142d 58%,#10102b 100%)!important;box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)!important}
+#receiptSubmissionPreview:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#20dfff,#7865ff,#ee4ec8)}
+.receipt-visual-head{display:flex;align-items:center;gap:17px;margin-bottom:22px}.receipt-visual-icon{width:66px;height:66px;flex:0 0 66px;display:grid;place-items:center;border-radius:21px;background:linear-gradient(135deg,#20dfff,#7659f5 65%,#d94ed0);color:#071329;font-size:35px;font-weight:1000;box-shadow:0 8px 28px #20dfff35}.receipt-visual-head .kicker{font-size:11px;letter-spacing:2px}.receipt-visual-head h3{font-size:clamp(23px,6vw,30px)!important;line-height:1.15;margin:5px 0 7px!important;color:#fff}.receipt-visual-head p{margin:0;color:#b9c8e6;font-size:14px;line-height:1.55}
+.receipt-preview-alert{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;margin:0 0 23px;border:1px solid rgba(255,211,107,.32);border-radius:16px;background:linear-gradient(110deg,rgba(255,211,107,.10),rgba(255,255,255,.025));color:#ffe4a5}.receipt-preview-alert>span{font-size:22px;line-height:1.2}.receipt-preview-alert strong,.receipt-preview-alert small{display:block}.receipt-preview-alert strong{font-size:14px;margin-bottom:3px}.receipt-preview-alert small{font-size:12px;line-height:1.55;color:#d5c9a8}
+.receipt-premium-form{display:grid;gap:19px}.receipt-field label{display:block;margin:0 0 9px!important;color:#eaf3ff!important;font-size:15px!important;font-weight:800;letter-spacing:.1px}.receipt-field input:not([type=file]){width:100%!important;min-height:58px!important;padding:15px 16px!important;border:1px solid #46628f!important;border-radius:15px!important;background:#070f25!important;color:#fff!important;font-size:16px!important;outline:none;box-shadow:inset 0 2px 8px #0004}.receipt-field input:focus{border-color:#2bdfff!important;box-shadow:0 0 0 3px #20dfff20,0 0 20px #20dfff12}.receipt-field input::placeholder{color:#8293b4}.receipt-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none}.receipt-upload{min-height:155px;padding:20px 14px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #5275b4;border-radius:19px;background:linear-gradient(145deg,rgba(25,54,99,.72),rgba(17,25,55,.88));text-align:center;cursor:pointer;transition:.2s}.receipt-upload:active{transform:scale(.99);border-color:#29ddff}.receipt-upload-icon{width:47px;height:47px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#22dfff,#8661ff);color:#071329;font-size:30px;font-weight:900}.receipt-upload strong{font-size:16px;color:#fff}.receipt-upload small{font-size:12px;line-height:1.4;color:#aebfe0}.receipt-file-name{max-width:100%;overflow-wrap:anywhere;color:#53e4ff;font-size:12px;font-weight:750}.receipt-preview-local{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid #3d5682;border-radius:15px;background:#070f25;color:#aebfe0;font-size:12px;line-height:1.55}.receipt-preview-local span:first-child{font-size:19px}.receipt-submit-btn{width:100%;min-height:62px!important;padding:15px 19px!important;border-radius:17px!important;display:flex!important;justify-content:space-between!important;font-size:17px!important;font-weight:950!important;letter-spacing:.7px;box-shadow:0 9px 28px #7857ff40,0 0 20px #20dfff25}.receipt-submit-btn b{font-size:24px}.receipt-submit-btn span{flex:1;text-align:center}
+@media(min-width:700px){#receiptSubmissionPreview{padding:32px!important}.receipt-premium-form{gap:22px}.receipt-upload{min-height:175px}}
+@media(max-width:390px){#receiptSubmissionPreview{padding:21px 16px!important;border-radius:21px!important}.receipt-visual-icon{width:56px;height:56px;flex-basis:56px;border-radius:17px}.receipt-visual-head{gap:13px}.receipt-field input:not([type=file]){min-height:56px!important}.receipt-upload{min-height:145px}}
 </style>
 
 <style id="gn-branded-alert-style">
@@ -788,14 +797,17 @@ html, body {
  receiptPreview.id = 'receiptSubmissionPreview';
  receiptPreview.style.marginTop = '15px';
  receiptPreview.innerHTML = `
-  <div class="kicker">PAYMENT SUPPORT</div><h3>Submit Receipt</h3>
-  <p class="muted">Preview only. No information or receipt image will be sent to an administrator.</p>
-  <form id="receiptPreviewForm">
-   <label for="receiptSenderName">Account Name</label><input id="receiptSenderName" type="text" placeholder="Enter account name" required>
-   <label for="receiptSenderNumber">Account Number</label><input id="receiptSenderNumber" type="tel" inputmode="numeric" placeholder="Enter account number" required>
-   <label for="receiptPhoto">Insert Your Receipt Photo</label><input id="receiptPhoto" type="file" accept="image/*" required>
-   <p class="note">Demo only — selected details and image remain on this device and are not uploaded.</p>
-   <button class="btn primary" type="submit" style="width:100%">SUBMIT</button>
+  <div class="receipt-visual-head">
+   <div class="receipt-visual-icon" aria-hidden="true">▣</div>
+   <div><div class="kicker">PAYMENT SUPPORT</div><h3>Submit Payment Receipt</h3><p>Provide your sender details and attach a clear payment receipt.</p></div>
+  </div>
+  <div class="receipt-preview-alert"><span>ⓘ</span><div><strong>Preview mode</strong><small>This form is for interface preview only. Details and receipt images are not transmitted to an administrator.</small></div></div>
+  <form id="receiptPreviewForm" class="receipt-premium-form">
+   <div class="receipt-field"><label for="receiptSenderName">GCash Account Name</label><input id="receiptSenderName" type="text" placeholder="Enter the sender's full name" autocomplete="name" required></div>
+   <div class="receipt-field"><label for="receiptSenderNumber">GCash Account Number</label><input id="receiptSenderNumber" type="tel" inputmode="numeric" placeholder="09XXXXXXXXX" autocomplete="tel" required></div>
+   <div class="receipt-field"><label for="receiptPhoto">Payment Receipt Image</label><label class="receipt-upload" for="receiptPhoto"><span class="receipt-upload-icon">↑</span><strong>Choose Receipt Photo</strong><small>JPG or PNG · Select a clear screenshot of your payment</small><span class="receipt-file-name" id="receiptFileName">No file selected</span></label><input class="receipt-file-input" id="receiptPhoto" type="file" accept="image/*" required></div>
+   <div class="receipt-preview-local"><span>🔒</span><span>Your selected information stays on this device in this preview. Nothing is uploaded or sent.</span></div>
+   <button class="btn primary receipt-submit-btn" type="submit"><span>SUBMIT RECEIPT</span><b>→</b></button>
   </form>`;
  screens.profile.appendChild(receiptPreview);
 
@@ -1827,6 +1839,9 @@ updateHeaderAuthState(false);
  const modal=document.getElementById('receiptPreviewNotice');
  const ok=document.getElementById('receiptPreviewOk');
  if(form&&modal&&ok){
+  const photo=document.getElementById('receiptPhoto');
+  const fileName=document.getElementById('receiptFileName');
+  if(photo&&fileName){photo.addEventListener('change',function(){fileName.textContent=this.files&&this.files[0]?this.files[0].name:'No file selected';});}
   form.addEventListener('submit',function(e){e.preventDefault();modal.classList.add('show');modal.setAttribute('aria-hidden','false');});
   ok.addEventListener('click',function(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');if(typeof window.GrindNextNavigate==='function'){window.GrindNextNavigate('home');}else{location.hash='#home';window.scrollTo({top:0,behavior:'smooth'});}});
  }
