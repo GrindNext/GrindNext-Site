@@ -1970,7 +1970,11 @@ function renderWithdrawalRows(rows){
  const host=document.getElementById("myWithdrawals");
  if(!host)return;
  if(!rows||!rows.length){host.textContent="No withdrawal requests yet.";return;}
- host.innerHTML=rows.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_credits))}</strong> · ${safeText(r.payout_method)}<br>Recipient: ${safeText(r.account_name)} · ${safeText(r.account_number_masked||"••••") }<br><span class="withdraw-status ${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}${r.admin_note?`<br>Admin note: ${safeText(r.admin_note)}`:""}</div>`).join("");
+ host.innerHTML=rows.map(r=>{
+  const status=String(r.status||"pending").toLowerCase();
+  const displayStatus=status==="pending"?"PROCESSING":status.toUpperCase();
+  return `<div class="wallet-row"><strong>${money(Number(r.amount_credits))}</strong> · ${safeText(r.payout_method)}<br>Recipient: ${safeText(r.account_name)} · ${safeText(r.account_number_masked||"••••")}<br><span class="withdraw-status ${safeText(status)}">${displayStatus}</span> · ${new Date(r.created_at).toLocaleString()}${r.admin_note?`<br>Admin note: ${safeText(r.admin_note)}`:""}</div>`;
+ }).join("");
 }
 async function loadMyWithdrawals(){
  const host=document.getElementById("myWithdrawals");if(!host||!currentUser)return;
@@ -1992,17 +1996,31 @@ async function submitWithdrawalRequest(){
   const {data,error}=await supabaseClient.rpc("submit_withdrawal_request",{p_amount:amount,p_payout_method:selectedWithdrawMethod,p_account_name:accountName,p_account_number:accountNumber.replace(/[\s-]/g,"")});
   if(error)throw error;
   feedback.textContent="Withdrawal request submitted. Your credits are reserved while the admin reviews it.";
+  alert("Withdrawal Request Submitted Successfully!\\n\\nYour request is now PROCESSING. ₱"+amount.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})+" has been reserved from your available wallet balance. Please wait for admin review.");
   document.getElementById("withdrawAmount").value="";document.getElementById("withdrawAccountName").value="";document.getElementById("withdrawAccountNumber").value="";
   await loadWallet();await loadMyWithdrawals();
  }catch(e){feedback.textContent="Could not submit request: "+e.message;}
  finally{button.disabled=false;button.innerHTML="↗ Submit Withdrawal Request";}
 }
+async function copyWithdrawalNumber(number,button){
+ const value=String(number||"").replace(/[^0-9]/g,"");
+ if(!value){alert("No valid payout number is available.");return;}
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}
+  else{
+   const field=document.createElement("textarea");field.value=value;field.setAttribute("readonly","");
+   field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+   const ok=document.execCommand("copy");field.remove();if(!ok)throw new Error("Copy unavailable");
+  }
+  const old=button?button.textContent:"Copy Number";if(button){button.textContent="Copied!";setTimeout(()=>button.textContent=old,1600);}
+ }catch(e){alert("Could not copy automatically. Please select and copy this number: "+value);}
+}
 async function loadAdminWithdrawals(){
  const host=document.getElementById("adminWithdrawals");if(!host)return;
- const {data,error}=await supabaseClient.from("withdrawal_requests").select("id,user_id,amount_credits,payout_method,account_name,account_number,status,created_at,status").in("status",["pending","processing"]).order("created_at",{ascending:true}).limit(100);
+ const {data,error}=await supabaseClient.from("withdrawal_requests").select("id,user_id,amount_credits,payout_method,account_name,account_number,status,created_at").in("status",["pending","processing"]).order("created_at",{ascending:true}).limit(100);
  if(error){host.textContent="Unable to load withdrawal requests: "+error.message;return;}
  if(!data.length){host.textContent="No pending withdrawal requests.";return;}
- host.innerHTML=data.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_credits))}</strong> · ${safeText(r.payout_method)}<br>Member: ${safeText(r.user_id)}<br>Account name: ${safeText(r.account_name)}<br>Account number: ${safeText(r.account_number)}<br>Submitted: ${new Date(r.created_at).toLocaleString()}<br><span class="withdraw-status ${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span><div class="admin-withdraw-actions">${r.status==="pending"?`<button class="btn primary" onclick="adminProcessWithdrawal('${r.id}')">Approve for payout</button>`:""}<button class="btn primary" onclick="adminMarkWithdrawalPaid('${r.id}')">Mark Paid</button><button class="btn" style="border-color:#ff9b9b;color:#ffb0b0" onclick="adminRejectWithdrawal('${r.id}')">Reject & Refund</button></div></div>`).join("");
+ host.innerHTML=data.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_credits))}</strong> · ${safeText(r.payout_method)}<br>Member ID: <small>${safeText(r.user_id)}</small><br>Account name: ${safeText(r.account_name)}<br>Account number: <strong>${safeText(r.account_number)}</strong> <button type="button" class="btn" onclick="copyWithdrawalNumber('${safeText(r.account_number)}',this)">Copy Number</button><br>Submitted: ${new Date(r.created_at).toLocaleString()}<br><span class="withdraw-status ${safeText(r.status)}">${r.status==="pending"?"PROCESSING":safeText(r.status.toUpperCase())}</span><div class="admin-withdraw-actions">${r.status==="pending"?`<button class="btn primary" onclick="adminProcessWithdrawal('${r.id}')">Approve for payout</button>`:""}<button class="btn primary" onclick="adminMarkWithdrawalPaid('${r.id}')">Mark Paid</button><button class="btn" style="border-color:#ff9b9b;color:#ffb0b0" onclick="adminRejectWithdrawal('${r.id}')">Reject & Refund</button></div></div>`).join("");
 }
 async function adminProcessWithdrawal(id){
  if(!confirm("Approve this request for manual payout? This does not send money. You must still transfer funds manually and mark Paid only after verifying the transfer."))return;
