@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#070b19">
 <meta name="description" content="GrindNext — Grow Together, Build Tomorrow.">
-<title>GrindNext | Grow Together, Build Tomorrow</title>
+<title>GrindNext V95 | Grow Together, Build Tomorrow</title>
 <style>
 :root{--bg:#070b19;--panel:#111b35;--text:#f4f7ff;--muted:#aab6d0;--line:#ffffff20;--cyan:#27d9ff;--purple:#a855f7;--gold:#ffd36b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29205b 0,transparent 35%),radial-gradient(ellipse at 0% 45%,#082a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
@@ -490,6 +490,15 @@ html, body {
 .gn-leaderboard-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px}.gn-leaderboard-trophy{font-size:32px}.gn-leaderboard-kicker{font-size:11px;letter-spacing:2px;color:#67e8ff;font-weight:800}.gn-leaderboard-heading h3{margin:3px 0;font-size:21px;color:#fff}.gn-leaderboard-heading p,.gn-leaderboard-status{margin:3px 0;color:#b8c7e8;font-size:13px}.gn-leaderboard-table-wrap{overflow-x:auto}.gn-leaderboard-table{width:100%;border-collapse:collapse;color:#f7f8ff;font-size:14px}.gn-leaderboard-table th,.gn-leaderboard-table td{padding:10px 8px;border-bottom:1px solid rgba(149,169,220,.2);text-align:left}.gn-leaderboard-table th{color:#9ceeff;font-size:12px}.gn-leaderboard-table td:first-child,.gn-leaderboard-table th:first-child{width:58px}.gn-leaderboard-table td:last-child,.gn-leaderboard-table th:last-child{text-align:right}.gn-leaderboard-empty{text-align:center!important;color:#aebbd5!important;padding:18px!important}
 .active-bot-days{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:9px 0 6px;color:#dbe8ff;font-size:13px}.active-bot-days strong{color:#78edff}.active-bot-remaining{color:#aab9d8;font-size:12px;margin-top:5px}
 @media(max-width:600px){.gn-leaderboard-panel{padding:14px}.gn-leaderboard-heading h3{font-size:18px}.gn-leaderboard-table{font-size:13px}.gn-leaderboard-table th,.gn-leaderboard-table td{padding:9px 6px}}
+
+/* V95: restored monthly reward calendar and legal sections */
+.gn-reward-calendar{margin:18px 0 16px;padding:14px;border:1px solid rgba(39,217,255,.42);border-radius:20px;background:linear-gradient(145deg,rgba(8,27,57,.96),rgba(20,13,48,.98));box-shadow:0 0 22px rgba(39,217,255,.08),inset 0 0 24px rgba(168,56,255,.06)}
+.gn-calendar-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.gn-calendar-kicker{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#36e3ff}.gn-calendar-topline h4{margin:4px 0 0;color:#f6f7ff;font-size:17px}.gn-calendar-month-total{font-size:11px;font-weight:800;color:#7cf0b0;background:#073c32;border:1px solid #17c98566;padding:6px 9px;border-radius:20px;white-space:nowrap}
+.gn-calendar-nav{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin:10px 0 12px}.gn-calendar-nav strong{text-align:center;color:#f5f6ff;font-size:17px}.gn-calendar-nav button{height:38px;border-radius:50%;border:1px solid #2bcfff88;background:#111d42;color:#7eeaff;font-size:27px;line-height:1;cursor:pointer}.gn-calendar-nav button:disabled{opacity:.35;cursor:not-allowed}
+.gn-calendar-weekdays,.gn-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.gn-calendar-weekdays{margin-bottom:6px}.gn-calendar-weekdays span{text-align:center;color:#8fa8cf;font-size:10px;font-weight:800;padding:5px 0}.gn-calendar-day{min-width:0;min-height:55px;border:1px solid #34446e;border-radius:10px;background:rgba(14,24,54,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#eaf1ff;font-size:11px;font-weight:800}.gn-calendar-day .gn-calendar-daynum{font-size:12px}.gn-calendar-day .gn-calendar-state{font-size:15px;line-height:1}.gn-calendar-day.claimed{border-color:#14c982;background:linear-gradient(145deg,#064c3b,#092c38);color:#8effbd}.gn-calendar-day.today{border:2px solid #c15bff;box-shadow:0 0 13px #a83cff99;background:linear-gradient(145deg,#32136e,#16245b);color:#fff}.gn-calendar-day.today.claimed{border-color:#c15bff;background:linear-gradient(145deg,#173d55,#25105a)}.gn-calendar-day.upcoming{color:#9aa8c6;background:#101a39;border-color:#303c61}.gn-calendar-day.missed{color:#7d8ca9;background:#0c1630;border-color:#253353}.gn-calendar-day.empty{border:0;background:transparent;min-height:0}.gn-calendar-empty-state{grid-column:1/-1;padding:22px 8px;text-align:center;color:#9eafce;font-size:12px}.gn-calendar-legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:12px;color:#aebbd6;font-size:10px}.gn-calendar-legend span{display:flex;align-items:center;gap:5px}.gn-legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.gn-legend-dot.claimed{background:#21d98b}.gn-legend-dot.today{background:#bd56ff}.gn-legend-dot.locked{background:#6b7897}
+.gn-reward-history{margin-top:12px;padding-top:12px;border-top:1px solid rgba(130,170,220,.22)}.gn-reward-history-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.gn-reward-history-heading strong{color:#f3f6ff;font-size:15px}.gn-reward-history-heading strong span{color:#38e2ff;margin-right:6px}.gn-reward-history-heading button{border:0;background:transparent;color:#35e6ff;font-weight:850;font-size:12px;cursor:pointer;padding:8px}.gn-reward-history .wallet-row{padding:10px 0;border-bottom:1px solid rgba(130,170,220,.18);line-height:1.55}.gn-reward-history .wallet-row:last-child{border-bottom:0}
+.gn-legal-draft{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:12px;background:#45320d;color:#ffd67b;font-size:9px;letter-spacing:.3px;vertical-align:middle}.gn-legal-item p+p{margin-top:8px}.gn-legal-item strong{color:#f3f6ff}
+@media(max-width:390px){.gn-calendar-day{min-height:48px;border-radius:8px;font-size:10px}.gn-calendar-weekdays span{font-size:9px}.gn-calendar-grid{gap:4px}.gn-reward-calendar{padding:10px}}
 </style>
 </head>
 <body>
@@ -536,7 +545,14 @@ html, body {
 <div class="panel rewards-panel" style="margin-top:15px">
  <div class="reward-heading"><div><div class="kicker">MEMBER REWARDS</div><h3>Daily Login Rewards</h3><p class="muted">Claim ₱5 once per Philippine calendar day.</p></div><div class="reward-amount">₱5 <small>/ day</small></div></div>
  <div class="reward-actions"><button class="btn primary" id="claimDailyReward" onclick="claimDailyReward()">Claim ₱5 Daily Reward</button><span id="dailyRewardStatus" class="muted" role="status">Log in to check today's reward.</span></div>
- <div class="reward-history"><strong>Reward History</strong><div id="rewardHistory" class="muted">Log in to view your reward claims.</div></div>
+ <section class="gn-reward-calendar" aria-label="Monthly daily login reward calendar">
+  <div class="gn-calendar-topline"><div><span class="gn-calendar-kicker">YOUR REWARD TRACKER</span><h4>Daily Login Calendar</h4></div><span class="gn-calendar-month-total" id="gnCalendarMonthTotal">0 claimed</span></div>
+  <div class="gn-calendar-nav"><button type="button" aria-label="Previous month" onclick="changeRewardCalendarMonth(-1)">‹</button><strong id="gnCalendarMonthLabel">Loading month…</strong><button type="button" aria-label="Next month" onclick="changeRewardCalendarMonth(1)">›</button></div>
+  <div class="gn-calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+  <div class="gn-calendar-grid" id="gnRewardCalendarGrid"><div class="gn-calendar-empty-state">Log in to view your reward calendar.</div></div>
+  <div class="gn-calendar-legend"><span><i class="gn-legend-dot claimed"></i> Claimed</span><span><i class="gn-legend-dot today"></i> Today</span><span><i class="gn-legend-dot locked"></i> Upcoming</span></div>
+ </section>
+ <div class="reward-history gn-reward-history"><div class="gn-reward-history-heading"><strong><span aria-hidden="true">◷</span> Daily Login Reward History</strong><button type="button" id="gnRewardHistoryToggle" onclick="toggleRewardHistory()">View All ›</button></div><div id="rewardHistory" class="muted">Log in to view your reward claims.</div></div>
  <p class="note">New eligible accounts may receive a one-time ₱30 registration bonus. Rewards are subject to server-side eligibility checks and are credited to Wallet Credits only once.</p>
 </div>
 <div class="features" style="margin-top:15px">
@@ -565,6 +581,9 @@ html, body {
    <article class="gn-notice-item"><h4>Financial Product and Risk Notice</h4><p>Any future financial product must clearly explain its business model, risks, fees, and legal structure and meet applicable regulatory requirements. Returns are not guaranteed. This preview does not provide investment services.</p></article>
    <article class="gn-notice-item"><h4>Wallet and Payment Notice</h4><p>Wallet balances are based on approved transactions only. A top-up request is not proof of payment. The administrator must independently verify the actual payment before wallet credits are added.</p></article>
    <article class="gn-notice-item"><h4>Bot Activation Notice</h4><p>Submitting a bot activation request does not mean that a bot has been activated or that earnings are due. Requests are subject to review and confirmation.</p></article>
+   <article class="gn-notice-item gn-legal-item"><h4>Terms &amp; Conditions <span class="gn-legal-draft">Draft for legal review</span></h4><p><strong>Use of the platform.</strong> By creating an account or using GrindNext, members agree to provide accurate information, protect their login credentials, and use the platform lawfully. Members must not impersonate others, manipulate referrals, submit false payment proofs, exploit technical issues, or interfere with platform security.</p><p><strong>Wallet and payments.</strong> A top-up is credited only after an administrator independently verifies the payment. A submitted receipt is a request for review, not confirmation of payment. Withdrawals are subject to the displayed minimum, available balance, verification, and the platform's review process. Pending amounts may be reserved until a request is completed or rejected.</p><p><strong>Rewards and referrals.</strong> Daily and registration rewards are subject to eligibility checks, limits, and availability. Referral counts are limited to valid direct referrals. GrindNext may investigate suspected duplicate, fraudulent, or abusive activity.</p><p><strong>Changes and suspension.</strong> Platform features, rules, and availability may change where reasonably necessary for security, maintenance, or compliance. Accounts may be restricted while suspected fraud or policy violations are reviewed. Nothing in these draft terms overrides rights that cannot legally be waived.</p></article>
+   <article class="gn-notice-item gn-legal-item"><h4>Privacy Policy <span class="gn-legal-draft">Draft for legal review</span></h4><p>GrindNext may process account details, contact information, wallet and transaction records, referral activity, support messages, and payment proof images to operate the service, verify transactions, prevent fraud, provide support, and maintain security. Access to payment receipts should be restricted to authorized administrators who need them for verification.</p><p>Information should be retained only as long as needed for the stated purposes or applicable legal requirements. Members may contact the platform administrator to request access, correction, or assistance with personal information, subject to applicable law. GrindNext should not publish private account details or payment receipts in public areas.</p><p>This is a draft notice and must be completed with the operator's legal identity, contact details, retention periods, lawful bases, data-subject procedures, and any relevant service providers before publication.</p></article>
+   <article class="gn-notice-item gn-legal-item"><h4>Risk Disclosure <span class="gn-legal-draft">Draft for legal review</span></h4><p>Use of GrindNext involves technology, account, payment, operational, and cybersecurity risks. Wallet credits are not a bank deposit and should not be represented as insured funds. Displayed bot examples, cycle timers, projections, or illustrative figures are not guarantees of profit, earnings, or repayment.</p><p>Members should not deposit money they cannot afford to lose and should independently assess the platform and its legal status before making payments. A timer or active-bot display is a tracking interface only; it does not itself prove that income has been generated or that a payout is owed.</p><p>These statements are not a substitute for required registrations, licenses, permits, or regulatory approvals. Obtain qualified Philippine legal and regulatory review before accepting public deposits, offering investment-like products, or promising returns.</p></article>
   </div>
  </details>
 </div>
@@ -1371,21 +1390,70 @@ function walletMessage(message,isError=false){
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+let gnRewardCalendarMonth = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Manila"}));
+let gnRewardHistoryExpanded = false;
+let gnRewardRowsCache = [];
+function gnManilaDateKey(value){return new Date(value).toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});}
+function gnManilaTodayKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function changeRewardCalendarMonth(delta){
+ gnRewardCalendarMonth=new Date(gnRewardCalendarMonth.getFullYear(),gnRewardCalendarMonth.getMonth()+Number(delta),1);
+ renderRewardCalendar(gnRewardRowsCache);
+}
+function renderRewardCalendar(rows){
+ const grid=document.getElementById("gnRewardCalendarGrid");
+ const label=document.getElementById("gnCalendarMonthLabel");
+ const total=document.getElementById("gnCalendarMonthTotal");
+ if(!grid||!label)return;
+ const year=gnRewardCalendarMonth.getFullYear(), month=gnRewardCalendarMonth.getMonth();
+ label.textContent=gnRewardCalendarMonth.toLocaleDateString("en-PH",{month:"long",year:"numeric"});
+ const today=gnManilaTodayKey();
+ const claimed=new Set((rows||[]).filter(x=>x.reward_type==="daily_login").map(x=>gnManilaDateKey(x.created_at)));
+ const count=[...claimed].filter(key=>key.startsWith(`${year}-${String(month+1).padStart(2,"0")}-`)).length;
+ if(total)total.textContent=`${count} claimed`;
+ const firstDay=new Date(Date.UTC(year,month,1)).getUTCDay();
+ const daysInMonth=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+ let html="";
+ for(let i=0;i<firstDay;i++)html+='<div class="gn-calendar-day empty" aria-hidden="true"></div>';
+ for(let day=1;day<=daysInMonth;day++){
+  const key=`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  const isClaimed=claimed.has(key),isToday=key===today,isFuture=key>today;
+  const state=isClaimed?"claimed":(isToday?"today":(isFuture?"upcoming":"missed"));
+  const icon=isClaimed?"✓":(isFuture?"🔒":(isToday?"●":"–"));
+  const labelText=isClaimed?"Claimed":(isToday?"Today":(isFuture?"Upcoming":"Not claimed"));
+  html+=`<div class="gn-calendar-day ${state}" aria-label="${key}: ${labelText}"><span class="gn-calendar-daynum">${day}</span><span class="gn-calendar-state" aria-hidden="true">${icon}</span></div>`;
+ }
+ grid.innerHTML=html;
+}
+function toggleRewardHistory(){
+ gnRewardHistoryExpanded=!gnRewardHistoryExpanded;
+ renderRewardHistoryList();
+}
+function renderRewardHistoryList(){
+ const history=document.getElementById("rewardHistory");
+ const toggle=document.getElementById("gnRewardHistoryToggle");
+ if(!history)return;
+ const rows=gnRewardRowsCache||[];
+ const shown=gnRewardHistoryExpanded?rows:rows.slice(0,3);
+ history.innerHTML=rows.length?shown.map(x=>`<div class="wallet-row"><strong>+₱${Number(x.credits).toLocaleString("en-PH")} Wallet Credits</strong><br>${safeText(x.reward_type==="registration"?"Registration Bonus":"Daily Login Reward")} · ${new Date(x.created_at).toLocaleString("en-PH",{timeZone:"Asia/Manila"})}</div>`).join(""):'<div class="muted">No reward claims yet.</div>';
+ if(toggle){toggle.hidden=rows.length<=3;toggle.textContent=gnRewardHistoryExpanded?"Show Less ‹":"View All ›";}
+}
 async function loadRewardHistory(){
  const status=document.getElementById("dailyRewardStatus");
  const history=document.getElementById("rewardHistory");
  const button=document.getElementById("claimDailyReward");
- if(!currentUser){status.textContent="Log in to claim your daily reward.";button.disabled=true;return;}
+ if(!currentUser){status.textContent="Log in to claim your daily reward.";button.disabled=true;gnRewardRowsCache=[];renderRewardCalendar([]);if(history)history.textContent="Log in to view your reward claims.";return;}
  button.disabled=false;
  const {data,error}=await supabaseClient.from("wallet_reward_claims")
   .select("reward_type,credits,created_at").eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false}).limit(10);
- if(error){status.textContent="Reward service needs database setup.";history.textContent=error.message;return;}
- const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});
- const claimed=(data||[]).some(x=>x.reward_type==="daily_login" && new Date(x.created_at).toLocaleDateString("en-CA",{timeZone:"Asia/Manila"})===today);
+  .order("created_at",{ascending:false}).limit(1000);
+ if(error){status.textContent="Reward service needs database setup.";history.textContent=error.message;renderRewardCalendar([]);return;}
+ gnRewardRowsCache=data||[];
+ const today=gnManilaTodayKey();
+ const claimed=gnRewardRowsCache.some(x=>x.reward_type==="daily_login"&&gnManilaDateKey(x.created_at)===today);
  status.textContent=claimed?"Today's ₱5 reward has already been claimed.":"Your ₱5 daily reward is ready to claim.";
  button.disabled=claimed;
- history.innerHTML=(data||[]).length?(data||[]).map(x=>`<div class="wallet-row"><strong>+₱${Number(x.credits).toLocaleString("en-PH")} Wallet Credits</strong><br>${safeText(x.reward_type==="registration"?"Registration Bonus":"Daily Login Reward")} · ${new Date(x.created_at).toLocaleString()}</div>`).join(""):"No reward claims yet.";
+ renderRewardCalendar(gnRewardRowsCache);
+ renderRewardHistoryList();
 }
 async function claimDailyReward(){
  if(!currentUser){openModal("login");return;}
