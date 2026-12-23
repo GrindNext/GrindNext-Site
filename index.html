@@ -411,6 +411,22 @@ input,select,textarea{border-color:#35527d!important;background:#070d20!importan
 .gn-profile-socials a.gn-telegram{background:#229ed9}
 .gn-profile-socials a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
+
+
+/* GrindNext active robot identity and output display */
+.active-bot-identity{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #3d77a866;border-radius:16px;background:linear-gradient(125deg,#10284b,#17183e 72%,#20204b);margin-bottom:12px}
+.active-bot-robot{width:66px;height:66px;flex:0 0 66px;display:grid;place-items:center;border-radius:17px;background:radial-gradient(circle at 35% 25%,#285d83,#111b3c 72%);border:1px solid #4bdcff88;box-shadow:0 0 20px #27d9ff20;font-size:38px}
+.active-bot-identity-copy{min-width:0;flex:1}
+.active-bot-kicker{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#72dfff}
+.active-bot-name{font-size:18px;font-weight:950;color:#f3f8ff;overflow-wrap:anywhere;margin:3px 0}
+.active-bot-price{font-size:12px;color:#a9c5e8;font-weight:750}
+.active-bot-status{font-size:9px;letter-spacing:.7px;font-weight:950;padding:6px 8px;border-radius:20px;background:#123d38;color:#83f0c5;border:1px solid #46d7a866;white-space:nowrap}
+.active-bot-output-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.active-bot-output{padding:13px 12px;border-radius:13px;background:linear-gradient(145deg,#10233e,#141a36);border:1px solid #35c8e955;min-width:0}
+.active-bot-output span{display:block;font-size:11px;color:#a9bddb;font-weight:750;margin-bottom:7px}
+.active-bot-output strong{display:block;font-size:clamp(17px,4.8vw,23px);font-weight:950;color:#73e8ff;overflow-wrap:anywhere}
+.active-bot-output-note{font-size:10px;line-height:1.5;color:#a9b5cb;margin:0 1px 12px}
+@media(max-width:380px){.active-bot-identity{gap:9px;padding:10px}.active-bot-robot{width:54px;height:54px;flex-basis:54px;font-size:31px}.active-bot-name{font-size:16px}.active-bot-status{font-size:8px;padding:5px 6px}}
 </style>
 
 <style id="gn-branded-alert-style">
@@ -1332,8 +1348,16 @@ function renderActiveBotCards(rows){
     const cycleRemaining=done?0:cycle-(elapsed%cycle);
     const pct=Math.min(100,(completedCycles/duration)*100);
     return `<article class="active-bot-card" data-activated-at="${start}" data-cycle-hours="${cycleHours}" data-duration-days="${duration}">
-      <div class="active-bot-top"><strong>${safeText(b.bot_name)}</strong><span class="active-bot-status">${done?"COMPLETED":"ACTIVE"}</span></div>
-      <div class="active-bot-price">${money(Number(b.package_price))}</div>
+      <div class="active-bot-identity">
+       <div class="active-bot-robot" aria-hidden="true">🤖</div>
+       <div class="active-bot-identity-copy"><div class="active-bot-kicker">YOUR ROBOT</div><div class="active-bot-name">${safeText(b.bot_name)}</div><div class="active-bot-price">${money(Number(b.package_price))} package</div></div>
+       <span class="active-bot-status">${done?"COMPLETED":"ACTIVE"}</span>
+      </div>
+      <div class="active-bot-output-grid">
+       <div class="active-bot-output"><span>Daily Output*</span><strong>${money(Number(b.package_price)*0.30)}</strong></div>
+       <div class="active-bot-output"><span>Total Output*</span><strong>${money(Number(b.package_price)*0.30*duration)}</strong></div>
+      </div>
+      <div class="active-bot-output-note">*Illustrative projection using the configured 30% daily example over ${duration} days; not guaranteed earnings or a confirmed payout.</div>
       <div class="active-bot-line"><span>Next ${cycleHours}-hour cycle</span><strong class="bot-cycle-countdown">${done?"COMPLETED":formatBotDuration(cycleRemaining)}</strong></div>
       <div class="active-bot-days"><strong class="bot-cycle-progress">Day ${day} / ${duration}</strong><span>${pct.toFixed(1)}% complete</span></div>
       <div class="active-bot-progress"><span style="width:${pct}%"></span></div>
