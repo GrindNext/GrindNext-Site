@@ -658,7 +658,9 @@ html, body {
     <label for="topupAccountName">Account Name</label><input id="topupAccountName" type="text" maxlength="120" autocomplete="name" placeholder="Name shown on payment account" required>
     <label for="topupAccountNumber">Account Number</label><input id="topupAccountNumber" type="text" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="Sender mobile/account number" required>
     <label for="topupReceiptFile">Insert Your Receipt Photo</label><input id="topupReceiptFile" type="file" accept="image/jpeg,image/png,image/webp" required>
-    <p class="muted" style="font-size:12px;margin:4px 0 0">Accepted: JPG, PNG or WEBP · Maximum 5 MB. Only authorized wallet administrators can view submitted receipts.</p>
+    <div id="topupOcrStatus" class="muted" role="status" style="font-size:13px;margin:8px 0">Receipt details will be scanned automatically after selecting an image.</div>
+    <div id="topupOcrDetails" class="wallet-row" hidden style="margin-top:8px"></div>
+    <p class="muted" style="font-size:12px;margin:4px 0 0">Accepted: JPG, PNG or WEBP · Maximum 5 MB. OCR extracts visible details only; administrator must independently verify the actual payment.</p>
    </div>
    <button class="btn primary wallet-submit-btn" style="width:100%" onclick="submitTopup()"><span aria-hidden="true">⇧</span> Submit Top Up</button>
    <p class="muted" id="topupFeedback" role="status" style="font-size:13px"></p>
@@ -1688,6 +1690,108 @@ document.querySelectorAll("#topupAmountGrid .topup-amount-option").forEach(btn=>
 document.querySelectorAll("#topupAmountGrid .topup-amount-option").forEach(btn=>{
  btn.addEventListener("click",()=>setTopupAmount(btn.dataset.amount));
 });
+let gnOcrWorkerPromise=null;
+let gnLatestReceiptScan=null;
+async function getGrindNextOcrWorker(){
+ if(gnOcrWorkerPromise)return gnOcrWorkerPromise;
+ gnOcrWorkerPromise=(async()=>{
+  if(!window.Tesseract){
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error("OCR library could not load. Check your internet connection and try again."));
+    document.head.appendChild(script);
+   });
+  }
+  if(!window.Tesseract)throw new Error("OCR engine is unavailable.");
+  return await window.Tesseract.createWorker("eng");
+ })().catch(error=>{gnOcrWorkerPromise=null;throw error;});
+ return gnOcrWorkerPromise;
+}
+function normalizeGcashReference(value){
+ return String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+}
+function extractGcashReceiptFields(text){
+ const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const joined=lines.join("\n");
+ const looksGcash=/gcash|total amount sent|sent via gcash/i.test(joined);
+ let reference="";
+ for(let i=0;i<lines.length;i++){
+  if(/ref(?:erence)?\s*(?:no\.?|number|code)?/i.test(lines[i])){
+   const match=lines[i].match(/(?:ref(?:erence)?\s*(?:no\.?|number|code)?\s*[:#.]?\s*)([A-Z0-9][A-Z0-9 -]{7,30})/i);
+   if(match)reference=normalizeGcashReference(match[1]);
+   if(!reference&&lines[i+1])reference=normalizeGcashReference(lines[i+1]).slice(0,30);
+   if(reference)break;
+  }
+ }
+ if(!reference){
+  const match=joined.match(/(?:ref(?:erence)?\s*(?:no\.?|number|code)?\s*[:#.]?\s*)([A-Z0-9][A-Z0-9 -]{8,30})/i);
+  if(match)reference=normalizeGcashReference(match[1]);
+ }
+ let amount=null;
+ const amountLine=lines.find(x=>/total amount sent|amount/i.test(x));
+ const amountSource=amountLine||joined;
+ const amountMatch=amountSource.match(/(?:total amount sent|amount)\s*[:：]?\s*(?:₱|PHP|P)?\s*([0-9][0-9,]*(?:\.[0-9]{2})?)/i);
+ if(amountMatch)amount=Number(amountMatch[1].replace(/,/g,""));
+ let transactionDateTime="";
+ const dateMatch=joined.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}(?:\s+\d{1,2}:\d{2}\s*(?:AM|PM)?)?/i)
+  ||joined.match(/\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}(?:\s+\d{1,2}:\d{2}\s*(?:AM|PM)?)?/i);
+ if(dateMatch)transactionDateTime=dateMatch[0].trim();
+ return {looksGcash,reference,amount,transactionDateTime,rawText:joined};
+}
+async function scanGcashReceipt(file){
+ const status=document.getElementById("topupOcrStatus"),details=document.getElementById("topupOcrDetails");
+ if(status)status.textContent="Scanning receipt… please wait.";
+ if(details){details.hidden=true;details.textContent="";}
+ const worker=await getGrindNextOcrWorker();
+ let imageSource;
+ if(typeof createImageBitmap==="function"){
+  const bitmap=await createImageBitmap(file);
+  const canvas=document.createElement("canvas");
+  const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d");
+  if(!ctx)throw new Error("Could not prepare receipt image for scanning.");
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  imageSource=canvas.toDataURL("image/png");
+ }else{
+  imageSource=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onload=()=>resolve(reader.result);
+   reader.onerror=()=>reject(new Error("The selected image could not be read by this browser."));
+   reader.readAsDataURL(file);
+  });
+ }
+ const result=await worker.recognize(imageSource);
+ const fields=extractGcashReceiptFields(result?.data?.text||"");
+ fields.fileName=file.name;fields.fileSize=file.size;
+ gnLatestReceiptScan=fields;
+ if(!fields.looksGcash||!fields.reference||!fields.amount){
+  if(status)status.textContent="Receipt scan failed validation: GCash receipt wording, Reference Code, or amount could not be read. Please upload a clear original receipt image.";
+  gnLatestReceiptScan=null;
+  throw new Error("Could not verify visible GCash receipt details. Please upload a clear receipt image.");
+ }
+ if(status)status.textContent="Receipt scanned. Please review the extracted details before submitting.";
+ if(details){
+  details.hidden=false;
+  details.innerHTML="<strong>Detected Reference Code:</strong> "+safeText(fields.reference)+"<br><strong>Detected amount:</strong> "+money(fields.amount)+"<br><strong>Transaction date/time:</strong> "+safeText(fields.transactionDateTime||"Not clearly readable — admin must verify");
+ }
+ return fields;
+}
+const gnTopupReceiptInput=document.getElementById("topupReceiptFile");
+if(gnTopupReceiptInput){
+ gnTopupReceiptInput.addEventListener("change",async()=>{
+  gnLatestReceiptScan=null;
+  const file=gnTopupReceiptInput.files?.[0];
+  const status=document.getElementById("topupOcrStatus");
+  if(!file){if(status)status.textContent="Receipt details will be scanned automatically after selecting an image.";return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
+   if(status)status.textContent="Receipt must be JPG, PNG or WEBP and no larger than 5 MB.";
+   gnTopupReceiptInput.value="";return;
+  }
+  try{await scanGcashReceipt(file);}
+  catch(error){if(status)status.textContent=error.message||"Receipt scan failed.";}
+ });
+}
 async function submitTopup(){
  if(!currentUser){openModal("login");setAuthFeedback("Log in before requesting a top-up.");return;}
  const amount=Number(document.getElementById("topupAmount").value);
@@ -1704,24 +1808,41 @@ async function submitTopup(){
  if(!allowedTypes.includes(receiptFile.type)||receiptFile.size>5*1024*1024){walletMessage("Receipt must be JPG, PNG or WEBP and no larger than 5 MB.",true);return;}
  const button=document.querySelector('#wallet button[onclick="submitTopup()"]') || document.querySelector('button[onclick="submitTopup()"]');
  if(!button){walletMessage("Submit button could not be found. Please reload the page and try again.",true);return;}
- button.disabled=true;button.textContent="Uploading receipt...";
+ button.disabled=true;button.textContent="Checking receipt…";
  let uploadedPath=null;
  try{
+  let scan=gnLatestReceiptScan;
+  if(!scan||scan.fileName!==receiptFile.name||scan.fileSize!==receiptFile.size){
+   scan=await scanGcashReceipt(receiptFile);
+  }
+  if(!scan.reference||!scan.amount)throw new Error("Receipt Reference Code and amount are required.");
+  if(Math.abs(Number(scan.amount)-amount)>0.01)throw new Error("Receipt amount ("+money(scan.amount)+") does not match the selected top-up amount ("+money(amount)+").");
+  const referenceCode=normalizeGcashReference(scan.reference);
+  const {data:existing,error:duplicateLookupError}=await supabaseClient.from("topup_requests")
+   .select("id").eq("gcash_reference_code",referenceCode).limit(1);
+  if(duplicateLookupError)throw duplicateLookupError;
+  if(existing?.length)throw new Error("DUPLICATE_REFERENCE_CODE: This GCash Reference Code has already been submitted. Top-up blocked.");
+  button.textContent="Uploading verified receipt…";
   const ext=receiptFile.type==="image/png"?"png":receiptFile.type==="image/webp"?"webp":"jpg";
   uploadedPath=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
   const {error:uploadError}=await supabaseClient.storage.from("topup-receipts").upload(uploadedPath,receiptFile,{contentType:receiptFile.type,upsert:false});
   if(uploadError)throw uploadError;
   const {error:insertError}=await supabaseClient.from("topup_requests").insert({
    user_id:currentUser.id,amount_php:amount,credits_requested:amount,
-   payment_method:method,reference_number:`GN-${crypto.randomUUID()}`,account_name:accountName,
-   account_number:accountNumber,receipt_path:uploadedPath,status:"pending"
+   payment_method:method,reference_number:`GN-${crypto.randomUUID()}`,gcash_reference_code:referenceCode,
+   account_name:accountName,account_number:accountNumber,receipt_path:uploadedPath,
+   receipt_amount_ocr:scan.amount,receipt_datetime_ocr:scan.transactionDateTime||null,status:"pending"
   });
-  if(insertError)throw insertError;
-  walletMessage("Successfully submitted. Please wait for administrator verification.");
+  if(insertError){
+   if(insertError.code==="23505")throw new Error("DUPLICATE_REFERENCE_CODE: This GCash Reference Code has already been submitted. Top-up blocked.");
+   throw insertError;
+  }
+  walletMessage("Receipt scanned and submitted. Please wait for administrator payment verification.");
   showTopupSuccessModal();
   document.getElementById("topupAccountName").value="";
   document.getElementById("topupAccountNumber").value="";
   document.getElementById("topupReceiptFile").value="";
+  gnLatestReceiptScan=null;
   setTopupAmount("300");
   await loadWallet();
  }catch(e){
@@ -1769,13 +1890,15 @@ async function runReceiptDuplicateTest(){
 async function loadAdminTopups(){
  const target=document.getElementById("adminTopups");
  const {data,error}=await supabaseClient.from("topup_requests")
-  .select("id,user_id,amount_php,credits_requested,payment_method,reference_number,account_name,account_number,receipt_path,status,created_at")
+  .select("id,user_id,amount_php,credits_requested,payment_method,reference_number,gcash_reference_code,receipt_amount_ocr,receipt_datetime_ocr,account_name,account_number,receipt_path,status,created_at")
   .eq("status","pending").order("created_at",{ascending:true}).limit(100);
  if(error){target.textContent="Unable to load: "+error.message;return;}
  if(!data.length){target.textContent="No pending top-up requests.";return;}
  const userIds=[...new Set(data.map(r=>r.user_id))];
  const {data:details,error:detailsError}=await supabaseClient.from('member_details').select('user_id,first_name,last_name,birthday').in('user_id',userIds);
  const detailMap=new Map((details||[]).map(d=>[d.user_id,d]));
+ const codeCounts=new Map();
+ for(const row of data){const code=normalizeGcashReference(row.gcash_reference_code);if(code)codeCounts.set(code,(codeCounts.get(code)||0)+1);}
  const cards=await Promise.all(data.map(async r=>{
   const d=detailMap.get(r.user_id);const fullName=d?[d.first_name,d.last_name].filter(Boolean).join(' '):'Details not completed';
   let receiptLink='';
@@ -1788,8 +1911,9 @@ async function loadAdminTopups(){
    Member Name: <strong>${safeText(fullName)}</strong><br>Member ID: ${safeText(r.user_id)}<br>
    Method: ${safeText(r.payment_method)}<br>Sender Account Name: ${safeText(r.account_name||"Not provided")}<br>Sender Account Number: ${safeText(r.account_number||"Not provided")}<br>
    Submitted: ${new Date(r.created_at).toLocaleString()}<br>${receiptLink}
+   <div class="muted" style="margin:8px 0">OCR Reference Code: <strong>${safeText(r.gcash_reference_code||"Missing — approval blocked")}</strong><br>OCR amount: <strong>${r.receipt_amount_ocr==null?"Not recorded":money(Number(r.receipt_amount_ocr))}</strong><br>OCR transaction date/time: <strong>${safeText(r.receipt_datetime_ocr||"Not clearly readable")}</strong></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-    <button class="btn primary" onclick="approveTopup('${r.id}')">Approve after verification</button>
+    <button class="btn primary" ${!r.gcash_reference_code||codeCounts.get(normalizeGcashReference(r.gcash_reference_code))>1?"disabled title=\"Missing or duplicate receipt Reference Code\"":""} onclick="approveTopup('${r.id}')">Approve after verification</button>
     <button class="btn" style="border-color:#ff9b9b;color:#ffb0b0" onclick="rejectTopup('${r.id}')">Reject Request</button>
    </div>
   </div>`;
