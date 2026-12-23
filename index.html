@@ -852,14 +852,14 @@ html, body {
 </div></div>
 <div id="welcomePromoModal" class="bonus-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomePromoTitle">
  <div class="bonus-dialog">
-  <button type="button" id="welcomePromoClose" class="close bonus-close" aria-label="Close welcome popup" style="float:right;position:relative;z-index:5;cursor:pointer;padding:4px 10px;line-height:1">×</button>
+  <button type="button" id="welcomePromoClose" class="close bonus-close" aria-label="Close welcome popup" onclick="closeWelcomePromo();" style="float:right;position:relative;z-index:5;cursor:pointer;padding:4px 10px;line-height:1">×</button>
   <div class="bonus-gift">🎁</div>
   <div class="bonus-kicker">NEW USER REWARD</div>
   <h2 id="welcomePromoTitle">GET ₱30.00!</h2>
   <p>New users can claim a one-time ₱30.00 welcome bonus in Wallet Credits. Join Telegram &amp; Follow us on Facebook to get more rewards!</p>
   <div class="bonus-value">₱30.00 <small>WALLET CREDITS</small></div>
   <div class="gn-welcome-socials"><a class="btn" href="https://t.me/GrindNextOfficial" target="_blank" rel="noopener noreferrer">➤ JOIN TELEGRAM</a><a class="btn" href="https://www.facebook.com/profile.php?id=61597631532549" target="_blank" rel="noopener noreferrer">f FOLLOW FACEBOOK PAGE</a></div>
-  <button type="button" class="btn primary" id="welcomePromoRegister" style="width:100%">REGISTER NOW</button>
+  <button type="button" class="btn primary" id="welcomePromoRegister" onclick="closeWelcomePromo(); openModal('register');" style="width:100%">REGISTER NOW</button>
   <p class="muted" style="font-size:11px;margin-top:12px">For eligible new accounts only. Terms apply.</p>
  </div>
 </div>
@@ -961,7 +961,14 @@ function setAuthFeedback(message, isError=false){
 function openModal(type){
  authMode=type==="register"?"register":"login";
  updateAuthModal();
- document.getElementById("modal").classList.add("show");
+ const authModal=document.getElementById("modal");
+ if(!authModal)return;
+ authModal.classList.add("show");
+ authModal.setAttribute("aria-hidden","false");
+ authModal.style.setProperty("display","grid","important");
+ authModal.style.setProperty("position","fixed","important");
+ authModal.style.setProperty("inset","0","important");
+ authModal.style.setProperty("z-index","2147483646","important");
 }
 function updateAuthModal(){
  const registering=authMode==="register";
@@ -973,7 +980,16 @@ function updateAuthModal(){
  setAuthFeedback("");
 }
 function switchAuthMode(){authMode=authMode==="register"?"login":"register";updateAuthModal();}
-function closeModal(){document.getElementById("modal").classList.remove("show");}
+function closeModal(){
+ const authModal=document.getElementById("modal");
+ if(!authModal)return;
+ authModal.classList.remove("show");
+ authModal.setAttribute("aria-hidden","true");
+ authModal.style.removeProperty("display");
+ authModal.style.removeProperty("position");
+ authModal.style.removeProperty("inset");
+ authModal.style.removeProperty("z-index");
+}
 async function submitAuth(){
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
@@ -1117,42 +1133,779 @@ async function loadReferralCenter(){
   if(window.QRCode){
    new QRCode(qrEl,{text:link,width:180,height:180,colorDark:"#07132b",colorLight:"#f7fbff",correctLevel:QRCode.CorrectLevel.H});
    const getQrDataUrl=()=>{const img=qrEl.querySelector("img");if(img&&img.src&&img.src.startsWith("data:"))return img.src;const canvas=qrEl.querySelector("canvas");return canvas?canvas.toDataURL("image/png"):null;};
-   const openQr=()=>{const data=getQrDataUrl();if(data){const w=window.open();if(w){w.document.write('<title>GrindNext Referral QR</title><body style="margin:0;background:#07132b;display:grid;place-items:center;min-height:100vh"><img alt="GrindNext referral QR code" src="'+data+'" style="width:min(90vw,520px);height:auto;background:white;padding:16px;border-radius:12px">
-<script>
-/* GrindNext PWA install support */
-(function(){
-  let deferredInstallPrompt = null;
-  const installButton = document.getElementById('gnInstallAppBtn');
-  window.addEventListener('beforeinstallprompt', function(event){
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    if(installButton){ installButton.textContent = '⬇ Install GrindNext'; installButton.disabled = false; }
+   const openQr=()=>{const data=getQrDataUrl();if(data){const w=window.open();if(w){w.document.write('<title>GrindNext Referral QR</title><body style="margin:0;background:#07132b;display:grid;place-items:center;min-height:100vh"><img alt="GrindNext referral QR code" src="'+data+'" style="width:min(90vw,520px);height:auto;background:white;padding:16px;border-radius:12px"></body>');w.document.close();}else if(feedback)feedback.textContent="Allow pop-ups to open the QR code.";}};
+   qrEl.onclick=openQr;qrEl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openQr();}};
+   if(downloadBtn){downloadBtn.disabled=false;downloadBtn.onclick=()=>{const data=getQrDataUrl();if(!data){if(feedback)feedback.textContent="QR code is still preparing. Try again.";return;}const a=document.createElement("a");a.href=data;a.download="GrindNext-Referral-"+code+".png";document.body.appendChild(a);a.click();a.remove();if(feedback)feedback.textContent="Your referral QR code is downloading.";};}
+  }else{qrEl.textContent="QR library unavailable";if(downloadBtn)downloadBtn.disabled=true;}
+ }
+ const total=Number(row.total_invited||0),registered=Number(row.registered_members||0),buyers=Number(row.bot_purchasers||0);
+ const vals=[total,registered,buyers];statIds.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=String(vals[i]);});
+ if(feedback)feedback.textContent="Your referral link and QR code are ready to share.";
+}
+
+async function refreshPublicUserCount(){
+ const countEl=document.getElementById("gnPublicUserCount");
+ if(!countEl)return;
+ try{
+  const {data,error}=await supabaseClient.rpc("get_public_member_count");
+  if(error)throw error;
+  const count=Number(data);
+  if(!Number.isFinite(count)||count<0)throw new Error("Invalid member count");
+  countEl.textContent=count.toLocaleString("en-US");
+ }catch(error){
+  console.warn("Public member count unavailable:",error);
+  countEl.textContent="—";
+ }
+}
+refreshPublicUserCount();
+setInterval(refreshPublicUserCount,60000);
+
+// Online means an authenticated member whose heartbeat was received recently.
+async function refreshOnlineMemberCount(){
+ const el=document.getElementById("gnOnlineUserCount");if(!el)return;
+ try{const {data,error}=await supabaseClient.rpc("get_online_member_count");if(error)throw error;const n=Number(data);el.textContent=Number.isFinite(n)&&n>=0?n.toLocaleString("en-US"):"0";}
+ catch(error){console.warn("Online member count unavailable:",error);el.textContent="—";}
+}
+async function sendMemberHeartbeat(){
+ if(!currentUser)return;
+ try{const {error}=await supabaseClient.rpc("heartbeat_member_presence");if(error)throw error;}
+ catch(error){console.warn("Member heartbeat unavailable:",error);}
+}
+refreshOnlineMemberCount();
+setInterval(refreshOnlineMemberCount,30000);
+setInterval(sendMemberHeartbeat,45000);
+
+// Philippine local clock (Asia/Manila), independent of device timezone.
+function updatePhilippineClock(){
+ const el=document.getElementById("gnPhilippineTime");if(!el)return;
+ const now=new Date();
+ try{el.textContent=new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);}catch(e){el.textContent="PH time unavailable";}
+}
+updatePhilippineClock();
+setInterval(updatePhilippineClock,1000);
+
+function updateHeaderAuthState(signedIn){
+ const authActions=document.getElementById("gnHeaderAuthActions");
+ const stats=document.querySelector(".gn-header-actions .gn-user-count");
+ if(stats)stats.style.display=signedIn?"flex":"none";
+ if(authActions){
+  authActions.innerHTML=signedIn?"":`<button class="btn" type="button" onclick="openModal('login')">Log In</button> <button class="btn primary" type="button" onclick="openModal('register')">Get Started</button>`;
+  authActions.style.display=signedIn?"none":"inline-flex";
+ }
+}
+async function refreshAccount(){
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ currentUser=user||null;
+ const signedIn=!!currentUser;
+ updateHeaderAuthState(signedIn);
+ const greeting=document.getElementById("dashboardGreeting");
+ if(greeting)greeting.textContent=signedIn?"Welcome back, Member 👋":"Welcome to GrindNext 👋";
+ if(!signedIn){["dashTotalEarnings","dashWalletBalance","dashBotEarnings","dashDailyRewards","dashTotalWithdrawn"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="₱0.00";});}
+ const summary=document.getElementById("accountSummary");if(summary)summary.textContent=signedIn?currentUser.email:"Log in to see your account details.";
+ const profileLogoutArea=document.getElementById("profileLogoutArea");
+ if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
+ if(signedIn){
+  await sendMemberHeartbeat();
+  await Promise.allSettled([loadMemberDetails(),loadActivations(),loadWallet(),loadRewardHistory(),loadReferralCenter(),loadTopInviterLeaderboard()]);
+ }else{
+  refreshOnlineMemberCount();
+  await Promise.allSettled([loadReferralCenter()]);
+  const walletBalance=document.getElementById("walletBalance");if(walletBalance)walletBalance.textContent="0 Credits";
+  const profileBalance=document.getElementById("profileWithdrawBalance");if(profileBalance)profileBalance.textContent="₱0.00";
+  const walletStatus=document.getElementById("walletStatus");if(walletStatus)walletStatus.textContent="Log in to view your wallet.";
+  const rewardStatus=document.getElementById("dailyRewardStatus");if(rewardStatus)rewardStatus.textContent="Log in to claim your daily reward.";
+  const rewardHistory=document.getElementById("rewardHistory");if(rewardHistory)rewardHistory.textContent="Log in to view your reward claims.";
+  const claim=document.getElementById("claimDailyReward");if(claim)claim.disabled=true;
+ }
+}
+function openLogoutConfirm(){
+ const modal=document.getElementById("gnLogoutConfirm");
+ if(modal){modal.classList.add("show");document.getElementById("gnLogoutCancel").focus();}
+}
+function closeLogoutConfirm(){
+ const modal=document.getElementById("gnLogoutConfirm");if(modal)modal.classList.remove("show");
+}
+async function confirmLogout(){
+ const confirmButton=document.getElementById("gnLogoutConfirmButton");
+ const loading=document.getElementById("gnLogoutLoading");
+ if(confirmButton){confirmButton.disabled=true;confirmButton.textContent="Signing Out…";}
+ // Show the loading layer first and give the browser time to paint it before signOut.
+ closeLogoutConfirm();
+ if(loading){
+  loading.classList.add("show");
+  loading.hidden=false;
+  loading.style.setProperty("display","flex","important");
+  loading.style.setProperty("visibility","visible","important");
+  loading.style.setProperty("opacity","1","important");
+  loading.style.zIndex="2147483000";
+ }
+ document.body.style.overflow="hidden";
+ await new Promise(resolve=>setTimeout(resolve,450));
+ try{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)throw error;
+  currentUser=null;selected=[];
+  const count=document.getElementById("activeBotCount");if(count)count.textContent="0";
+  const list=document.getElementById("activeBotList");if(list)list.textContent="No activation requests yet.";
+  updateHeaderAuthState(false);
+  const summary=document.getElementById("accountSummary");if(summary)summary.textContent="Log in to see your account details.";
+  const profileLogoutArea=document.getElementById("profileLogoutArea");if(profileLogoutArea)profileLogoutArea.hidden=true;
+  const greeting=document.getElementById("dashboardGreeting");if(greeting)greeting.textContent="Welcome to GrindNext 👋";
+  // Keep the loading screen visible while account state and guest UI settle.
+  await refreshAccount().catch(error=>console.warn("Guest account refresh incomplete:",error));
+  // Keep the small confirmation-stage loader visible for about one second,
+  // then transition to the exact full-screen GrindNext logo splash.
+  await new Promise(resolve=>setTimeout(resolve,1000));
+  if(loading){loading.classList.remove("show");loading.style.removeProperty("display");loading.style.removeProperty("visibility");loading.style.removeProperty("opacity");loading.hidden=false;}
+  if(typeof window.GrindNextShowSplash==="function")window.GrindNextShowSplash();
+  document.body.style.overflow="hidden";
+  await new Promise(resolve=>setTimeout(resolve,2600));
+  if(typeof window.GrindNextHideSplash==="function")window.GrindNextHideSplash();
+  document.body.style.overflow="";
+ }catch(error){
+  if(loading){loading.classList.remove("show");loading.style.removeProperty("display");loading.style.removeProperty("visibility");loading.style.removeProperty("opacity");}
+  document.body.style.overflow="";
+  if(typeof showGrindNextNotice==="function")showGrindNextNotice("Logout could not be completed",error.message||"Please try again.");
+  else alert("Logout could not be completed. Please try again.");
+ }finally{
+  if(confirmButton){confirmButton.disabled=false;confirmButton.textContent="Yes, Log Out";}
+ }
+}
+let pendingBotActivation=null;
+async function activate(name,price){
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ if(!user){openModal("login");setAuthFeedback("Log in or create an account before purchasing a bot.");return;}
+ pendingBotActivation={name,price,userId:user.id,purchaseKey:crypto.randomUUID()};
+ document.getElementById("activationBotName").textContent=name;
+ document.getElementById("activationBotPrice").textContent=money(price);
+ document.getElementById("activationFeedback").textContent="";
+ const button=document.getElementById("activationConfirmButton");button.disabled=false;button.textContent="Confirm Purchase";
+ document.getElementById("activationConfirmModal").classList.add("show");
+ document.getElementById("activationConfirmModal").setAttribute("aria-hidden","false");
+}
+function closeActivationConfirm(){
+ document.getElementById("activationConfirmModal").classList.remove("show");
+ document.getElementById("activationConfirmModal").setAttribute("aria-hidden","true");
+ pendingBotActivation=null;
+}
+async function confirmBotActivation(){
+ if(!pendingBotActivation)return;
+ const purchase=pendingBotActivation;
+ const button=document.getElementById("activationConfirmButton");
+ const feedback=document.getElementById("activationFeedback");
+ button.disabled=true;button.textContent="Purchasing...";feedback.textContent="Checking wallet and activating your bot...";
+ try{
+  const {data,error}=await supabaseClient.rpc("purchase_bot",{
+   p_bot_name:purchase.name,
+   p_package_price:purchase.price,
+   p_purchase_key:purchase.purchaseKey
   });
-  window.addEventListener('appinstalled', function(){
-    deferredInstallPrompt = null;
-    if(installButton){ installButton.textContent = '✓ App Installed'; installButton.disabled = true; }
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result||!result.activation_id)throw new Error("Purchase confirmation was not returned. Please refresh your wallet before retrying.");
+  feedback.textContent="Purchase successful! Your bot is now ACTIVE.";
+  feedback.style.color="#9ce8c5";button.textContent="Activated ✓";
+  await loadActivations();await loadWallet();
+  setTimeout(closeActivationConfirm,1000);
+ }catch(error){
+  feedback.textContent=error.message||"Purchase failed. No activation was made.";
+  feedback.style.color="#ff9b9b";button.disabled=false;button.textContent="Try Again";
+ }
+}
+function formatBotDuration(ms){
+ const total=Math.max(0,Math.floor(ms/1000));
+ const h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;
+ return [h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
+}
+function renderActiveBotCards(rows){
+  const host=document.getElementById("activeBotList");
+  if(!host)return;
+  if(!rows.length){host.textContent="No active bots yet. Purchase a bot to see it here.";return;}
+  host.innerHTML=rows.map((b)=>{
+    const start=new Date(b.activated_at||b.created_at).getTime();
+    const duration=Math.max(1,Number(b.duration_days||200));
+    const cycleHours=Math.max(1,Number(b.cycle_hours||24));
+    const cycle=cycleHours*3600000;
+    const elapsed=Math.max(0,Date.now()-start);
+    const completedCycles=Math.floor(elapsed/cycle);
+    const done=completedCycles>=duration;
+    const day=done?duration:Math.min(duration,completedCycles+1);
+    const remainingDays=Math.max(0,duration-completedCycles);
+    const cycleRemaining=done?0:cycle-(elapsed%cycle);
+    const pct=Math.min(100,(completedCycles/duration)*100);
+    return `<article class="active-bot-card" data-activated-at="${start}" data-cycle-hours="${cycleHours}" data-duration-days="${duration}">
+      <div class="active-bot-top"><strong>${safeText(b.bot_name)}</strong><span class="active-bot-status">${done?"COMPLETED":"ACTIVE"}</span></div>
+      <div class="active-bot-price">${money(Number(b.package_price))}</div>
+      <div class="active-bot-line"><span>Next ${cycleHours}-hour cycle</span><strong class="bot-cycle-countdown">${done?"COMPLETED":formatBotDuration(cycleRemaining)}</strong></div>
+      <div class="active-bot-days"><strong class="bot-cycle-progress">Day ${day} / ${duration}</strong><span>${pct.toFixed(1)}% complete</span></div>
+      <div class="active-bot-progress"><span style="width:${pct}%"></span></div>
+      <div class="active-bot-remaining">${done?"Duration completed":"Days remaining: "+remainingDays}</div>
+      <div class="active-bot-date">Activated: ${new Date(start).toLocaleString("en-PH",{timeZone:"Asia/Manila"})}</div>
+      <div class="active-bot-disclaimer">Cycle and duration tracking only. No daily earnings or payout is generated by this timer.</div>
+    </article>`;
+  }).join("");
+  tickActiveBotCountdowns();
+}
+function tickActiveBotCountdowns(){
+  document.querySelectorAll(".active-bot-card").forEach(card=>{
+    const start=Number(card.dataset.activatedAt);
+    const cycleHours=Math.max(1,Number(card.dataset.cycleHours||24));
+    const duration=Math.max(1,Number(card.dataset.durationDays||200));
+    const cycle=cycleHours*3600000;
+    const elapsed=Math.max(0,Date.now()-start);
+    const completed=Math.floor(elapsed/cycle);
+    const done=completed>=duration;
+    const day=done?duration:Math.min(duration,completed+1);
+    const remaining=done?0:cycle-(elapsed%cycle);
+    const pct=Math.min(100,(completed/duration)*100);
+    const timer=card.querySelector(".bot-cycle-countdown");if(timer)timer.textContent=done?"COMPLETED":formatBotDuration(remaining);
+    const progress=card.querySelector(".bot-cycle-progress");if(progress)progress.textContent=`Day ${day} / ${duration}`;
+    const bar=card.querySelector(".active-bot-progress span");if(bar)bar.style.width=pct+"%";
+    const pctLabel=card.querySelector(".active-bot-days span");if(pctLabel)pctLabel.textContent=pct.toFixed(1)+"% complete";
+    const daysLabel=card.querySelector(".active-bot-remaining");if(daysLabel)daysLabel.textContent=done?"Duration completed":"Days remaining: "+Math.max(0,duration-completed);
+    const status=card.querySelector(".active-bot-status");if(status&&done)status.textContent="COMPLETED";
   });
-  if(installButton){
-    installButton.addEventListener('click', async function(){
-      if(deferredInstallPrompt){
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        return;
-      }
-      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      const message = isIOS
-        ? 'To install GrindNext: tap the Share button in Safari, then choose “Add to Home Screen”.'
-        : 'To install GrindNext: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. If the option is not visible yet, refresh the page after the updated site files are published.';
-      if(typeof window.gnShowNotice === 'function') window.gnShowNotice('Install GrindNext', message);
-      else window.alert(message);
-    });
+}
+setInterval(tickActiveBotCountdowns,1000);
+async function loadActivations(){
+ if(!currentUser)return;
+ const {data,error}=await supabaseClient.from("bot_activations")
+  .select("id,bot_name,package_price,status,created_at,activated_at,duration_days,cycle_hours")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){
+  document.getElementById("activeBotList").textContent="Activation records are not available yet. Complete the automatic purchase SQL setup.";
+  document.getElementById("activeBotCount").textContent="—";
+  return;
+ }
+ const active=(data||[]).filter(x=>x.status==="active");
+ document.getElementById("activeBotCount").textContent=active.length;
+ renderActiveBotCards(active);
+}
+
+
+async function loadTopInviterLeaderboard(){
+  const status=document.getElementById("gnLeaderboardStatus");
+  const body=document.getElementById("gnLeaderboardRows");
+  if(!status||!body)return;
+  if(!currentUser){status.textContent="Log in to view the current leaderboard.";body.innerHTML='<tr><td colspan="3" class="gn-leaderboard-empty">Sign in to view ranked direct inviters.</td></tr>';return;}
+  status.textContent="Loading leaderboard…";
+  const {data,error}=await supabaseClient.rpc("get_top_inviter_leaderboard");
+  if(error){
+    console.warn("Top inviter leaderboard unavailable:",error);
+    status.textContent="Leaderboard could not be loaded. Check that the existing V89 leaderboard RPC is available.";
+    body.innerHTML='<tr><td colspan="3" class="gn-leaderboard-empty">Leaderboard temporarily unavailable.</td></tr>';
+    return;
   }
-  if('serviceWorker' in navigator && location.protocol === 'https:'){
-    window.addEventListener('load', function(){
-      navigator.serviceWorker.register('./sw.js').catch(function(err){ console.warn('GrindNext offline support registration failed:', err); });
-    });
+  const rows=Array.isArray(data)?data:[];
+  status.textContent=rows.length?"Top 10 confirmed direct inviters":"No confirmed direct invites yet.";
+  body.innerHTML=rows.length?rows.map(row=>{
+    const rank=Number(row.rank)||0;
+    const medal=rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":String(rank);
+    return `<tr><td>${medal}</td><td>${safeText(row.display_name||"GrindNext Member")}</td><td>${Number(row.invite_count||0).toLocaleString("en-PH")}</td></tr>`;
+  }).join(""):'<tr><td colspan="3" class="gn-leaderboard-empty">No leaderboard entries yet.</td></tr>';
+}
+function walletMessage(message,isError=false){
+ const el=document.getElementById("topupFeedback");
+ if(el){el.textContent=message;el.style.color=isError?"#ff9b9b":"#9ce8c5";}
+}
+function safeText(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+let gnRewardCalendarMonth = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Manila"}));
+let gnRewardHistoryExpanded = false;
+let gnRewardRowsCache = [];
+function gnManilaDateKey(value){return new Date(value).toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});}
+function gnManilaTodayKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function changeRewardCalendarMonth(delta){
+ gnRewardCalendarMonth=new Date(gnRewardCalendarMonth.getFullYear(),gnRewardCalendarMonth.getMonth()+Number(delta),1);
+ renderRewardCalendar(gnRewardRowsCache);
+}
+function renderRewardCalendar(rows){
+ const grid=document.getElementById("gnRewardCalendarGrid");
+ const label=document.getElementById("gnCalendarMonthLabel");
+ const total=document.getElementById("gnCalendarMonthTotal");
+ if(!grid||!label)return;
+ const year=gnRewardCalendarMonth.getFullYear(), month=gnRewardCalendarMonth.getMonth();
+ label.textContent=gnRewardCalendarMonth.toLocaleDateString("en-PH",{month:"long",year:"numeric"});
+ const today=gnManilaTodayKey();
+ const claimed=new Set((rows||[]).filter(x=>x.reward_type==="daily_login").map(x=>gnManilaDateKey(x.created_at)));
+ const count=[...claimed].filter(key=>key.startsWith(`${year}-${String(month+1).padStart(2,"0")}-`)).length;
+ if(total)total.textContent=`${count} claimed`;
+ const firstDay=new Date(Date.UTC(year,month,1)).getUTCDay();
+ const daysInMonth=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+ let html="";
+ for(let i=0;i<firstDay;i++)html+='<div class="gn-calendar-day empty" aria-hidden="true"></div>';
+ for(let day=1;day<=daysInMonth;day++){
+  const key=`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  const isClaimed=claimed.has(key),isToday=key===today,isFuture=key>today;
+  const state=isClaimed?"claimed":(isToday?"today":(isFuture?"upcoming":"missed"));
+  const icon=isClaimed?"✓":(isFuture?"🔒":(isToday?"●":"–"));
+  const labelText=isClaimed?"Claimed":(isToday?"Today":(isFuture?"Upcoming":"Not claimed"));
+  html+=`<div class="gn-calendar-day ${state}" aria-label="${key}: ${labelText}"><span class="gn-calendar-daynum">${day}</span><span class="gn-calendar-state" aria-hidden="true">${icon}</span></div>`;
+ }
+ grid.innerHTML=html;
+}
+function toggleRewardHistory(){
+ gnRewardHistoryExpanded=!gnRewardHistoryExpanded;
+ renderRewardHistoryList();
+}
+function renderRewardHistoryList(){
+ const history=document.getElementById("rewardHistory");
+ const toggle=document.getElementById("gnRewardHistoryToggle");
+ if(!history)return;
+ const rows=gnRewardRowsCache||[];
+ const shown=gnRewardHistoryExpanded?rows:rows.slice(0,3);
+ history.innerHTML=rows.length?shown.map(x=>`<div class="wallet-row"><strong>+₱${Number(x.credits).toLocaleString("en-PH")} Wallet Credits</strong><br>${safeText(x.reward_type==="registration"?"Registration Bonus":"Daily Login Reward")} · ${new Date(x.created_at).toLocaleString("en-PH",{timeZone:"Asia/Manila"})}</div>`).join(""):'<div class="muted">No reward claims yet.</div>';
+ if(toggle){toggle.hidden=rows.length<=3;toggle.textContent=gnRewardHistoryExpanded?"Show Less ‹":"View All ›";}
+}
+async function loadRewardHistory(){
+ const status=document.getElementById("dailyRewardStatus");
+ const history=document.getElementById("rewardHistory");
+ const button=document.getElementById("claimDailyReward");
+ if(!currentUser){status.textContent="Log in to claim your daily reward.";button.disabled=true;gnRewardRowsCache=[];renderRewardCalendar([]);if(history)history.textContent="Log in to view your reward claims.";return;}
+ button.disabled=false;
+ const {data,error}=await supabaseClient.from("wallet_reward_claims")
+  .select("reward_type,credits,created_at").eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false}).limit(1000);
+ if(error){status.textContent="Reward service needs database setup.";history.textContent=error.message;renderRewardCalendar([]);return;}
+ gnRewardRowsCache=data||[];
+ const today=gnManilaTodayKey();
+ const claimed=gnRewardRowsCache.some(x=>x.reward_type==="daily_login"&&gnManilaDateKey(x.created_at)===today);
+ status.textContent=claimed?"Today's ₱5 reward has already been claimed.":"Your ₱5 daily reward is ready to claim.";
+ button.disabled=claimed;
+ renderRewardCalendar(gnRewardRowsCache);
+ renderRewardHistoryList();
+}
+async function claimDailyReward(){
+ if(!currentUser){openModal("login");return;}
+ const button=document.getElementById("claimDailyReward");
+ button.disabled=true;button.textContent="Processing...";
+ const {data,error}=await supabaseClient.rpc("claim_daily_login_reward");
+ if(error){document.getElementById("dailyRewardStatus").textContent="Claim failed: "+error.message;button.textContent="Claim ₱5 Daily Reward";button.disabled=false;return;}
+ document.getElementById("dailyRewardStatus").textContent=data?.message||"Daily reward processed.";
+ button.textContent="Claimed Today";
+ await loadRewardHistory();await loadWallet();
+}
+
+async function loadWallet(){
+ if(!currentUser)return;
+ const balanceEl=document.getElementById("walletBalance");
+ const statusEl=document.getElementById("walletStatus");
+ const {data:wallet,error:walletError}=await supabaseClient.from("wallets")
+  .select("balance_credits").eq("user_id",currentUser.id).maybeSingle();
+ if(walletError){if(statusEl)statusEl.textContent="Wallet unavailable: "+walletError.message;return;}
+ const availableBalance=Number(wallet?.balance_credits??0);
+ currentWalletBalance=availableBalance;
+ const dashWallet=document.getElementById("dashWalletBalance");if(dashWallet)dashWallet.textContent="₱"+availableBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+ balanceEl.textContent=availableBalance.toLocaleString("en-PH")+" Credits";
+ const profileBalance=document.getElementById("profileWithdrawBalance");
+ if(profileBalance)profileBalance.textContent="₱"+availableBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const eligible=availableBalance>=150;
+ const withdrawAmountInput=document.getElementById("withdrawAmount");if(withdrawAmountInput)withdrawAmountInput.max=String(availableBalance);
+
+
+ const {data:requests,error:reqError}=await supabaseClient.from("topup_requests")
+  .select("id,amount_php,credits_requested,payment_method,reference_number,status,created_at")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+ document.getElementById("myTopups").innerHTML=reqError
+  ? "Could not load requests: "+safeText(reqError.message)
+  : (requests.length?requests.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_php))}</strong> — ${safeText(r.payment_method)}<br>Payment reference: ${safeText(r.reference_number||"Not provided")}<br><span class="status-${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}</div>`).join(""):"No top-up requests yet.");
+ const {data:ledger,error:ledgerError}=await supabaseClient.from("wallet_ledger")
+  .select("transaction_type,credits_change,balance_after,description,created_at")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ document.getElementById("walletLedger").innerHTML=ledgerError
+  ? "Could not load transactions: "+safeText(ledgerError.message)
+  : (ledger.length?ledger.map(t=>`<div class="wallet-row"><strong>${t.credits_change>0?"+":""}${Number(t.credits_change).toLocaleString("en-PH")} Credits</strong><br>${safeText(t.description)}<br>Balance: ${Number(t.balance_after).toLocaleString("en-PH")} · ${new Date(t.created_at).toLocaleString()}</div>`).join(""):"No transactions yet.");
+ // Dashboard totals use recorded ledger entries only; hypothetical bot projections are never counted.
+ const allLedger=ledgerError?[]:(ledger||[]);
+ const botLifetime=allLedger.reduce((sum,t)=>{const kind=String(t.transaction_type||"").toLowerCase();const desc=String(t.description||"").toLowerCase();return (Number(t.credits_change)>0 && /bot|payout|earning/.test(kind+" "+desc))?sum+Number(t.credits_change):sum;},0);
+ const {data:rewardRows,rewardError}=await supabaseClient.from("wallet_reward_claims").select("credits,reward_type").eq("user_id",currentUser.id);
+ const lifetimeRewards=rewardError?0:(rewardRows||[]).reduce((sum,r)=>sum+Number(r.credits||0),0);
+ const {data:withdrawRows, error:withdrawMetricError}=await supabaseClient.from("withdrawal_requests").select("amount_credits,status").eq("user_id",currentUser.id);
+ const lifetimeWithdrawn=withdrawMetricError?0:(withdrawRows||[]).filter(w=>String(w.status||"").toLowerCase()==="paid").reduce((sum,w)=>sum+Number(w.amount_credits||0),0);
+ const fmt=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const setMetric=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=fmt(val);};
+ setMetric("dashBotEarnings",botLifetime);setMetric("dashDailyRewards",lifetimeRewards);setMetric("dashTotalWithdrawn",lifetimeWithdrawn);
+ setMetric("dashTotalEarnings",botLifetime+lifetimeRewards);
+ const {data:isAdmin}=await supabaseClient.rpc("is_wallet_admin");
+ const adminPanel=document.getElementById("adminWalletPanel");
+ await loadMyWithdrawals();
+ if(isAdmin){
+  adminPanel.style.display="block";
+  await loadAdminTopups();await loadAdminWithdrawals();
+  const announcement=await loadGnAnnouncement(true);
+  if(announcement){
+   document.getElementById("gnAnnouncementTitleInput").value=announcement.title||"";
+   document.getElementById("gnAnnouncementMessageInput").value=announcement.message||"";
+   document.getElementById("gnAnnouncementButtonInput").value=announcement.button_text||"";
+   document.getElementById("gnAnnouncementLinkInput").value=announcement.button_url||"";
+   document.getElementById("gnAnnouncementActiveInput").checked=!!announcement.is_active;
   }
+ }else{adminPanel.style.display="none";}
+}
+let topupConfirmationResolver = null;
+function showTopupConfirmation(amount, method){
+ document.getElementById("confirmAmount").textContent=money(amount);
+ document.getElementById("confirmCredits").textContent=amount.toLocaleString("en-PH")+" Credits";
+ document.getElementById("confirmMethod").textContent=method;
+ document.getElementById("confirmTotal").textContent=amount.toLocaleString("en-PH")+" Credits";
+ const stage=document.getElementById("gcashPaymentStage");
+ const warning=document.getElementById("topupConfirmWarning");
+ const go=document.getElementById("confirmTopupButton");
+ if(stage)stage.hidden=true;
+ if(warning)warning.hidden=false;
+ if(go){go.hidden=false;go.textContent=method==="GCash"?"GO TO GCASH":"CONTINUE";}
+ const modal=document.getElementById("topupConfirmModal");
+ modal.classList.add("show");
+ modal.setAttribute("aria-hidden","false");
+ return new Promise(resolve=>{topupConfirmationResolver=resolve;});
+}
+function continueToGcashPayment(){
+ const method=document.getElementById("confirmMethod").textContent;
+ if(method!=="GCash"){
+  const note=document.getElementById("topupConfirmWarning");
+  note.textContent="Maya payment instructions are not configured yet. Please choose GCash or contact the administrator.";
+  return;
+ }
+ const stage=document.getElementById("gcashPaymentStage");
+ const warning=document.getElementById("topupConfirmWarning");
+ const go=document.getElementById("confirmTopupButton");
+ if(stage)stage.hidden=false;
+ if(warning)warning.hidden=true;
+ if(go)go.hidden=true;
+}
+function backToTopupReview(){
+ const stage=document.getElementById("gcashPaymentStage");
+ const warning=document.getElementById("topupConfirmWarning");
+ const go=document.getElementById("confirmTopupButton");
+ if(stage)stage.hidden=true;
+ if(warning)warning.hidden=false;
+ if(go)go.hidden=false;
+}
+async function copyGcashPaymentNumber(){
+ const number="09535635942";
+ try{
+  await navigator.clipboard.writeText(number);
+  const btn=document.getElementById("copyGcashNumberButton");
+  if(btn){btn.textContent="COPIED";setTimeout(()=>btn.textContent="COPY NUMBER",1800);}
+ }catch(error){
+  const input=document.createElement("textarea");input.value=number;document.body.appendChild(input);input.select();
+  try{document.execCommand("copy");}catch(e){}
+  input.remove();
+ }
+}
+function confirmGcashPaymentSent(){
+ const method=document.getElementById("confirmMethod").textContent;
+ if(method!=="GCash")return;
+ resolveTopupConfirmation(true);
+}
+function resolveTopupConfirmation(confirmed){
+ const modal=document.getElementById("topupConfirmModal");
+ modal.classList.remove("show");
+ modal.setAttribute("aria-hidden","true");
+ if(topupConfirmationResolver){topupConfirmationResolver(confirmed);topupConfirmationResolver=null;}
+}
+document.getElementById("topupConfirmModal").addEventListener("click",e=>{
+ if(e.target.id==="topupConfirmModal")resolveTopupConfirmation(false);
+});
+function handleWithdrawClick(){
+ const modal=document.getElementById("withdrawNoticeModal");
+ const title=document.getElementById("withdrawNoticeTitle");
+ const message=document.getElementById("withdrawNoticeMessage");
+ if(!currentUser){title.textContent="Please log in";message.textContent="Log in to your GrindNext account to view your available wallet balance.";}
+ else if(currentWalletBalance < 150){title.textContent="Minimum withdrawal not reached";message.textContent="Your available balance is ₱"+currentWalletBalance.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})+". You need at least ₱150.00 before you can request a withdrawal.";}
+ else{closeWithdrawNotice();document.getElementById("withdrawPanel").hidden=false;document.getElementById("withdrawAmount").max=String(currentWalletBalance);document.getElementById("withdrawPanel").scrollIntoView({behavior:"smooth",block:"nearest"});return;}
+ modal.classList.add("show");
+}
+function closeWithdrawNotice(){document.getElementById("withdrawNoticeModal").classList.remove("show");}
+document.getElementById("withdrawNoticeModal").addEventListener("click",e=>{if(e.target.id==="withdrawNoticeModal")closeWithdrawNotice();});
+
+function toggleWalletAction(which){
+ const top=document.getElementById("topupPanel"), wd=document.getElementById("withdrawPanel");
+ if(!top||!wd)return;
+ const target=which==="topup"?top:wd, other=which==="topup"?wd:top;
+ const opening=target.hidden;
+ top.hidden=true;wd.hidden=true;
+ if(opening){target.hidden=false;target.scrollIntoView({behavior:"smooth",block:"nearest"});}
+}
+function updateTopupPaymentDetails(method){
+ const qr=document.getElementById("gcashQrPaymentCard");
+ if(qr)qr.style.display=method==="GCash"?"block":"none";
+}
+document.querySelectorAll(".payment-method-card[data-method]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.getElementById("topupMethod").value=btn.dataset.method;
+   updateTopupPaymentDetails(btn.dataset.method);
+  document.querySelectorAll(".payment-method-card[data-method]").forEach(x=>{
+   const selected=x===btn;x.classList.toggle("is-selected",selected);x.setAttribute("aria-pressed",selected?"true":"false");
+  });
+ });
+});
+function setTopupAmount(value){
+ const select=document.getElementById("topupAmount");
+ if(!select)return;
+ select.value=String(value);
+ updateTopupPaymentDetails(document.getElementById("topupMethod")?.value||"GCash");
+document.querySelectorAll("#topupAmountGrid .topup-amount-option").forEach(btn=>{
+  const selected=btn.dataset.amount===String(value);
+  btn.classList.toggle("is-selected",selected);
+  btn.setAttribute("aria-pressed",selected?"true":"false");
+ });
+}
+document.querySelectorAll("#topupAmountGrid .topup-amount-option").forEach(btn=>{
+ btn.addEventListener("click",()=>setTopupAmount(btn.dataset.amount));
+});
+async function submitTopup(){
+ if(!currentUser){openModal("login");setAuthFeedback("Log in before requesting a top-up.");return;}
+ const amount=Number(document.getElementById("topupAmount").value);
+ const allowedAmounts=[300,500,800,1500,3000,5000,8000,12500,20000,50000,100000];
+ const method=document.getElementById("topupMethod").value;
+ const accountName=document.getElementById("topupAccountName")?.value.trim()||"";
+ const accountNumber=document.getElementById("topupAccountNumber")?.value.trim()||"";
+ const receiptFile=document.getElementById("topupReceiptFile")?.files?.[0];
+ if(!allowedAmounts.includes(amount)){walletMessage("Choose one of the available top-up amounts.",true);return;}
+ if(accountName.length<2){walletMessage("Enter the sender account name.",true);return;}
+ if(accountNumber.length<7){walletMessage("Enter a valid sender account number.",true);return;}
+ if(!receiptFile){walletMessage("Please attach your payment receipt photo.",true);return;}
+ const allowedTypes=["image/jpeg","image/png","image/webp"];
+ if(!allowedTypes.includes(receiptFile.type)||receiptFile.size>5*1024*1024){walletMessage("Receipt must be JPG, PNG or WEBP and no larger than 5 MB.",true);return;}
+ const confirmed = await showTopupConfirmation(amount, method);
+ if(!confirmed)return;
+ const button=document.querySelector('#wallet button[onclick="submitTopup()"]');
+ button.disabled=true;button.textContent="Uploading receipt...";
+ let uploadedPath=null;
+ try{
+  const ext=receiptFile.type==="image/png"?"png":receiptFile.type==="image/webp"?"webp":"jpg";
+  uploadedPath=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+  const {error:uploadError}=await supabaseClient.storage.from("topup-receipts").upload(uploadedPath,receiptFile,{contentType:receiptFile.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:insertError}=await supabaseClient.from("topup_requests").insert({
+   user_id:currentUser.id,amount_php:amount,credits_requested:amount,
+   payment_method:method,reference_number:"Receipt attached",account_name:accountName,
+   account_number:accountNumber,receipt_path:uploadedPath,status:"pending"
+  });
+  if(insertError)throw insertError;
+  walletMessage("Payment receipt submitted successfully. Your request is pending administrator verification.");
+  document.getElementById("topupAccountName").value="";
+  document.getElementById("topupAccountNumber").value="";
+  document.getElementById("topupReceiptFile").value="";
+  setTopupAmount("300");
+  await loadWallet();
+ }catch(e){
+  if(uploadedPath){try{await supabaseClient.storage.from("topup-receipts").remove([uploadedPath]);}catch(_){}}
+  walletMessage("Could not submit receipt: "+(e.message||"Unknown error"),true);
+ }finally{button.disabled=false;button.innerHTML='<span aria-hidden="true">⇧</span> Submit Top Up';}
+}
+async function loadAdminTopups(){
+ const target=document.getElementById("adminTopups");
+ const {data,error}=await supabaseClient.from("topup_requests")
+  .select("id,user_id,amount_php,credits_requested,payment_method,reference_number,account_name,account_number,receipt_path,status,created_at")
+  .eq("status","pending").order("created_at",{ascending:true}).limit(100);
+ if(error){target.textContent="Unable to load: "+error.message;return;}
+ if(!data.length){target.textContent="No pending top-up requests.";return;}
+ const userIds=[...new Set(data.map(r=>r.user_id))];
+ const {data:details,error:detailsError}=await supabaseClient.from('member_details').select('user_id,first_name,last_name,birthday').in('user_id',userIds);
+ const detailMap=new Map((details||[]).map(d=>[d.user_id,d]));
+ const cards=await Promise.all(data.map(async r=>{
+  const d=detailMap.get(r.user_id);const fullName=d?[d.first_name,d.last_name].filter(Boolean).join(' '):'Details not completed';
+  let receiptLink='';
+  if(r.receipt_path){
+   const {data:signed,error:signedError}=await supabaseClient.storage.from('topup-receipts').createSignedUrl(r.receipt_path,300);
+   receiptLink=signedError?'<p class="muted">Receipt preview unavailable: '+safeText(signedError.message)+'</p>':`<a class="receipt-admin-link" href="${safeText(signed.signedUrl)}" target="_blank" rel="noopener noreferrer">View submitted receipt</a>`;
+  }else{receiptLink='<p class="muted">No receipt image attached to this request.</p>';}
+  return `<div class="wallet-row">
+   <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
+   Member Name: <strong>${safeText(fullName)}</strong><br>Member ID: ${safeText(r.user_id)}<br>
+   Method: ${safeText(r.payment_method)}<br>Sender Account Name: ${safeText(r.account_name||"Not provided")}<br>Sender Account Number: ${safeText(r.account_number||"Not provided")}<br>
+   Submitted: ${new Date(r.created_at).toLocaleString()}<br>${receiptLink}
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn primary" onclick="approveTopup('${r.id}')">Approve after verification</button>
+    <button class="btn" style="border-color:#ff9b9b;color:#ffb0b0" onclick="rejectTopup('${r.id}')">Reject Request</button>
+   </div>
+  </div>`;
+ }));
+ target.innerHTML=cards.join("");
+ if(detailsError)target.insertAdjacentHTML('afterbegin','<p class="muted">Member names could not be loaded. Run the Member Details SQL setup first.</p>');
+}
+async function approveTopup(id){
+ if(!confirm("Have you independently verified this payment in your GCash/Maya account? Only approve if the amount and reference match."))return;
+ const {data,error}=await supabaseClient.rpc("admin_approve_topup",{p_request_id:id});
+ if(error){alert("Approval failed: "+error.message);return;}
+ alert("Top-up approved. New balance: "+Number(data?.[0]?.new_balance??0).toLocaleString("en-PH")+" Credits.");
+ await loadWallet();
+}
+
+let rejectConfirmResolver=null;
+function showRejectConfirm(){
+ const modal=document.getElementById("rejectConfirmModal");
+ modal.classList.add("show");
+ return new Promise(resolve=>{rejectConfirmResolver=resolve;});
+}
+function resolveRejectConfirm(choice){
+ const modal=document.getElementById("rejectConfirmModal");
+ modal.classList.remove("show");
+ if(rejectConfirmResolver){rejectConfirmResolver(choice);rejectConfirmResolver=null;}
+}
+document.getElementById("rejectConfirmModal").addEventListener("click",e=>{
+ if(e.target.id==="rejectConfirmModal")resolveRejectConfirm(false);
+});
+async function rejectTopup(id){
+ const confirmed=await showRejectConfirm();
+ if(!confirmed)return;
+ const {error}=await supabaseClient.rpc("admin_reject_topup",{p_request_id:id});
+ if(error){alert("Rejection failed: "+error.message);return;}
+ alert("Top-up request rejected. No credits were added.");
+ await loadAdminTopups();
+ await loadWallet();
+}
+
+
+let selectedWithdrawMethod="GCash";
+document.querySelectorAll("[data-withdraw-method]").forEach(btn=>btn.addEventListener("click",()=>{
+ selectedWithdrawMethod=btn.dataset.withdrawMethod;
+ document.querySelectorAll("[data-withdraw-method]").forEach(x=>{const on=x===btn;x.classList.toggle("is-selected",on);x.setAttribute("aria-pressed",on?"true":"false");});
+}));
+function renderWithdrawalRows(rows){
+ const host=document.getElementById("myWithdrawals");
+ if(!host)return;
+ if(!rows||!rows.length){host.textContent="No withdrawal requests yet.";return;}
+ host.innerHTML=rows.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_credits))}</strong> · ${safeText(r.payout_method)}<br>Recipient: ${safeText(r.account_name)} · ${safeText(r.account_number_masked||"••••") }<br><span class="withdraw-status ${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span> · ${new Date(r.created_at).toLocaleString()}${r.admin_note?`<br>Admin note: ${safeText(r.admin_note)}`:""}</div>`).join("");
+}
+async function loadMyWithdrawals(){
+ const host=document.getElementById("myWithdrawals");if(!host||!currentUser)return;
+ const {data,error}=await supabaseClient.from("withdrawal_requests").select("id,amount_credits,payout_method,account_name,account_number_masked,status,admin_note,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ if(error){host.textContent="Could not load withdrawal requests: "+error.message;return;}renderWithdrawalRows(data);
+}
+async function submitWithdrawalRequest(){
+ if(!currentUser){openModal("login");return;}
+ const amount=Number(document.getElementById("withdrawAmount").value);
+ const accountName=document.getElementById("withdrawAccountName").value.trim();
+ const accountNumber=document.getElementById("withdrawAccountNumber").value.trim();
+ const feedback=document.getElementById("withdrawFeedback");
+ if(!Number.isFinite(amount)||amount<150){feedback.textContent="Minimum withdrawal is ₱150.00.";return;}
+ if(amount>currentWalletBalance){feedback.textContent="The requested amount is higher than your available balance.";return;}
+ if(!accountName||accountName.length<2){feedback.textContent="Enter the account holder name.";return;}
+ if(!/^\d{10,20}$/.test(accountNumber.replace(/[\s-]/g,""))){feedback.textContent="Enter a valid 10–20 digit GCash/Maya account number.";return;}
+ const button=document.getElementById("submitWithdrawButton");button.disabled=true;button.textContent="Submitting request...";
+ try{
+  const {data,error}=await supabaseClient.rpc("submit_withdrawal_request",{p_amount:amount,p_payout_method:selectedWithdrawMethod,p_account_name:accountName,p_account_number:accountNumber.replace(/[\s-]/g,"")});
+  if(error)throw error;
+  feedback.textContent="Withdrawal request submitted. Your credits are reserved while the admin reviews it.";
+  document.getElementById("withdrawAmount").value="";document.getElementById("withdrawAccountName").value="";document.getElementById("withdrawAccountNumber").value="";
+  await loadWallet();await loadMyWithdrawals();
+ }catch(e){feedback.textContent="Could not submit request: "+e.message;}
+ finally{button.disabled=false;button.innerHTML="↗ Submit Withdrawal Request";}
+}
+async function loadAdminWithdrawals(){
+ const host=document.getElementById("adminWithdrawals");if(!host)return;
+ const {data,error}=await supabaseClient.from("withdrawal_requests").select("id,user_id,amount_credits,payout_method,account_name,account_number,status,created_at,status").in("status",["pending","processing"]).order("created_at",{ascending:true}).limit(100);
+ if(error){host.textContent="Unable to load withdrawal requests: "+error.message;return;}
+ if(!data.length){host.textContent="No pending withdrawal requests.";return;}
+ host.innerHTML=data.map(r=>`<div class="wallet-row"><strong>${money(Number(r.amount_credits))}</strong> · ${safeText(r.payout_method)}<br>Member: ${safeText(r.user_id)}<br>Account name: ${safeText(r.account_name)}<br>Account number: ${safeText(r.account_number)}<br>Submitted: ${new Date(r.created_at).toLocaleString()}<br><span class="withdraw-status ${safeText(r.status)}">${safeText(r.status.toUpperCase())}</span><div class="admin-withdraw-actions">${r.status==="pending"?`<button class="btn primary" onclick="adminProcessWithdrawal('${r.id}')">Approve for payout</button>`:""}<button class="btn primary" onclick="adminMarkWithdrawalPaid('${r.id}')">Mark Paid</button><button class="btn" style="border-color:#ff9b9b;color:#ffb0b0" onclick="adminRejectWithdrawal('${r.id}')">Reject & Refund</button></div></div>`).join("");
+}
+async function adminProcessWithdrawal(id){
+ if(!confirm("Approve this request for manual payout? This does not send money. You must still transfer funds manually and mark Paid only after verifying the transfer."))return;
+ const {error}=await supabaseClient.rpc("admin_process_withdrawal",{p_request_id:id});if(error){alert("Could not approve: "+error.message);return;}await loadAdminWithdrawals();
+}
+async function adminMarkWithdrawalPaid(id){
+ if(!confirm("Have you actually sent the funds to the member and verified the transfer? Mark Paid only after the payout is complete."))return;
+ const note=prompt("Enter payout confirmation/reference (do not enter passwords or PINs):");if(note===null)return;
+ const {error}=await supabaseClient.rpc("admin_mark_withdrawal_paid",{p_request_id:id,p_admin_note:note.trim()});if(error){alert("Could not mark paid: "+error.message);return;}alert("Withdrawal marked Paid.");await loadAdminWithdrawals();await loadWallet();
+}
+async function adminRejectWithdrawal(id){
+ const reason=prompt("Reason for rejection (required):");if(reason===null)return;
+ if(reason.trim().length<3){alert("Please enter a clear rejection reason.");return;}
+ if(!confirm("Reject this withdrawal and return the reserved credits to the member?"))return;
+ const {error}=await supabaseClient.rpc("admin_reject_withdrawal",{p_request_id:id,p_reason:reason.trim()});if(error){alert("Could not reject: "+error.message);return;}alert("Request rejected and reserved credits refunded.");await loadAdminWithdrawals();await loadWallet();
+}
+
+// V90: Admin-managed announcement configuration. Requires the companion SQL setup.
+const GN_ANNOUNCEMENT_INTERVAL_MS = 5 * 60 * 1000;
+let gnAnnouncementTimer = null;
+let gnAnnouncementFetchTimer = null;
+let gnAnnouncementConfig = null;
+let gnAnnouncementDismissedAt = 0;
+function closeGnAnnouncement(){
+ const box=document.getElementById("gnFloatingAnnouncement");
+ if(box)box.classList.remove("gn-ann-show");
+ gnAnnouncementDismissedAt=Date.now();
+}
+function renderGnAnnouncement(row){
+ const box=document.getElementById("gnFloatingAnnouncement");
+ if(!box)return;
+ if(!row||!row.is_active||!String(row.message||"").trim()){box.classList.remove("gn-ann-show");return;}
+ document.getElementById("gnFloatingAnnouncementTitle").textContent=row.title||"GrindNext Announcement";
+ document.getElementById("gnFloatingAnnouncementMessage").textContent=row.message||"";
+ const link=document.getElementById("gnFloatingAnnouncementButton");
+ const label=String(row.button_text||"").trim();
+ const url=String(row.button_url||"").trim();
+ if(label){link.textContent=label;link.hidden=false;if(/^https:\/\//i.test(url)){link.href=url;link.onclick=null;}else{link.href="#";link.removeAttribute("target");link.onclick=(e)=>{e.preventDefault();closeGnAnnouncement();};}}else{link.hidden=true;link.removeAttribute("href");}
+ gnAnnouncementConfig=row;
+}
+async function loadGnAnnouncement(adminRefresh=false){
+ const status=document.getElementById("gnAnnouncementAdminStatus");
+ try{
+  const query=supabaseClient.from("site_announcements").select("id,title,message,button_text,button_url,is_active,updated_at").eq("id","global");
+  const {data,error}=await query.maybeSingle();
+  if(error)throw error;
+  renderGnAnnouncement(data);
+  if(adminRefresh&&status)status.textContent=data?"Announcement settings loaded.":"No saved announcement yet. Add a title and message, then save.";
+  return data;
+ }catch(error){
+  if(status)status.textContent="Could not load announcement settings. Run the V90 SQL setup first. Details: "+error.message;
+  console.warn("GrindNext announcement load:",error);
+  return null;
+ }
+}
+async function saveGnAnnouncement(){
+ const status=document.getElementById("gnAnnouncementAdminStatus");
+ const button=document.getElementById("gnAnnouncementSave");
+ const title=document.getElementById("gnAnnouncementTitleInput").value.trim();
+ const message=document.getElementById("gnAnnouncementMessageInput").value.trim();
+ const buttonText=document.getElementById("gnAnnouncementButtonInput").value.trim();
+ const buttonUrl=document.getElementById("gnAnnouncementLinkInput").value.trim();
+ const isActive=document.getElementById("gnAnnouncementActiveInput").checked;
+ if(isActive&&(!title||!message)){status.textContent="Enter an announcement title and message before activating.";return;}
+ if(buttonUrl&&!/^https:\/\//i.test(buttonUrl)){status.textContent="The button link must start with https://";return;}
+ button.disabled=true;button.textContent="Saving...";status.textContent="Saving announcement...";
+ try{
+  const payload={id:"global",title:title||"GrindNext Announcement",message,button_text:buttonText||null,button_url:buttonUrl||null,is_active:isActive,updated_at:new Date().toISOString()};
+  const {data,error}=await supabaseClient.from("site_announcements").upsert(payload,{onConflict:"id"}).select().single();
+  if(error)throw error;
+  renderGnAnnouncement(data);
+  status.textContent="Announcement saved. Members will receive the updated message automatically.";
+ }catch(error){status.textContent="Save failed: "+error.message;}
+ finally{button.disabled=false;button.textContent="Save Announcement";}
+}
+function showGnAnnouncement(){
+ if(!gnAnnouncementConfig||!gnAnnouncementConfig.is_active)return;
+ const box=document.getElementById("gnFloatingAnnouncement");
+ if(box)box.classList.add("gn-ann-show");
+}
+function startGnAnnouncementSystem(){
+ // First display is after five minutes; subsequent displays repeat every five minutes.
+ if(gnAnnouncementTimer)clearInterval(gnAnnouncementTimer);
+ if(gnAnnouncementFetchTimer)clearInterval(gnAnnouncementFetchTimer);
+ loadGnAnnouncement(false);
+ gnAnnouncementTimer=setInterval(()=>{loadGnAnnouncement(false).then(showGnAnnouncement);},GN_ANNOUNCEMENT_INTERVAL_MS);
+ // Refresh saved content in the background so admin edits are picked up without a page reload.
+ gnAnnouncementFetchTimer=setInterval(()=>loadGnAnnouncement(false),60000);
+}
+
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+ currentUser=session?.user||null;
+ setTimeout(()=>refreshAccount(),0);
+});
+document.getElementById("welcomePromoClose").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();closeWelcomePromo();});
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+document.getElementById("gnLogoutConfirm").addEventListener("click",e=>{if(e.target.id==="gnLogoutConfirm")closeLogoutConfirm();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLogoutConfirm();closeWelcomePromo();}});
+
+updateHeaderAuthState(false);
+startGnAnnouncementSystem();
+
+(async function initializeGrindNext(){
+ try{await refreshAccount();}catch(error){console.warn("Initial account refresh:",error);}
 })();
 </script>
 
@@ -2017,6 +2770,30 @@ startGnAnnouncementSystem();
       openModal("register");
     }
   });
+})();
+</script>
+<script>
+/* GrindNext PWA install support — independent of the main app script. */
+(function(){
+  let deferredInstallPrompt = null;
+  function getInstallButton(){ return document.getElementById('gnInstallAppBtn'); }
+  window.addEventListener('beforeinstallprompt', function(event){
+    event.preventDefault(); deferredInstallPrompt = event;
+    const button=getInstallButton(); if(button){button.textContent='⬇ Install GrindNext';button.disabled=false;}
+  });
+  window.addEventListener('appinstalled', function(){
+    deferredInstallPrompt=null; const button=getInstallButton();
+    if(button){button.textContent='✓ App Installed';button.disabled=true;}
+  });
+  document.addEventListener('click', async function(event){
+    const button=event.target && event.target.closest('#gnInstallAppBtn'); if(!button)return;
+    event.preventDefault();
+    if(deferredInstallPrompt){deferredInstallPrompt.prompt();try{await deferredInstallPrompt.userChoice;}catch(e){}deferredInstallPrompt=null;return;}
+    const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    const message=isIOS?'To install GrindNext: tap the Share button in Safari, then choose “Add to Home Screen”.':'To install GrindNext: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. If the option is not visible yet, refresh after the updated site files are published.';
+    if(typeof window.gnShowNotice==='function')window.gnShowNotice('Install GrindNext',message);else window.alert(message);
+  });
+  if('serviceWorker' in navigator && location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(err){console.warn('GrindNext offline support registration failed:',err);});});
 })();
 </script>
 </body></html>
