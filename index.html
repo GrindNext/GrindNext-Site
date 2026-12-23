@@ -600,11 +600,10 @@ html, body {
     <button type="button" class="topup-amount-option" data-amount="100000" aria-pressed="false"><span>₱100,000</span><i>✓</i></button>
    </div>
    <label>Payment Method</label>
-   <div class="payment-method-cards" role="group" aria-label="Choose payment method">
+   <div class="payment-method-cards" role="group" aria-label="Payment method">
     <button type="button" class="payment-method-card is-selected" data-method="GCash" aria-pressed="true"><span class="payment-brand gcash-brand"><b>G</b></span><strong>GCash</strong><i>✓</i></button>
-    <button type="button" class="payment-method-card" data-method="Maya" aria-pressed="false"><span class="payment-brand maya-brand">maya</span><strong class="sr-only">Maya</strong><i>✓</i></button>
    </div>
-   <select id="topupMethod" aria-label="Payment method" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1"><option value="GCash">GCash</option><option value="Maya">Maya</option></select>
+   <select id="topupMethod" aria-label="Payment method" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1"><option value="GCash" selected>GCash</option></select>
    <div id="gcashQrPaymentCard" class="gcash-qr-payment-card">
     <div class="gcash-qr-heading"><strong>Pay via GCash QR</strong><span>Recipient: GrindNext</span></div>
     <p>Scan this QR code using your GCash app and send the exact amount you selected above.</p>
@@ -614,7 +613,7 @@ html, body {
    </div>
    <button class="btn primary wallet-submit-btn" style="width:100%" onclick="submitTopup()"><span aria-hidden="true">⇧</span> Submit Top Up</button>
    <p class="muted" id="topupFeedback" role="status" style="font-size:13px"></p>
-   <div class="note">Submit only after you have sent the payment. Keep your GCash/Maya receipt. The administrator must independently verify the payment before credits are added.</div>
+   <div class="note">Submit only after you have sent the payment. Keep your GCash receipt. The administrator must independently verify the payment before credits are added.</div>
   </div>
   <div id="withdrawPanel" class="wallet-action-panel" hidden>
    <div class="wallet-panel-heading"><span class="wallet-action-icon">↗</span><div><h3>Withdraw</h3><p class="muted">Request a manual GCash or Maya payout.</p></div></div>
