@@ -1676,6 +1676,41 @@ document.querySelectorAll("#topupAmountGrid .topup-amount-option").forEach(btn=>
 document.querySelectorAll("#topupAmountGrid .topup-amount-option").forEach(btn=>{
  btn.addEventListener("click",()=>setTopupAmount(btn.dataset.amount));
 });
+let grindNextOcrPromise=null;
+async function getGrindNextOcr(){
+ if(!grindNextOcrPromise){grindNextOcrPromise=new Promise((resolve,reject)=>{
+  if(window.Tesseract){resolve(window.Tesseract);return;}
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('Receipt text reader did not load.'));
+  script.onerror=()=>reject(new Error('Could not load receipt text reader. Check your internet connection and try again.'));
+  document.head.appendChild(script);
+ });}
+ return grindNextOcrPromise;
+}
+async function readGcashReceiptReference(file){
+ const Tesseract=await getGrindNextOcr();
+ const result=await Tesseract.recognize(file,'eng');
+ const raw=(result?.data?.text||'').replace(/\r/g,'\n');
+ const text=raw.toUpperCase();
+ // Require GCash branding and a reference label; arbitrary photos/screenshots are rejected.
+ const brand=/\b(GCASH|G\s* CASH)\b/.test(text);
+ const label=/(REFERENCE\s*(NO\.?|NUMBER|CODE)|REF\.?\s*(NO\.?|NUMBER|CODE)|TRANSACTION\s*(ID|NO\.?|NUMBER))/.test(text);
+ if(!brand||!label)throw new Error('This does not look like a readable GCash receipt. Upload the original GCash transaction receipt showing its Reference No.');
+ const lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ let candidates=[];
+ for(let i=0;i<lines.length;i++){
+  if(/REFERENCE|REF\.?\s*(NO|NUMBER|CODE)|TRANSACTION\s*(ID|NO|NUMBER)/.test(lines[i])){
+   const nearby=[lines[i],lines[i+1]||'',lines[i+2]||''].join(' ');
+   const matches=nearby.match(/[A-Z0-9]{8,24}/g)||[];
+   candidates.push(...matches.filter(x=>/[0-9]/.test(x)));
+  }
+ }
+ // GCash reference numbers are commonly numeric; use the longest plausible code next to its label.
+ const code=candidates.sort((a,b)=>b.length-a.length)[0];
+ if(!code||code.length<10)throw new Error('Could not clearly read the GCash Reference Code. Please upload a clearer, uncropped receipt.');
+ return {code,raw};
+}
 async function submitTopup(){
  if(!currentUser){openModal("login");setAuthFeedback("Log in before requesting a top-up.");return;}
  const amount=Number(document.getElementById("topupAmount").value);
@@ -1692,17 +1727,23 @@ async function submitTopup(){
  if(!allowedTypes.includes(receiptFile.type)||receiptFile.size>5*1024*1024){walletMessage("Receipt must be JPG, PNG or WEBP and no larger than 5 MB.",true);return;}
  const button=document.querySelector('#wallet button[onclick="submitTopup()"]') || document.querySelector('button[onclick="submitTopup()"]');
  if(!button){walletMessage("Submit button could not be found. Please reload the page and try again.",true);return;}
- button.disabled=true;button.textContent="Uploading receipt...";
+ button.disabled=true;button.textContent="Reading receipt...";
  let uploadedPath=null;
  try{
+  if(method!=="GCash")throw new Error("Automated receipt validation currently supports GCash receipts only. Please select GCash.");
+  const {code:gcashReferenceCode}=await readGcashReceiptReference(receiptFile);
+  button.textContent="Checking Reference Code...";
+  const {data:existing,error:checkError}=await supabaseClient.from("topup_requests").select("id").eq("gcash_reference_code",gcashReferenceCode).limit(1);
+  if(checkError)throw new Error("Could not check duplicate Reference Code. Please contact support; no request was submitted.");
+  if(existing&&existing.length)throw new Error("DUPLICATE RECEIPT: this GCash Reference Code has already been submitted. This top-up was blocked.");
   const ext=receiptFile.type==="image/png"?"png":receiptFile.type==="image/webp"?"webp":"jpg";
   uploadedPath=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
   const {error:uploadError}=await supabaseClient.storage.from("topup-receipts").upload(uploadedPath,receiptFile,{contentType:receiptFile.type,upsert:false});
   if(uploadError)throw uploadError;
   const {error:insertError}=await supabaseClient.from("topup_requests").insert({
    user_id:currentUser.id,amount_php:amount,credits_requested:amount,
-   payment_method:method,reference_number:`GN-${crypto.randomUUID()}`,account_name:accountName,
-   account_number:accountNumber,receipt_path:uploadedPath,status:"pending"
+   payment_method:method,reference_number:`GN-${crypto.randomUUID()}`,gcash_reference_code:gcashReferenceCode,
+   account_name:accountName,account_number:accountNumber,receipt_path:uploadedPath,status:"pending"
   });
   if(insertError)throw insertError;
   walletMessage("Successfully submitted. Please wait for administrator verification.");
@@ -1714,13 +1755,14 @@ async function submitTopup(){
   await loadWallet();
  }catch(e){
   if(uploadedPath){try{await supabaseClient.storage.from("topup-receipts").remove([uploadedPath]);}catch(_){}}
-  walletMessage("Could not submit receipt: "+(e.message||"Unknown error"),true);
+  const msg=e?.code==="23505"?"DUPLICATE RECEIPT: this GCash Reference Code has already been submitted. This top-up was blocked.":(e.message||"Unknown error");
+  walletMessage("Could not submit receipt: "+msg,true);
  }finally{button.disabled=false;button.innerHTML='<span aria-hidden="true">⇧</span> Submit Top Up';}
 }
 async function loadAdminTopups(){
  const target=document.getElementById("adminTopups");
  const {data,error}=await supabaseClient.from("topup_requests")
-  .select("id,user_id,amount_php,credits_requested,payment_method,reference_number,account_name,account_number,receipt_path,status,created_at")
+  .select("id,user_id,amount_php,credits_requested,payment_method,reference_number,gcash_reference_code,account_name,account_number,receipt_path,status,created_at")
   .eq("status","pending").order("created_at",{ascending:true}).limit(100);
  if(error){target.textContent="Unable to load: "+error.message;return;}
  if(!data.length){target.textContent="No pending top-up requests.";return;}
@@ -1737,7 +1779,7 @@ async function loadAdminTopups(){
   return `<div class="wallet-row">
    <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
    Member Name: <strong>${safeText(fullName)}</strong><br>Member ID: ${safeText(r.user_id)}<br>
-   Method: ${safeText(r.payment_method)}<br>Sender Account Name: ${safeText(r.account_name||"Not provided")}<br>Sender Account Number: ${safeText(r.account_number||"Not provided")}<br>
+   Method: ${safeText(r.payment_method)}<br>GCash Reference Code: <strong>${safeText(r.gcash_reference_code||"Not detected")}</strong><br>Sender Account Name: ${safeText(r.account_name||"Not provided")}<br>Sender Account Number: ${safeText(r.account_number||"Not provided")}<br>
    Submitted: ${new Date(r.created_at).toLocaleString()}<br>${receiptLink}
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
     <button class="btn primary" onclick="approveTopup('${r.id}')">Approve after verification</button>
