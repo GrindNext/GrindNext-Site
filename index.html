@@ -563,6 +563,74 @@ html, body {
 @media(max-width:540px){.heroactions .gn-install-app-btn{flex-basis:100%;min-height:46px}.gn-install-help-card{padding:19px}}
 </style>
 
+
+<style id="gn-footer-social-links">
+.gn-footer-community{
+  margin:30px 0 24px;
+  padding:22px 18px;
+  border:1px solid rgba(39,217,255,.28);
+  border-radius:20px;
+  background:linear-gradient(125deg,rgba(13,35,67,.92),rgba(31,20,62,.94));
+  box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 0 24px rgba(39,217,255,.035);
+  text-align:center
+}
+.gn-footer-community .gn-community-kicker{
+  margin:0 0 7px;
+  color:#48def8;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-transform:uppercase
+}
+.gn-footer-community h3{
+  margin:0 0 7px;
+  color:#f5f8ff;
+  font-size:clamp(19px,3vw,24px);
+  font-weight:900
+}
+.gn-footer-community .gn-community-copy{
+  margin:0 auto 17px;
+  max-width:520px;
+  color:#aebbd5;
+  font-size:13px;
+  line-height:1.6
+}
+.gn-footer-social-actions{
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap
+}
+.gn-footer-social-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-width:180px;
+  padding:12px 17px;
+  border-radius:13px;
+  color:#fff!important;
+  font-size:14px;
+  font-weight:850;
+  text-decoration:none!important;
+  transition:transform .18s ease,filter .18s ease;
+  box-shadow:0 7px 18px rgba(0,0,0,.18)
+}
+.gn-footer-social-link:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.gn-footer-social-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.gn-footer-social-link svg{width:22px;height:22px;flex:0 0 22px;display:block}
+.gn-footer-social-link.telegram{background:#229ED9}
+.gn-footer-social-link.facebook{background:#1877F2}
+.gn-footer-social-link span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.gn-footer-social-link small{font-size:10px;font-weight:650;opacity:.88;margin-top:3px}
+@media(max-width:430px){
+ .gn-footer-community{padding:19px 13px}
+ .gn-footer-social-actions{gap:9px}
+ .gn-footer-social-link{width:100%;min-width:0;max-width:280px}
+}
+</style>
+
 </head>
 <body>
 <div id="gnSplash" role="status" aria-label="Loading GrindNext">
@@ -887,6 +955,29 @@ html, body {
  window.GrindNextNavigate=navigateWithAccess;
 })();
 </script>
+
+<section class="gn-footer-community" aria-labelledby="gnCommunityTitle">
+  <p class="gn-community-kicker">Stay Connected</p>
+  <h3 id="gnCommunityTitle">Grow With the GrindNext Community</h3>
+  <p class="gn-community-copy">Get official announcements, community updates, and important platform news. Follow our Facebook page or join our Telegram channel.</p>
+  <div class="gn-footer-social-actions">
+    <a class="gn-footer-social-link telegram"
+       href="https://t.me/GrindNextOfficial"
+       target="_blank" rel="noopener noreferrer"
+       aria-label="Join GrindNext Official on Telegram">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 4.2 18.4 19c-.24 1.05-.86 1.3-1.74.81l-4.8-3.54-2.32 2.23c-.26.26-.48.48-.98.48l.35-4.9 8.92-8.06c.39-.35-.09-.55-.6-.2L6.2 12.75l-4.72-1.48c-1.03-.32-1.05-1.03.22-1.53L20.15 2.6c.86-.32 1.61.2 1.45 1.6Z"/></svg>
+      <span>JOIN US ON<small>Telegram · GrindNext Official</small></span>
+    </a>
+    <a class="gn-footer-social-link facebook"
+       href="https://www.facebook.com/profile.php?id=61597631532549"
+       target="_blank" rel="noopener noreferrer"
+       aria-label="Follow GrindNext on Facebook">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.76l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.3-.04-1.34-.14-2.55-.14-2.53 0-4.26 1.54-4.26 4.37V9.6H7.12v3.2h2.86V21h3.52Z"/></svg>
+      <span>FOLLOW OUR PAGE<small>Facebook · GrindNext</small></span>
+    </a>
+  </div>
+</section>
+
 <footer>© 2026 GrindNext. All rights reserved. <span style="float:right">Grow Together, Build Tomorrow.</span></footer>
 </main>
 <div class="modal" id="activationConfirmModal" aria-hidden="true">
