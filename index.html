@@ -1202,6 +1202,75 @@ if ("serviceWorker" in navigator) {
  window.addEventListener("load",bind,{once:true});
 })();
 </script>
+
+<script id="gn-promo-hard-click-fix">
+(function () {
+  function closePromoNow() {
+    var promo = document.getElementById("welcomePromoModal");
+    if (promo) {
+      promo.classList.remove("show");
+      promo.setAttribute("aria-hidden", "true");
+      promo.style.setProperty("display", "none", "important");
+      promo.style.setProperty("visibility", "hidden", "important");
+      promo.style.setProperty("pointer-events", "none", "important");
+    }
+  }
+  function registerNow() {
+    closePromoNow();
+    if (typeof window.openModal === "function") {
+      window.openModal("register");
+    } else {
+      var authModal = document.getElementById("modal");
+      if (authModal) authModal.classList.add("show");
+    }
+  }
+  function bindDirect() {
+    var closeBtn = document.getElementById("welcomePromoClose");
+    var registerBtn = document.getElementById("welcomePromoRegister");
+    [closeBtn, registerBtn].forEach(function (btn) {
+      if (!btn) return;
+      btn.disabled = false;
+      btn.style.setProperty("pointer-events", "auto", "important");
+      btn.style.setProperty("position", "relative", "important");
+      btn.style.setProperty("z-index", "2147483647", "important");
+      btn.style.setProperty("touch-action", "manipulation", "important");
+    });
+    if (closeBtn) closeBtn.onclick = function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      closePromoNow();
+      return false;
+    };
+    if (registerBtn) registerBtn.onclick = function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      registerNow();
+      return false;
+    };
+  }
+  // Capture clicks before any page-level delegated listener can swallow them.
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    if (target.closest("#welcomePromoClose")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      closePromoNow();
+    } else if (target.closest("#welcomePromoRegister")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      registerNow();
+    }
+  }, true);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindDirect, { once: true });
+  } else {
+    bindDirect();
+  }
+  window.addEventListener("load", bindDirect, { once: true });
+  setTimeout(bindDirect, 1000);
+})();
+</script>
 </body>');w.document.close();}else if(feedback)feedback.textContent="Allow pop-ups to open the QR code.";}};
    qrEl.onclick=openQr;qrEl.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openQr();}};
    if(downloadBtn){downloadBtn.disabled=false;downloadBtn.onclick=()=>{const data=getQrDataUrl();if(!data){if(feedback)feedback.textContent="QR code is still preparing. Try again.";return;}const a=document.createElement("a");a.href=data;a.download="GrindNext-Referral-"+code+".png";document.body.appendChild(a);a.click();a.remove();if(feedback)feedback.textContent="Your referral QR code is downloading.";};}
