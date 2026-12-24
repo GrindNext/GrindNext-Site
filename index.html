@@ -712,7 +712,19 @@ html, body {
   <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#eaf2ff"><thead><tr style="text-align:left;color:#91a8ca"><th style="padding:9px 6px">Member</th><th style="padding:9px 6px">Date Joined</th><th style="padding:9px 6px">Status</th></tr></thead><tbody id="myInvitedMembersRows"><tr><td colspan="3" style="padding:12px 6px;color:#aebed8">Log in to view your invited members.</td></tr></tbody></table></div>
   <p class="referral-status" id="myInvitedMembersFeedback" role="status"></p>
  </section>
- <p class="referral-footnote">Direct invites only. Member details are partially masked for privacy. No referral commission or payout is enabled.</p>
+ <section class="referral-code-card" style="margin-top:14px" aria-labelledby="referralActivityTitle">
+  <div class="referral-topline"><div><div class="referral-label">DIRECT REFERRAL LOG</div><h4 id="referralActivityTitle" style="margin:5px 0;color:#fff">My Referral Activity</h4></div><button type="button" class="btn" id="refreshReferralActivity" style="font-size:11px;padding:8px 10px">Refresh</button></div>
+  <p class="referral-subtitle">See registration and qualifying bot-purchase activity from your direct invites.</p>
+  <div class="referral-stats" style="margin-top:10px">
+   <div class="referral-stat"><strong id="referralRegistrationActivityCount">—</strong><span>Registrations</span></div>
+   <div class="referral-stat"><strong id="referralBotActivityCount">—</strong><span>Bot Purchases</span></div>
+   <div class="referral-stat"><strong id="referralIllustrativeTotal">—</strong><span>Illustrative Rewards</span></div>
+  </div>
+  <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#eaf2ff"><thead><tr style="text-align:left;color:#91a8ca"><th style="padding:9px 6px">Activity</th><th style="padding:9px 6px">Member</th><th style="padding:9px 6px">Date</th><th style="padding:9px 6px">Illustrative amount</th></tr></thead><tbody id="myReferralActivityRows"><tr><td colspan="4" style="padding:12px 6px;color:#aebed8">Log in to view referral activity.</td></tr></tbody></table></div>
+  <p class="referral-status" id="myReferralActivityFeedback" role="status"></p>
+  <div style="margin-top:10px;padding:10px;border-radius:10px;background:#ffffff0b;color:#c8d6eb;font-size:11px;line-height:1.5"><strong>Proposed reward preview — not active.</strong> Registration: ₱2 per eligible direct signup. Bot purchase: illustrative 5% of qualifying bot price. These are estimates only; no reward is credited to your wallet and no payout is enabled.</div>
+ </section>
+ <p class="referral-footnote">Direct invites only. Member details are partially masked for privacy. Referral rewards shown in the activity preview are not active and are not wallet credits.</p>
 </div>
 <div class="panel transaction-history-panel" style="margin-top:15px">
  <details class="transaction-history-accordion">
@@ -1178,6 +1190,36 @@ async function loadMyInvitedMembers(){
  }catch(error){console.warn("Invited members could not be loaded:",error);rows.innerHTML='<tr><td colspan="3" style="padding:12px 6px;color:#ffcf9c">Unable to load invited members. Please check the referral SQL setup.</td></tr>';if(feedback)feedback.textContent="The secure invited-members function may not be installed yet.";}
 }
 
+async function loadMyReferralActivity(){
+ const rows=document.getElementById("myReferralActivityRows");
+ const feedback=document.getElementById("myReferralActivityFeedback");
+ if(!rows)return;
+ const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ if(!currentUser){rows.innerHTML='<tr><td colspan="4" style="padding:12px 6px;color:#aebed8">Log in to view referral activity.</td></tr>';return;}
+ rows.innerHTML='<tr><td colspan="4" style="padding:12px 6px;color:#aebed8">Loading referral activity…</td></tr>';
+ try{
+  const {data,error}=await supabaseClient.rpc("get_my_referral_activity");
+  if(error)throw error;
+  const items=Array.isArray(data)?data:[];
+  const registrations=items.filter(x=>x.activity_type==='registration');
+  const purchases=items.filter(x=>x.activity_type==='bot_purchase');
+  const total=items.reduce((sum,x)=>sum+Number(x.illustrative_reward||0),0);
+  setText('referralRegistrationActivityCount',String(registrations.length));
+  setText('referralBotActivityCount',String(purchases.length));
+  setText('referralIllustrativeTotal',total.toLocaleString('en-PH',{style:'currency',currency:'PHP'}));
+  if(!items.length){rows.innerHTML='<tr><td colspan="4" style="padding:12px 6px;color:#aebed8">No referral activity yet.</td></tr>';if(feedback)feedback.textContent='Share your direct referral link to get started.';return;}
+  rows.innerHTML=items.map(x=>{
+   const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   const date=x.activity_at?new Date(x.activity_at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}):'—';
+   const kind=x.activity_type==='registration'?'Registration':'Bot purchase';
+   const amount=Number(x.illustrative_reward||0).toLocaleString('en-PH',{style:'currency',currency:'PHP'});
+   const detail=x.activity_type==='bot_purchase'&&x.bot_name?`<br><span style="color:#9fb3d1">${safe(x.bot_name)} · ${Number(x.purchase_amount||0).toLocaleString('en-PH',{style:'currency',currency:'PHP'})}</span>`:'';
+   return `<tr><td style="padding:10px 6px;border-top:1px solid #ffffff18">${kind}${detail}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18">${safe(x.masked_email||'Member')}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18;white-space:nowrap">${safe(date)}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18;white-space:nowrap">${amount}<br><span style="color:#ffcf9c;font-size:10px">Preview only</span></td></tr>`;
+  }).join('');
+  if(feedback)feedback.textContent=`Showing ${items.length} direct referral activities. Preview amounts are not credited to your wallet.`;
+ }catch(error){console.warn('Referral activity could not be loaded:',error);rows.innerHTML='<tr><td colspan="4" style="padding:12px 6px;color:#ffcf9c">Unable to load referral activity. Please install the referral activity SQL function.</td></tr>';if(feedback)feedback.textContent='No wallet rewards are created by this activity preview.';}
+}
+
 async function loadReferralCenter(){
  const codeEl=document.getElementById("myReferralCode");
  const linkEl=document.getElementById("myReferralLink");
@@ -1215,6 +1257,7 @@ async function loadReferralCenter(){
  if(feedback)feedback.textContent="Your referral link and QR code are ready to share.";
  await loadMyInvitedMembers();
  const refreshInvites=document.getElementById("refreshInvitedMembers");if(refreshInvites)refreshInvites.onclick=loadMyInvitedMembers;
+ const refreshReferralActivity=document.getElementById("refreshReferralActivity");if(refreshReferralActivity)refreshReferralActivity.onclick=loadMyReferralActivity;
 }
 
 async function refreshPublicUserCount(){
@@ -1280,7 +1323,7 @@ async function refreshAccount(){
  if(profileLogoutArea)profileLogoutArea.hidden=!signedIn;
  if(signedIn){
   await sendMemberHeartbeat();
-  await Promise.allSettled([loadMemberDetails(),loadActivations(),loadWallet(),loadRewardHistory(),loadReferralCenter(),loadTopInviterLeaderboard()]);
+  await Promise.allSettled([loadMemberDetails(),loadActivations(),loadWallet(),loadRewardHistory(),loadReferralCenter(),loadMyReferralActivity(),loadTopInviterLeaderboard()]);
  }else{
   refreshOnlineMemberCount();
   await Promise.allSettled([loadReferralCenter()]);
