@@ -731,6 +731,19 @@ html, body {
 <div class="panel" id="adminWalletPanel" style="display:none;margin-top:15px">
  <h3>Admin — Top-up Review</h3><p class="muted">Verify each payment directly in your receiving account before approving.</p>
  <div id="adminTopups">Loading requests...</div>
+ <div class="panel" id="gnAdminSignups" style="margin-top:18px">
+  <h3>Admin — New Signups</h3>
+  <p class="muted">Recently registered accounts. Visible only to authorized administrators.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+   <input id="gnSignupSearch" type="search" placeholder="Search email or member ID" style="flex:1;min-width:180px" oninput="filterGnSignups()">
+   <select id="gnSignupPeriod" onchange="filterGnSignups()" aria-label="Filter signup date">
+    <option value="all">All recent</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
+   </select>
+   <button class="btn" type="button" onclick="loadGnAdminSignups()">Refresh</button>
+  </div>
+  <p id="gnSignupSummary" class="muted" role="status">Loading new signups...</p>
+  <div id="gnSignupList" style="overflow-x:auto">Loading...</div>
+ </div>
  <div class="panel" id="gnReceiptDuplicateTest" style="margin-top:18px;border:1px dashed #6b7cff;background:rgba(22,30,62,.55)">
   <h3>🧪 Admin — Receipt Reference Test (SAFE TEST MODE)</h3>
   <p class="muted">Test duplicate-reference tracking without creating a real top-up request or crediting any wallet. Select a sample image and enter the Reference Code printed on it.</p>
@@ -1591,7 +1604,7 @@ async function loadWallet(){
  await loadMyWithdrawals();
  if(isAdmin){
   adminPanel.style.display="block";
-  await loadAdminTopups();await loadAdminWithdrawals();await loadReceiptDuplicateTestHistory();
+  await loadAdminTopups();await loadAdminWithdrawals();await loadReceiptDuplicateTestHistory();await loadGnAdminSignups();
   const announcement=await loadGnAnnouncement(true);
   if(announcement){
    document.getElementById("gnAnnouncementTitleInput").value=announcement.title||"";
@@ -1894,6 +1907,43 @@ async function runReceiptDuplicateTest(){
   await loadReceiptDuplicateTestHistory();
  }catch(e){status.textContent="Test failed: "+(e.message||"Unknown error");}
  finally{button.disabled=false;button.textContent="Check / Record Test Reference";}
+}
+let gnAdminSignupRows=[];
+async function loadGnAdminSignups(){
+ const host=document.getElementById("gnSignupList");
+ const summary=document.getElementById("gnSignupSummary");
+ if(!host)return;
+ host.textContent="Loading new signups...";
+ if(summary)summary.textContent="Fetching recent registrations...";
+ try{
+  const {data,error}=await supabaseClient.rpc("admin_list_new_signups",{p_limit:200});
+  if(error)throw error;
+  gnAdminSignupRows=Array.isArray(data)?data:[];
+  filterGnSignups();
+ }catch(error){
+  host.innerHTML='<p class="muted">Could not load signups: '+safeText(error.message||"Admin signup list is unavailable.")+'</p><p class="muted">The secure admin_list_new_signups database function must be installed first.</p>';
+  if(summary)summary.textContent="Signup list unavailable.";
+ }
+}
+function filterGnSignups(){
+ const host=document.getElementById("gnSignupList");
+ const summary=document.getElementById("gnSignupSummary");
+ if(!host)return;
+ const q=(document.getElementById("gnSignupSearch")?.value||"").trim().toLowerCase();
+ const period=document.getElementById("gnSignupPeriod")?.value||"all";
+ const now=Date.now();
+ const rows=gnAdminSignupRows.filter(row=>{
+  const created=new Date(row.created_at).getTime();
+  const matchesText=!q||String(row.email||"").toLowerCase().includes(q)||String(row.user_id||"").toLowerCase().includes(q);
+  const ageDays=(now-created)/86400000;
+  const matchesPeriod=period==="all"||(period==="today"?new Date(row.created_at).toDateString()===new Date().toDateString():ageDays<=Number(period));
+  return matchesText&&matchesPeriod;
+ });
+ if(summary)summary.textContent=rows.length+" signup(s) shown · "+gnAdminSignupRows.length+" recent account(s) loaded";
+ if(!rows.length){host.innerHTML='<p class="muted">No matching signups found.</p>';return;}
+ host.innerHTML='<table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:9px;border-bottom:1px solid #34445f">Email</th><th style="padding:9px;border-bottom:1px solid #34445f">Registered</th><th style="padding:9px;border-bottom:1px solid #34445f">Confirmation</th></tr></thead><tbody>'+
+ rows.map(row=>'<tr><td style="padding:9px;border-bottom:1px solid #263650;overflow-wrap:anywhere">'+safeText(row.email||"Email unavailable")+'</td><td style="padding:9px;border-bottom:1px solid #263650">'+safeText(new Date(row.created_at).toLocaleString("en-PH"))+'</td><td style="padding:9px;border-bottom:1px solid #263650">'+(row.email_confirmed_at?"Confirmed":"Pending")+'</td></tr>').join("")+
+ '</tbody></table>';
 }
 async function loadAdminTopups(){
  const target=document.getElementById("adminTopups");
