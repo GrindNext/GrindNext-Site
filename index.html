@@ -830,9 +830,9 @@ html, body {
  const topupPanel=wallet&&wallet.querySelector('.dashboard .panel:nth-child(2)');
  if(topupPanel){const title=topupPanel.querySelector('h3');if(title)title.textContent='Top Up';topupPanel.id='profileTopupPanel';screens.profile.appendChild(topupPanel);}
  if(features){if(activeBots)move(activeBots,'active');if(profile)move(profile,'profile');}
- // Member details form (first name, last name, birthday) saved securely in Supabase.
+ // Member details form (first name, last name, username, birthday, phone) saved securely in Supabase.
  const memberDetails=document.createElement('article');memberDetails.className='panel';memberDetails.id='memberDetailsPanel';memberDetails.style.marginTop='15px';
- memberDetails.innerHTML=`<h3>Member Details</h3><p class="muted">Please complete your personal details.</p><form id="memberDetailsForm"><label for="memberFirstName">First Name</label><input id="memberFirstName" name="first_name" type="text" maxlength="80" autocomplete="given-name" required><label for="memberLastName">Last Name</label><input id="memberLastName" name="last_name" type="text" maxlength="80" autocomplete="family-name" required><label for="memberBirthday">Birthday</label><input id="memberBirthday" name="birthday" type="date" required><label for="memberPhoneNumber">Phone Number</label><input id="memberPhoneNumber" name="phone_number" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="e.g. 09XXXXXXXXX" required><button class="btn primary" type="submit" style="width:100%;margin-top:14px">SAVE</button><p id="memberDetailsFeedback" class="muted" role="status"></p></form>`;
+ memberDetails.innerHTML=`<h3>Member Details</h3><p class="muted">Please complete your personal details.</p><form id="memberDetailsForm"><label for="memberFirstName">First Name</label><input id="memberFirstName" name="first_name" type="text" maxlength="80" autocomplete="given-name" required><label for="memberLastName">Last Name</label><input id="memberLastName" name="last_name" type="text" maxlength="80" autocomplete="family-name" required><label for="memberUsername">Username</label><input id="memberUsername" name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="e.g. vonn3219" required><small class="muted">3–24 characters; letters, numbers, and underscore only. Username can be set once.</small><label for="memberBirthday">Birthday</label><input id="memberBirthday" name="birthday" type="date" required><label for="memberPhoneNumber">Phone Number</label><input id="memberPhoneNumber" name="phone_number" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="e.g. 09XXXXXXXXX" required><button class="btn primary" type="submit" style="width:100%;margin-top:14px">SAVE</button><p id="memberDetailsFeedback" class="muted" role="status"></p></form>`;
  screens.profile.appendChild(memberDetails);
  // Form submit handler is attached in the main application script after its function is defined.
  // Keep the dashboard focused on account overview/rewards, with its former profile cards removed.
@@ -1142,14 +1142,21 @@ function lockMemberDetails(){
 async function loadMemberDetails(){
  const feedback=document.getElementById('memberDetailsFeedback');
  if(!currentUser)return;
- const {data,error}=await supabaseClient.from('member_details').select('first_name,last_name,birthday,phone_number').eq('user_id',currentUser.id).maybeSingle();
+ const {data,error}=await supabaseClient.from('member_details').select('first_name,last_name,username,birthday,phone_number').eq('user_id',currentUser.id).maybeSingle();
  if(error){if(feedback)feedback.textContent='Unable to load member details: '+error.message;return;}
  document.getElementById('memberFirstName').value=data?.first_name||'';
  document.getElementById('memberLastName').value=data?.last_name||'';
+ document.getElementById('memberUsername').value=data?.username||'';
  document.getElementById('memberBirthday').value=data?.birthday||'';
  document.getElementById('memberPhoneNumber').value=data?.phone_number||'';
- if(data && data.first_name && data.last_name && data.birthday && data.phone_number){if(feedback)feedback.textContent='Member details saved. Editing is locked.';lockMemberDetails();}
- else if(feedback)feedback.textContent='Please complete your details.';
+ const summary=document.getElementById('accountSummary');
+ if(summary)summary.textContent=data?.username?'@'+data.username:currentUser.email;
+ if(data && data.first_name && data.last_name && data.username && data.birthday && data.phone_number){if(feedback)feedback.textContent='Member details saved. Username is locked.';lockMemberDetails();}
+ else {
+  // Existing members who completed the old form may add a username once; other saved fields stay locked.
+  if(data){['memberFirstName','memberLastName','memberBirthday','memberPhoneNumber'].forEach(id=>{const el=document.getElementById(id);el.readOnly=true;el.setAttribute('aria-readonly','true');});}
+  if(feedback)feedback.textContent=data?'Please choose your username to finish your profile.':'Please complete your details.';
+ }
 }
 async function saveMemberDetails(event){
  event.preventDefault();
@@ -1159,17 +1166,20 @@ async function saveMemberDetails(event){
  if(form.dataset.saved==='true'){feedback.textContent='Member details are already saved and locked.';return;}
  const first_name=document.getElementById('memberFirstName').value.trim();
  const last_name=document.getElementById('memberLastName').value.trim();
+ const username=document.getElementById('memberUsername').value.trim().toLowerCase();
  const birthday=document.getElementById('memberBirthday').value;
  const phone_number=document.getElementById('memberPhoneNumber').value.trim();
  const normalizedPhone=phone_number.replace(/[\s()-]/g,'');
- if(!first_name||!last_name||!birthday||!phone_number){feedback.textContent='Please complete all fields, including your phone number.';return;}
+ if(!first_name||!last_name||!username||!birthday||!phone_number){feedback.textContent='Please complete all fields, including your username and phone number.';return;}
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){feedback.textContent='Username must be 3–24 characters using letters, numbers, or underscore only.';return;}
  if(!/^\+?\d{10,13}$/.test(normalizedPhone)){feedback.textContent='Enter a valid phone number (10–13 digits, with optional +country code).';return;}
  if(new Date(birthday+'T00:00:00')>new Date()){feedback.textContent='Birthday cannot be in the future.';return;}
  const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='SAVING...';
- const {error}=await supabaseClient.from('member_details').upsert({user_id:currentUser.id,first_name,last_name,birthday,phone_number:normalizedPhone,updated_at:new Date().toISOString()},{onConflict:'user_id'});
- if(error){button.disabled=false;button.textContent='SAVE';feedback.textContent='Could not save details: '+error.message;return;}
+ const {error}=await supabaseClient.from('member_details').upsert({user_id:currentUser.id,first_name,last_name,username,birthday,phone_number:normalizedPhone,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){button.disabled=false;button.textContent='SAVE';feedback.textContent=error.code==='23505'?'That username is already taken. Please choose another.':'Could not save details: '+error.message;return;}
  form.dataset.saved='true';
- feedback.textContent='Member details saved successfully. Editing is now locked.';
+ const summary=document.getElementById('accountSummary');if(summary)summary.textContent='@'+username;
+ feedback.textContent='Member details saved successfully. Your username is now locked.';
  lockMemberDetails();
 }
 
@@ -1185,9 +1195,13 @@ async function loadMyInvitedMembers(){
   const {data,error}=await supabaseClient.rpc("get_my_invited_members");
   if(error)throw error;
   const members=Array.isArray(data)?data:[];
+  const inviteIds=members.map(m=>m.user_id||m.invited_user_id||m.member_user_id).filter(Boolean);
+  let inviteNames=new Map();
+  if(inviteIds.length){const {data:profiles}=await supabaseClient.from('member_details').select('user_id,username').in('user_id',inviteIds);inviteNames=new Map((profiles||[]).map(p=>[p.user_id,p.username]));}
   if(!members.length){rows.innerHTML='<tr><td colspan="3" style="padding:12px 6px;color:#aebed8">No invited members yet.</td></tr>';if(feedback)feedback.textContent="Share your referral link to invite members.";return;}
   rows.innerHTML=members.map(m=>{
-   const member=String(m.masked_email||"Member").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+   const inviteId=m.user_id||m.invited_user_id||m.member_user_id;
+   const member=String((inviteId&&inviteNames.get(inviteId))?'@'+inviteNames.get(inviteId):'Username not set').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
    const date=m.joined_at?new Date(m.joined_at).toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"}):"—";
    const status=m.has_bot_purchase?"Bot purchaser":"Registered";
    return `<tr><td style="padding:10px 6px;border-top:1px solid #ffffff18">${member}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18;white-space:nowrap">${date}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18">${status}</td></tr>`;
@@ -1207,6 +1221,9 @@ async function loadMyReferralActivity(){
   const {data,error}=await supabaseClient.rpc("get_my_referral_activity");
   if(error)throw error;
   const items=Array.isArray(data)?data:[];
+  const referralIds=items.map(x=>x.user_id||x.referred_user_id||x.member_user_id).filter(Boolean);
+  let referralNames=new Map();
+  if(referralIds.length){const {data:profiles}=await supabaseClient.from('member_details').select('user_id,username').in('user_id',referralIds);referralNames=new Map((profiles||[]).map(p=>[p.user_id,p.username]));}
   const registrations=items.filter(x=>x.activity_type==='registration');
   const purchases=items.filter(x=>x.activity_type==='bot_purchase');
   const total=items.reduce((sum,x)=>sum+Number(x.illustrative_reward||0),0);
@@ -1220,7 +1237,7 @@ async function loadMyReferralActivity(){
    const kind=x.activity_type==='registration'?'Registration':'Bot purchase';
    const amount=Number(x.illustrative_reward||0).toLocaleString('en-PH',{style:'currency',currency:'PHP'});
    const detail=x.activity_type==='bot_purchase'&&x.bot_name?`<br><span style="color:#9fb3d1">${safe(x.bot_name)} · ${Number(x.purchase_amount||0).toLocaleString('en-PH',{style:'currency',currency:'PHP'})}</span>`:'';
-   return `<tr><td style="padding:10px 6px;border-top:1px solid #ffffff18">${kind}${detail}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18">${safe(x.masked_email||'Member')}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18;white-space:nowrap">${safe(date)}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18;white-space:nowrap">${amount}<br><span style="color:#ffcf9c;font-size:10px">Preview only</span></td></tr>`;
+   return `<tr><td style="padding:10px 6px;border-top:1px solid #ffffff18">${kind}${detail}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18">${safe(((x.user_id||x.referred_user_id||x.member_user_id)&&referralNames.get(x.user_id||x.referred_user_id||x.member_user_id))?'@'+referralNames.get(x.user_id||x.referred_user_id||x.member_user_id):'Username not set')}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18;white-space:nowrap">${safe(date)}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18;white-space:nowrap">${amount}<br><span style="color:#ffcf9c;font-size:10px">Preview only</span></td></tr>`;
   }).join('');
   if(feedback)feedback.textContent=`Showing ${items.length} direct referral activities. Preview amounts are not credited to your wallet.`;
  }catch(error){console.warn('Referral activity could not be loaded:',error);rows.innerHTML='<tr><td colspan="4" style="padding:12px 6px;color:#ffcf9c">Unable to load referral activity. Please install the referral activity SQL function.</td></tr>';if(feedback)feedback.textContent='No wallet rewards are created by this activity preview.';}
@@ -1760,16 +1777,16 @@ document.getElementById("withdrawNoticeModal").addEventListener("click",e=>{if(e
 
 async function memberDetailsComplete(){
  if(!currentUser)return false;
- const {data,error}=await supabaseClient.from('member_details').select('first_name,last_name,birthday,phone_number').eq('user_id',currentUser.id).maybeSingle();
+ const {data,error}=await supabaseClient.from('member_details').select('first_name,last_name,username,birthday,phone_number').eq('user_id',currentUser.id).maybeSingle();
  if(error){console.warn('Member details check failed:',error);return false;}
- return !!(data?.first_name?.trim()&&data?.last_name?.trim()&&data?.birthday&&data?.phone_number?.trim());
+ return !!(data?.first_name?.trim()&&data?.last_name?.trim()&&data?.username?.trim()&&data?.birthday&&data?.phone_number?.trim());
 }
 async function requireMemberDetailsForTopup(){
  if(!currentUser){openModal('login');setAuthFeedback('Log in before requesting a top-up.');return false;}
  const complete=await memberDetailsComplete();
  if(complete)return true;
  const top=document.getElementById('topupPanel');if(top)top.hidden=true;
- alert('Please fill your information first. Complete your First Name, Last Name, Birthday, and Phone Number in Member Details before you can top up.');
+ alert('Please fill your information first. Complete your First Name, Last Name, Username, Birthday, and Phone Number in Member Details before you can top up.');
  const panel=document.getElementById('memberDetailsPanel');if(panel){panel.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>document.getElementById('memberFirstName')?.focus({preventScroll:true}),450);}
  return false;
 }
@@ -2023,7 +2040,7 @@ async function loadGnAdminSignups(){
   if(summary)summary.textContent="Signup list unavailable.";
  }
 }
-function filterGnSignups(){
+async function filterGnSignups(){
  const host=document.getElementById("gnSignupList");
  const summary=document.getElementById("gnSignupSummary");
  if(!host)return;
@@ -2039,8 +2056,10 @@ function filterGnSignups(){
  });
  if(summary)summary.textContent=rows.length+" signup(s) shown · "+gnAdminSignupRows.length+" recent account(s) loaded";
  if(!rows.length){host.innerHTML='<p class="muted">No matching signups found.</p>';return;}
- host.innerHTML='<table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:9px;border-bottom:1px solid #34445f">Email</th><th style="padding:9px;border-bottom:1px solid #34445f">Registered</th><th style="padding:9px;border-bottom:1px solid #34445f">Confirmation</th></tr></thead><tbody>'+
- rows.map(row=>'<tr><td style="padding:9px;border-bottom:1px solid #263650;overflow-wrap:anywhere">'+safeText(row.email||"Email unavailable")+'</td><td style="padding:9px;border-bottom:1px solid #263650">'+safeText(new Date(row.created_at).toLocaleString("en-PH"))+'</td><td style="padding:9px;border-bottom:1px solid #263650">'+(row.email_confirmed_at?"Confirmed":"Pending")+'</td></tr>').join("")+
+ const ids=rows.map(row=>row.user_id).filter(Boolean);let detailMap=new Map();
+ if(ids.length){const {data:details}=await supabaseClient.from('member_details').select('user_id,username,first_name,last_name,phone_number').in('user_id',ids);detailMap=new Map((details||[]).map(d=>[d.user_id,d]));}
+ host.innerHTML='<table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:9px;border-bottom:1px solid #34445f">Username / Member</th><th style="padding:9px;border-bottom:1px solid #34445f">Email (Admin)</th><th style="padding:9px;border-bottom:1px solid #34445f">Registered</th><th style="padding:9px;border-bottom:1px solid #34445f">Confirmation</th></tr></thead><tbody>'+
+ rows.map(row=>{const d=detailMap.get(row.user_id);const label=d?.username?'@'+d.username:'Username not set';const name=d?[d.first_name,d.last_name].filter(Boolean).join(' '):'';return '<tr><td style="padding:9px;border-bottom:1px solid #263650">'+safeText(label)+(name?'<br><small>'+safeText(name)+'</small>':'')+(d?.phone_number?'<br><small>'+safeText(d.phone_number)+'</small>':'')+'</td><td style="padding:9px;border-bottom:1px solid #263650;overflow-wrap:anywhere">'+safeText(row.email||"Email unavailable")+'</td><td style="padding:9px;border-bottom:1px solid #263650">'+safeText(new Date(row.created_at).toLocaleString("en-PH"))+'</td><td style="padding:9px;border-bottom:1px solid #263650">'+(row.email_confirmed_at?"Confirmed":"Pending")+'</td></tr>';}).join("")+
  '</tbody></table>';
 }
 async function loadAdminTopups(){
@@ -2051,12 +2070,12 @@ async function loadAdminTopups(){
  if(error){target.textContent="Unable to load: "+error.message;return;}
  if(!data.length){target.textContent="No pending top-up requests.";return;}
  const userIds=[...new Set(data.map(r=>r.user_id))];
- const {data:details,error:detailsError}=await supabaseClient.from('member_details').select('user_id,first_name,last_name,birthday').in('user_id',userIds);
+ const {data:details,error:detailsError}=await supabaseClient.from('member_details').select('user_id,first_name,last_name,username,birthday,phone_number').in('user_id',userIds);
  const detailMap=new Map((details||[]).map(d=>[d.user_id,d]));
  const codeCounts=new Map();
  for(const row of data){const code=normalizeGcashReference(row.gcash_reference_code);if(code)codeCounts.set(code,(codeCounts.get(code)||0)+1);}
  const cards=await Promise.all(data.map(async r=>{
-  const d=detailMap.get(r.user_id);const fullName=d?[d.first_name,d.last_name].filter(Boolean).join(' '):'Details not completed';
+  const d=detailMap.get(r.user_id);const fullName=d?[d.first_name,d.last_name].filter(Boolean).join(' '):'Details not completed';const memberUsername=d?.username?'@'+d.username:'Username not set';
   let receiptLink='';
   if(r.receipt_path){
    const {data:signed,error:signedError}=await supabaseClient.storage.from('topup-receipts').createSignedUrl(r.receipt_path,300);
@@ -2064,7 +2083,7 @@ async function loadAdminTopups(){
   }else{receiptLink='<p class="muted">No receipt image attached to this request.</p>';}
   return `<div class="wallet-row">
    <strong>${money(Number(r.amount_php))} → ${Number(r.credits_requested).toLocaleString("en-PH")} Credits</strong><br>
-   Member Name: <strong>${safeText(fullName)}</strong><br>Member ID: ${safeText(r.user_id)}<br>
+   Member Username: <strong>${safeText(memberUsername)}</strong><br>Member Name: <strong>${safeText(fullName)}</strong><br>Member Phone: ${safeText(d?.phone_number||'Not provided')}<br>Member ID: ${safeText(r.user_id)}<br>
    Method: ${safeText(r.payment_method)}<br>Sender Account Name: ${safeText(r.account_name||"Not provided")}<br>Sender Account Number: ${safeText(r.account_number||"Not provided")}<br>
    Submitted: ${new Date(r.created_at).toLocaleString()}<br>${receiptLink}
    <div class="muted" style="margin:8px 0">OCR Reference Code: <strong>${safeText(r.gcash_reference_code||"Missing — approval blocked")}</strong><br>OCR amount: <strong>${r.receipt_amount_ocr==null?"Not recorded":money(Number(r.receipt_amount_ocr))}</strong><br>OCR transaction date/time: <strong>${safeText(r.receipt_datetime_ocr||"Not clearly readable")}</strong></div>
