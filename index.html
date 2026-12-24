@@ -706,7 +706,13 @@ html, body {
    <button type="button" class="btn primary" id="downloadReferralQr" disabled style="width:100%;margin-top:10px">Download QR Code</button>
   </div>
  </div>
- <p class="referral-footnote">Referral counts and personal invitation tools will connect to your member account after the referral database setup. No referral commission or payout is enabled in this section.</p>
+ <section class="referral-code-card" style="margin-top:14px" aria-labelledby="myInvitedMembersTitle">
+  <div class="referral-topline"><div><div class="referral-label">YOUR DIRECT REFERRALS</div><h4 id="myInvitedMembersTitle" style="margin:5px 0;color:#fff">My Invited Members</h4></div><button type="button" class="btn" id="refreshInvitedMembers" style="font-size:11px;padding:8px 10px">Refresh</button></div>
+  <p class="referral-subtitle">Only people invited directly by your referral link or code are shown here.</p>
+  <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#eaf2ff"><thead><tr style="text-align:left;color:#91a8ca"><th style="padding:9px 6px">Member</th><th style="padding:9px 6px">Date Joined</th><th style="padding:9px 6px">Status</th></tr></thead><tbody id="myInvitedMembersRows"><tr><td colspan="3" style="padding:12px 6px;color:#aebed8">Log in to view your invited members.</td></tr></tbody></table></div>
+  <p class="referral-status" id="myInvitedMembersFeedback" role="status"></p>
+ </section>
+ <p class="referral-footnote">Direct invites only. Member details are partially masked for privacy. No referral commission or payout is enabled.</p>
 </div>
 <div class="panel transaction-history-panel" style="margin-top:15px">
  <details class="transaction-history-accordion">
@@ -1151,6 +1157,27 @@ async function saveMemberDetails(event){
 
 document.getElementById('memberDetailsForm')?.addEventListener('submit',saveMemberDetails);
 
+async function loadMyInvitedMembers(){
+ const rows=document.getElementById("myInvitedMembersRows");
+ const feedback=document.getElementById("myInvitedMembersFeedback");
+ if(!rows)return;
+ if(!currentUser){rows.innerHTML='<tr><td colspan="3" style="padding:12px 6px;color:#aebed8">Log in to view your invited members.</td></tr>';return;}
+ rows.innerHTML='<tr><td colspan="3" style="padding:12px 6px;color:#aebed8">Loading your direct invites…</td></tr>';
+ try{
+  const {data,error}=await supabaseClient.rpc("get_my_invited_members");
+  if(error)throw error;
+  const members=Array.isArray(data)?data:[];
+  if(!members.length){rows.innerHTML='<tr><td colspan="3" style="padding:12px 6px;color:#aebed8">No invited members yet.</td></tr>';if(feedback)feedback.textContent="Share your referral link to invite members.";return;}
+  rows.innerHTML=members.map(m=>{
+   const member=String(m.masked_email||"Member").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+   const date=m.joined_at?new Date(m.joined_at).toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"}):"—";
+   const status=m.has_bot_purchase?"Bot purchaser":"Registered";
+   return `<tr><td style="padding:10px 6px;border-top:1px solid #ffffff18">${member}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18;white-space:nowrap">${date}</td><td style="padding:10px 6px;border-top:1px solid #ffffff18">${status}</td></tr>`;
+  }).join("");
+  if(feedback)feedback.textContent=`Showing ${members.length} direct invite${members.length===1?"":"s"}.`;
+ }catch(error){console.warn("Invited members could not be loaded:",error);rows.innerHTML='<tr><td colspan="3" style="padding:12px 6px;color:#ffcf9c">Unable to load invited members. Please check the referral SQL setup.</td></tr>';if(feedback)feedback.textContent="The secure invited-members function may not be installed yet.";}
+}
+
 async function loadReferralCenter(){
  const codeEl=document.getElementById("myReferralCode");
  const linkEl=document.getElementById("myReferralLink");
@@ -1186,6 +1213,8 @@ async function loadReferralCenter(){
  const total=Number(row.total_invited||0),registered=Number(row.registered_members||0),buyers=Number(row.bot_purchasers||0);
  const vals=[total,registered,buyers];statIds.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=String(vals[i]);});
  if(feedback)feedback.textContent="Your referral link and QR code are ready to share.";
+ await loadMyInvitedMembers();
+ const refreshInvites=document.getElementById("refreshInvitedMembers");if(refreshInvites)refreshInvites.onclick=loadMyInvitedMembers;
 }
 
 async function refreshPublicUserCount(){
